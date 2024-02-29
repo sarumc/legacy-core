@@ -1,2 +1,2 @@
 # core
-Core plugin of Seru Games.
+Core plugin of Saru Games.
