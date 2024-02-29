@@ -1,0 +1,11 @@
+name: Core
+main: hoku\core\Core
+
+authors:
+  - Mitsuaki
+  - Nathan45
+
+project-website: "https://hoku.fun"
+
+version: 0.1.0
+api: [5.0.0]
