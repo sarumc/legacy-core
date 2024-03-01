@@ -27,14 +27,18 @@ use pocketmine\network\mcpe\protocol\EmotePacket;
 use pocketmine\network\mcpe\protocol\OnScreenTextureAnimationPacket;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\network\mcpe\protocol\SetActorDataPacket;
+use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
+use pocketmine\network\mcpe\protocol\SetScorePacket;
 use pocketmine\network\mcpe\protocol\ToastRequestPacket;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
+use utils\scoreboard\Scoreboard;
 
 class HPlayer extends Player implements Constants, ICapes {
 
@@ -87,9 +91,12 @@ class HPlayer extends Player implements Constants, ICapes {
         self::RANK_ADMIN => ["rank.command", "user-info.command", "debug.command", "redem.command", "kick.command", "mute.command", "ban.command", "disguise.command", "cape.command", "bypass.chat", "spy.command", "chat.command", "horus.alert", "alert.command"], //OP
     ];
 
+    private ?Scoreboard $scoreboard;
+
     public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
         parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
         $this->cache = Cache::getInstance();
+        $this->scoreboard = null;
     }
 
     // RANK & PERMS FUNCTIONS //
@@ -403,5 +410,43 @@ class HPlayer extends Player implements Constants, ICapes {
         }
 
         return parent::hasPermission($permissionName);
+    }
+
+    public function getScoreboard() : ?Scoreboard {
+        return $this->scoreboard;
+    }
+
+    public function setScoreboard(?Scoreboard $scoreboard) : ?Scoreboard {
+        return $this->scoreboard = $scoreboard;
+    }
+
+    public function sendScoreboard() : void {
+        if(!is_null($this->scoreboard)) {
+            $scoreboard = new SetDisplayObjectivePacket();
+
+            $scoreboard->displayName = $this->scoreboard->getDisplayName();
+            $scoreboard->objectiveName = $this->scoreboard->getObjectiveName();
+            $scoreboard->displaySlot = $this->scoreboard->getDisplaySlot();
+            $scoreboard->sortOrder = $this->scoreboard->getSortOrder();
+            $scoreboard->criteriaName = $this->scoreboard->getCriteriaName();
+
+            $this->getNetworkSession()->sendDataPacket($scoreboard);
+
+            $scorePacket = new SetScorePacket();
+            $scorePacket->type = SetScorePacket::TYPE_CHANGE;
+
+            foreach ($this->scoreboard->getLines() as $index => $line) {
+                $entry = new ScorePacketEntry();
+                $entry->objectiveName = $this->scoreboard->getObjectiveName();
+                $entry->customName = $line;
+                $entry->score = $index + 1;
+                $entry->scoreboardId = $index + 1;
+                $entry->type = ScorePacketEntry::TYPE_FAKE_PLAYER;
+
+                $scorePacket->entries[] = $entry;
+            }
+
+            $this->getNetworkSession()->sendDataPacket($scorePacket);
+        }
     }
 }
