@@ -7,7 +7,7 @@ namespace hoku\core\commands\lists\settings\cosmetics;
 use hoku\core\commands\types\BaseCommand;
 use hoku\core\Core;
 use hoku\core\events\listener\PlayerListener;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
@@ -21,10 +21,10 @@ class UnDisguiseCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if($sender->getServer()->isOp($sender->getName()) || $sender->hasPermission($this->getPermission())) {
                 $sender->setDisplayName($sender->getName());
-                $sender->setNameTag(TextFormat::BLUE . "[" . HPlayer::RANK[$sender->getRank()] . TextFormat::BLUE ."] " . $sender->getRankColor() . "{$sender->getName()}" . TextFormat::RESET);
+                $sender->setNameTag(TextFormat::BLUE . "[" . SPlayer::RANK[$sender->getRank()] . TextFormat::BLUE ."] " . $sender->getRankColor() . "{$sender->getName()}" . TextFormat::RESET);
 
                 $sender->setSkin(PlayerListener::$skin[$sender->getUniqueId()->toString()]);
                 $sender->sendSkin(Server::getInstance()->getOnlinePlayers());

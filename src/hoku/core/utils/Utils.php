@@ -4,17 +4,11 @@ declare(strict_types=1);
 
 namespace hoku\core\utils;
 
-use hoku\core\api\form\types\CustomForm;
-use hoku\core\api\form\types\SimpleForm;
-use hoku\core\api\module\ScoreBoard;
 use hoku\core\Core;
-use hoku\core\events\misc\UpdateScoreBoardEvent;
-use hoku\core\HPlayer;
 use hoku\core\utils\interfaces\Constants;
 use hoku\core\utils\interfaces\ICapes;
 use hoku\core\utils\resources\Capes;
 use pocketmine\Server;
-use pocketmine\utils\TextFormat;
 use DateTime;
 
 class Utils implements Constants, ICapes {

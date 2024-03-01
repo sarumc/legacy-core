@@ -10,7 +10,7 @@ use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use hoku\core\utils\Utils;
 use pocketmine\command\CommandSender;
@@ -49,7 +49,7 @@ class BanCommand extends BaseCommand implements Constants {
                 }
 
                 if(!empty($info)) {
-                    if(!in_array($info["rank"], [HPlayer::RANK_HELPER, HPlayer::RANK_MOD, HPlayer::RANK_TEAM, HPlayer::RANK_ADMIN])) {
+                    if(!in_array($info["rank"], [SPlayer::RANK_HELPER, SPlayer::RANK_MOD, SPlayer::RANK_TEAM, SPlayer::RANK_ADMIN])) {
                         $target = $sender->getServer()->getPlayerByUUID($info["uuid"]);
                         $modName = $sender->getName();
 
@@ -61,7 +61,7 @@ class BanCommand extends BaseCommand implements Constants {
 
                             if(!isset($this->cache->ban[$info["uuid"]->toString()])) {
                                 if(Utils::convertStringToDateFormat($args[1]) !== null || $args[1] == "-1") {
-                                    if($target instanceof HPlayer) {
+                                    if($target instanceof SPlayer) {
                                         if($args[1] == "-1") {
                                             Core::getInstance()->getScheduler()->scheduleTask(new ClosureTask(function() use ($target, $modName, $reason) {
                                                 $target->kick($target->translateMessage("BAN_PERM", [$modName, $reason]));
@@ -75,7 +75,7 @@ class BanCommand extends BaseCommand implements Constants {
 
                                     $db = (new Connection)->newMySQLi();
                                     foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-                                        if(!$p instanceof HPlayer) return;
+                                        if(!$p instanceof SPlayer) return;
                                         $p->sendMessage($p->translateMessage("BAN", [$info["name"], $modName, $time, $reason]));
                                     }
 

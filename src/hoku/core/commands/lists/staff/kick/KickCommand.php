@@ -8,13 +8,12 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\Server;
-use pocketmine\utils\TextFormat;
 
 class KickCommand extends BaseCommand implements Constants {
 
@@ -38,12 +37,12 @@ class KickCommand extends BaseCommand implements Constants {
                     $reason = isset($args[1]) ? implode(" ", array_slice($args, 1)) : "None";
 
                     foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-                        if(!$p instanceof HPlayer) return;
+                        if(!$p instanceof SPlayer) return;
                         $p->sendMessage($p->translateMessage("KICK", [$target->getName(), $sender->getName(), $reason]));
                     }
 
                     $this->plugin->getScheduler()->scheduleTask(new ClosureTask(function() use($target, $reason) {
-                        if(!$target instanceof HPlayer) return;
+                        if(!$target instanceof SPlayer) return;
                         $target->kick($target->translateMessage("BE_KICK", [$reason]));
                     }));
                 } else {

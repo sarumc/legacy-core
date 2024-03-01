@@ -8,17 +8,14 @@ use hoku\core\api\API;
 use hoku\core\commands\types\selectors\Selector;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\api\cosmetics\Cape;
 use hoku\core\utils\interfaces\ICapes;
 use hoku\core\utils\Utils;
-use hoku\deathnote\DNPlayer;
 use hoku\lobby\LPlayer;
-use hoku\taupegun\TGPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
-use pocketmine\console\ConsoleCommandSender;
 use pocketmine\entity\projectile\EnderPearl;
 use pocketmine\event\entity\ProjectileHitEvent;
 use pocketmine\event\Listener;
@@ -51,7 +48,7 @@ class PlayerListener extends Utils implements Listener, Constants {
      */
     public function onLogin(PlayerLoginEvent $event) : void {
         $player = $event->getPlayer();
-        if(!$player instanceof HPlayer) return;
+        if(!$player instanceof SPlayer) return;
 
         $bInfo = $this->cache->ban[$player->getUuid()] ?? null;
         if(isset($bInfo)) {
@@ -74,15 +71,15 @@ class PlayerListener extends Utils implements Listener, Constants {
     public function onJoin(PlayerJoinEvent $event) : void {
         $player = $event->getPlayer();
         $playerSkin = $player->getSkin();
-        $name = $player instanceof HPlayer ? $player->getDisplayName() : $player->getName();
+        $name = $player instanceof SPlayer ? $player->getDisplayName() : $player->getName();
 
-        if($player instanceof HPlayer) {
+        if($player instanceof SPlayer) {
             self::$skin[$player->getUuid()] = $playerSkin;
             self::$target[$player->getUuid()] = $name;
 
             if(!isset($this->cache->gambler[$player->getUuid()])) {
-                $this->cache->gambler[$player->getUuid()] = ["name" => $player->getName(), "rank" => HPlayer::RANK_GUEST, "bananas" => 0, "hosts" => 0, "lang" => API::getCountry($player->getNetworkSession()->getIp()), "cape" => ICapes::NONE];
-                (new Connection)->sendQuery("INSERT INTO `gambler` (`uuid`, `name`, `rank`, `bananas`, `hosts`, `lang`, `cape`) VALUES ('" . $player->getUuid() . "', '" . $player->getName() . "', '" . HPlayer::RANK_GUEST . "', '" . 0 . "', '" . 0  . "', '" . API::getCountry($player->getNetworkSession()->getIp()) . "', '" . ICapes::NONE . "')");
+                $this->cache->gambler[$player->getUuid()] = ["name" => $player->getName(), "rank" => SPlayer::RANK_GUEST, "bananas" => 0, "hosts" => 0, "lang" => API::getCountry($player->getNetworkSession()->getIp()), "cape" => ICapes::NONE];
+                (new Connection)->sendQuery("INSERT INTO `gambler` (`uuid`, `name`, `rank`, `bananas`, `hosts`, `lang`, `cape`) VALUES ('" . $player->getUuid() . "', '" . $player->getName() . "', '" . SPlayer::RANK_GUEST . "', '" . 0 . "', '" . 0  . "', '" . API::getCountry($player->getNetworkSession()->getIp()) . "', '" . ICapes::NONE . "')");
             }
 
             if(!isset($this->cache->cosmetics[$player->getUuid()])) {
@@ -95,7 +92,7 @@ class PlayerListener extends Utils implements Listener, Constants {
             }
 
             $player->addPermissions();
-            $player->setNameTag(TextFormat::BLUE . "[" . HPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . TextFormat::BOLD . "{$name}" . TextFormat::RESET);
+            $player->setNameTag(TextFormat::BLUE . "[" . SPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . TextFormat::BOLD . "{$name}" . TextFormat::RESET);
         }
     }
 
@@ -107,7 +104,7 @@ class PlayerListener extends Utils implements Listener, Constants {
      */
     public function onQuit(PlayerQuitEvent $event) : void {
         $player = $event->getPlayer();
-        if(!$player instanceof HPlayer) return;
+        if(!$player instanceof SPlayer) return;
 
         unset(Chat::$lastPlayer[$player->getName()]);
 
@@ -130,7 +127,7 @@ class PlayerListener extends Utils implements Listener, Constants {
      * @return void
      */
     public function onPlayerCreation(PlayerCreationEvent $event) : void {
-        $event->setPlayerClass(HPlayer::class);
+        $event->setPlayerClass(SPlayer::class);
 
         switch (true) {
             case class_exists("hoku\lobbu\LPlayer"):
@@ -148,9 +145,9 @@ class PlayerListener extends Utils implements Listener, Constants {
     public function onPlayerChat(PlayerChatEvent $event): void {
         $player = $event->getPlayer();
         $message = $event->getMessage();
-        $name = $player instanceof HPlayer ? $player->getDisplayName() : $player->getName();
+        $name = $player instanceof SPlayer ? $player->getDisplayName() : $player->getName();
 
-        if($player instanceof HPlayer) {
+        if($player instanceof SPlayer) {
             if(!(new Chat)->checkMessage($player, $message)) {
                 $event->cancel();
             }
@@ -164,12 +161,12 @@ class PlayerListener extends Utils implements Listener, Constants {
                 $message = str_replace("@", "", $message);
 
                 foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-                    if(!$p instanceof HPlayer) return;
-                    if($p->isStaff()) $p->sendMessage("§9[§cStaffChat§9] §b: " . TextFormat::BLUE . "[" . HPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
+                    if(!$p instanceof SPlayer) return;
+                    if($p->isStaff()) $p->sendMessage("§9[§cStaffChat§9] §b: " . TextFormat::BLUE . "[" . SPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
                 }
             }
 
-            $player->getRank() === HPlayer::RANK_GUEST ? $event->setFormat($player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}") : $event->setFormat(TextFormat::BLUE . "[" . HPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
+            $player->getRank() === SPlayer::RANK_GUEST ? $event->setFormat($player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}") : $event->setFormat(TextFormat::BLUE . "[" . SPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
         }
     }
 
@@ -194,7 +191,7 @@ class PlayerListener extends Utils implements Listener, Constants {
                 })->call($entity);
 
                 $location = $entity->getLocation();
-                if($entity instanceof HPlayer) {
+                if($entity instanceof SPlayer) {
                     $entity->getNetworkSession()->syncMovement($location, $location->yaw, $location->pitch);
                     $projectile->setOwningEntity(null);
                 }

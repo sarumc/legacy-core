@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace hoku\core\utils;
 
-use hoku\core\Core;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
@@ -84,9 +83,9 @@ final class Chat implements Constants {
      * @param array $contains
      * @return bool
      */
-    public function contains($string, array $contains) : bool {
+    public function contains(string $text, array $contains) : bool {
         for ($i = 0; $i < count($contains); $i++) {
-            if ($contains[$i] === strtolower($string)) {
+            if ($contains[$i] === strtolower($text)) {
                 return true;
             }
         }
@@ -97,12 +96,12 @@ final class Chat implements Constants {
     /**
      * Check player message
      *
-     * @param HPlayer $player
+     * @param SPlayer $player
      * @param string $message
      * @return bool
      */
-    public function checkMessage(HPlayer $player, string $message) : bool {
-        $name = $player instanceof HPlayer ? $player->getDisplayName() : $player->getName();
+    public function checkMessage(SPlayer $player, string $message) : bool {
+        $name = $player->getDisplayName();
         $message = str_replace(" ", "", $message);
 
         if(!$player->isOp() || !$player->hasPermission("bypass.chat")) {
@@ -211,10 +210,10 @@ final class Chat implements Constants {
     /**
      * Active spy logs
      *
-     * @param HPlayer $player
+     * @param SPlayer $player
      * @return void
      */
-    public static function toggleMsgLogs(HPlayer $player, bool $value) : void {
+    public static function toggleMsgLogs(SPlayer $player, bool $value) : void {
         if ($value) {
             self::$msgLogs[$player->getUuid()] = true;
             $player->sendMessage($player->translateMessage("LOG_ON"));
@@ -226,7 +225,7 @@ final class Chat implements Constants {
 
     public static function disableChat() : void {
         foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-            if(!$p instanceof HPlayer) return;
+            if(!$p instanceof SPlayer) return;
             $p->sendMessage($p->translateMessage("DISABLE"));
         }
         self::$chat = false;
@@ -234,7 +233,7 @@ final class Chat implements Constants {
 
     public static function enableChat() : void {
         foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-            if(!$p instanceof HPlayer) return;
+            if(!$p instanceof SPlayer) return;
             $p->sendMessage($p->translateMessage("ENABLE"));
         }
         self::$chat = true;
@@ -243,12 +242,12 @@ final class Chat implements Constants {
     /**
      * Send private messages
      *
-     * @param HPlayer $player
+     * @param SPlayer $player
      * @param string $message
-     * @param HPlayer $sender
+     * @param SPlayer $sender
      * @return void
      */
-    public static function sendPrivateMessage(HPlayer $player, string $message, HPlayer $sender) : void {
+    public static function sendPrivateMessage(SPlayer $player, string $message, SPlayer $sender) : void {
         $player->sendMessage(TextFormat::GRAY . "(" . TextFormat::GRAY . "From {$sender->getRankColor()}{$sender->getName()}" . TextFormat::GRAY . ") » " . TextFormat::WHITE . $message);
         $sender->sendMessage(TextFormat::GRAY . "(" . TextFormat::GRAY . "To {$player->getRankColor()}{$player->getName()}" . TextFormat::GRAY . ") » " . TextFormat::WHITE . $message);
     }

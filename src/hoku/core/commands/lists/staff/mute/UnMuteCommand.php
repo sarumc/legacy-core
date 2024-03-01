@@ -9,7 +9,7 @@ use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
@@ -42,7 +42,7 @@ class UnMuteCommand extends BaseCommand implements Constants {
                     if (isset($this->cache->mute[$info["uuid"]->toString()])) {
                         (new Connection())->sendQuery("DELETE FROM `mute` WHERE `uuid` = '" . $info["uuid"]->toString() . "'");
                         unset($this->cache->mute[$info["uuid"]->toString()]);
-                        if(!$sender instanceof HPlayer) return;
+                        if(!$sender instanceof SPlayer) return;
                         $sender->sendMessage($sender->translateMessage("UNMUTE", [$info["name"]]));
 
                     } else {

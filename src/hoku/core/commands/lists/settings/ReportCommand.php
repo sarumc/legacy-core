@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use hoku\core\api\discord\Discord;
 use hoku\core\api\discord\types\Embed;
@@ -30,7 +30,7 @@ class ReportCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if(!isset($args[0]) || !isset($args[1])) $sender->sendMessage(self::ERROR . $this->usageMessage);
 
             if(isset($args[1])) {
@@ -39,7 +39,7 @@ class ReportCommand extends BaseCommand implements Constants {
 
                     $reason = isset($args[1]) ? implode(" ", array_slice($args, 1)) : "None";
 
-                    if($target instanceof HPlayer) {
+                    if($target instanceof SPlayer) {
                         if($target->getName() !== $sender->getName()) {
                             $target->addReportCount();
                             $sender->sendMessage($sender->translateMessage("REPORT_SENT"));

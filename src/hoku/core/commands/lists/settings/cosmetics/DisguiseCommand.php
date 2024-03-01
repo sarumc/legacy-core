@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
@@ -28,7 +28,7 @@ class DisguiseCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if($sender->getServer()->isOp($sender->getName()) || $sender->hasPermission($this->getPermission())) {
                 if(!isset($args[0]) || !isset($args[1])) $sender->sendMessage(self::ERROR . $this->usageMessage);
 
@@ -47,7 +47,7 @@ class DisguiseCommand extends BaseCommand implements Constants {
                             $sender->setNameTag(TextFormat::GRAY . "{$args[0]}" . TextFormat::RESET);
 
                             $target = Server::getInstance()->getPlayerByPrefix($args[1]);
-                            if($target instanceof HPlayer) {
+                            if($target instanceof SPlayer) {
                                 $sender->setSkin($target->getSkin()); $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
                                 $sender->sendMessage($sender->translateMessage("DISGUISE"));
                             } else {

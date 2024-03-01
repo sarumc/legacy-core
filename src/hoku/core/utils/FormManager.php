@@ -6,13 +6,13 @@ use hoku\core\api\form\types\CustomForm;
 use hoku\core\api\form\types\SimpleForm;
 use hoku\core\api\module\ScoreBoard;
 use hoku\core\events\misc\UpdateScoreBoardEvent;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 
 class FormManager {
 
-    public function sendCosmeticsForm(HPlayer $player) : void {
-        $form = new SimpleForm(function (HPlayer $player, $data) {
+    public function sendCosmeticsForm(SPlayer $player) : void {
+        $form = new SimpleForm(function (SPlayer $player, $data) {
             if(isset($data)) {
                 switch($data) {
                     case 0:
@@ -32,8 +32,8 @@ class FormManager {
         $player->sendForm($form);
     }
 
-    public function sendSettingsForm(HPlayer $player) : void {
-        $form = new CustomForm(function(HPlayer $player, $data) {
+    public function sendSettingsForm(SPlayer $player) : void {
+        $form = new CustomForm(function(SPlayer $player, $data) {
             if(isset($data)) {
                 if(isset($data[0])) {
                     $scoreboard = (bool)$data[0];
@@ -57,8 +57,8 @@ class FormManager {
         $form->sendToPlayer($player);
     }
 
-    public function sendLangForm(HPlayer $player) : void {
-        $form = new SimpleForm(function (HPlayer $player, $data) {
+    public function sendLangForm(SPlayer $player) : void {
+        $form = new SimpleForm(function (SPlayer $player, $data) {
             if(isset($data)) {
                 switch($data) {
                     case 0:

@@ -5,9 +5,8 @@ namespace hoku\core\commands\lists\settings\cosmetics;
 use hoku\core\api\form\types\SimpleForm;
 use hoku\core\commands\types\BaseCommand;
 use hoku\core\database\base\Cache;
-use hoku\core\HPlayer;
 use hoku\core\api\cosmetics\Cape;
-use hoku\werewolf\Main;
+use hoku\core\SPlayer;
 use pocketmine\command\CommandSender;
 
 class CapeCommand extends BaseCommand {
@@ -17,13 +16,13 @@ class CapeCommand extends BaseCommand {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) : void {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             $this->sendCapeMenuForm($sender);
         }
     }
 
-    private function sendCapeMenuForm(HPlayer $player) : void {
-        $form = new SimpleForm(function (HPlayer $player, $data) {
+    private function sendCapeMenuForm(SPlayer $player) : void {
+        $form = new SimpleForm(function (SPlayer $player, $data) {
             if(is_null($data)) return;
             switch ($data) {
                 case 0:
@@ -52,8 +51,8 @@ class CapeCommand extends BaseCommand {
         $player->sendForm($form);
     }
 
-    private function sendRankCapesForm(HPlayer $player) : void {
-        $form = new SimpleForm(function (HPlayer $player, $data) {
+    private function sendRankCapesForm(SPlayer $player) : void {
+        $form = new SimpleForm(function (SPlayer $player, $data) {
             if(isset($data)) {
                 $player->equipCape(new Cape($data));
             }
@@ -70,8 +69,8 @@ class CapeCommand extends BaseCommand {
         $player->sendForm($form);
     }
 
-    private function sendPaidCapesForm(HPlayer $player) : void {
-        $form = new SimpleForm(function (HPlayer $player, $data) {
+    private function sendPaidCapesForm(SPlayer $player) : void {
+        $form = new SimpleForm(function (SPlayer $player, $data) {
             if(isset($data)) {
                 $player->equipCape(new Cape($data));
             }

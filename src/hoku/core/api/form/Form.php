@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace hoku\core\api\form;
 
+use hoku\core\SPlayer;
 use pocketmine\form\Form as IForm;
 use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
-use pocketmine\player\Player;
 
 abstract class Form implements IForm {
     /** @var array */
@@ -95,7 +95,7 @@ abstract class Form implements IForm {
      * @param Player $player
      * @return void
      */
-    public function sendToPlayer(Player $player) : void {
+    public function sendToPlayer(SPlayer $player) : void {
         $pk = new LevelSoundEventPacket();
         $pk->sound = LevelSoundEvent::POP;
         $pk->position = $player->getPosition();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace hoku\core\commands\types\selectors;
 
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 
@@ -24,7 +24,7 @@ class ClosestPlayerSelector extends Selector {
      */
     public function applySelector(CommandSender $sender, array $parameters = []): array{
         $online = Server::getInstance()->getOnlinePlayers();
-        if(!($sender instanceof HPlayer)) {
+        if(!($sender instanceof SPlayer)) {
             if(count($online) > 0){
                 return [$online[array_keys($online)[0]]->getName()];
             } else {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace hoku\core\events\listener;
 
 use hoku\core\Core;
-use hoku\core\HPlayer;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerPreLoginEvent;
 

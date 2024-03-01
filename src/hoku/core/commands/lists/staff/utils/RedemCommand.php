@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace hoku\core\commands\lists\staff\utils;
 
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -28,7 +28,7 @@ class RedemCommand extends Command implements Constants {
         if($this->testPermission($sender, "redem.command") || $sender instanceof ConsoleCommandSender) {
             $this->plugin->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() : void {
                 foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-                    if(!$p instanceof HPlayer) return;
+                    if(!$p instanceof SPlayer) return;
                     $p->sendActionBarMessage($p->translateMessage("REDEM", [(string)$this->time]));
                 }
                 if($this->time === 0) $this->plugin->getServer()->shutdown();

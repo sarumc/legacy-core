@@ -6,7 +6,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\events\misc\UpdateScoreBoardEvent;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
@@ -41,16 +41,16 @@ class RankCommand extends BaseCommand implements Constants {
                 $target = Server::getInstance()->getPlayerByPrefix($args[0] ?? "");
                 if ($target instanceof HPlayer || $target->isOnline()) {
                     $rank = match (strtolower($args[1])) {
-                        "guest" => HPlayer::RANK_GUEST,
-                        "booster" => HPlayer::RANK_BOOSTER,
-                        "partner" => HPlayer::RANK_PARTNER,
-                        "vip" => HPlayer::RANK_VIP,
-                        "mvp" => HPlayer::RANK_MVP,
-                        "monkey" => HPlayer::RANK_MONKEY,
-                        "helper" => HPlayer::RANK_HELPER,
-                        "mod" => HPlayer::RANK_MOD,
-                        "team" => HPlayer::RANK_TEAM,
-                        "admin" => HPlayer::RANK_ADMIN,
+                        "guest" => SPlayer::RANK_GUEST,
+                        "booster" => SPlayer::RANK_BOOSTER,
+                        "partner" => SPlayer::RANK_PARTNER,
+                        "vip" => SPlayer::RANK_VIP,
+                        "mvp" => SPlayer::RANK_MVP,
+                        "monkey" => SPlayer::RANK_MONKEY,
+                        "helper" => SPlayer::RANK_HELPER,
+                        "mod" => SPlayer::RANK_MOD,
+                        "team" => SPlayer::RANK_TEAM,
+                        "admin" => SPlayer::RANK_ADMIN,
                     };
 
                     $target->setRank($rank);
@@ -60,7 +60,7 @@ class RankCommand extends BaseCommand implements Constants {
                     }
 
                     (new UpdateScoreBoardEvent($target))->call();
-                    $target->sendToastPacket($target->translateMessage("RANK_TITLE"), $target->translateMessage("RANK_CONTENT", [HPlayer::RANK[$target->getRank()]]));
+                    $target->sendToastPacket($target->translateMessage("RANK_TITLE"), $target->translateMessage("RANK_CONTENT", [SPlayer::RANK[$target->getRank()]]));
 
                 } else {
                     $sender->sendMessage(self::PLAYER_OFFLINE_OR_NOT_EXIST);
@@ -73,7 +73,7 @@ class RankCommand extends BaseCommand implements Constants {
         }
     }
 
-    private function canStillWearCape(HPlayer $player) : bool {
+    private function canStillWearCape(SPlayer $player) : bool {
         foreach($player->getPaidCapes() as $cape) {
             if($cape->getId() == $player->getEquippedCape()) {
                 return true;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace hoku\core\commands\types\selectors;
 
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use pocketmine\command\CommandSender;
 use pocketmine\entity\Entity;
 use pocketmine\math\Vector3;
@@ -111,12 +111,12 @@ abstract class Selector {
         if($params["dx"] !== 0 && abs($entity->getLocation()->x - $params["x"]) > $params["dx"]); // Not in x range
         if($params["dy"] !== 0 && abs($entity->getLocation()->y - $params["y"]) > $params["dy"]); // Not in y range
         if($params["dz"] !== 0 && abs($entity->getLocation()->z - $params["z"]) > $params["dz"]); // Not in z range
-        if($params["m"] !== -1 && $entity instanceof HPlayer && $entity->getGamemode() !== $params["m"]) return false; // Not in the right mode.
+        if($params["m"] !== -1 && $entity instanceof SPlayer && $entity->getGamemode() !== $params["m"]) return false; // Not in the right mode.
         if($params["rx"] < $entity->getLocation()->getPitch() || $entity->getLocation()->getPitch() < $params["rxm"]) return false; // Not in range pitch
         if($params["ry"] < $entity->getLocation()->getYaw() || $entity->getLocation()->getYaw() < $params["rym"]) return false; // Not in range yaw
-        if($entity instanceof HPlayer && ($entity->getXpManager()->getXpLevel() > $params["l"] || $entity->getXpManager()->getXpLevel() < $params["lm"])) return false; // Not in range XP
-        if($params["name"] !== "" && (($entity instanceof HPlayer && $entity->getDisplayName() !== $params["name"]) ||
-                (!($entity instanceof HPlayer) && $entity->getNameTag() !== $params["name"]))) return false; // Not selected name
+        if($entity instanceof SPlayer && ($entity->getXpManager()->getXpLevel() > $params["l"] || $entity->getXpManager()->getXpLevel() < $params["lm"])) return false; // Not in range XP
+        if($params["name"] !== "" && (($entity instanceof SPlayer && $entity->getDisplayName() !== $params["name"]) ||
+                (!($entity instanceof SPlayer) && $entity->getNameTag() !== $params["name"]))) return false; // Not selected name
         $entityClassName = explode("\\", get_class($entity))[count(explode("\\", get_class($entity))) - 1];
         if(substr($params["type"], 0, 1) == "!" && $entityClassName == substr($params["type"], 1)) return false; // Should not be this kind of entity
         if($params["type"] !== "all" && $entityClassName !== $params["type"]) return false; // Not the required kind of entity

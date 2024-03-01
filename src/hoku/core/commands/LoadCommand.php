@@ -25,7 +25,7 @@ use hoku\core\commands\lists\staff\RankCommand;
 use hoku\core\commands\lists\staff\utils\AlertCommand;
 use hoku\core\commands\lists\staff\utils\RedemCommand;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
 
@@ -40,7 +40,7 @@ class LoadCommand {
         $this->unloadCommands();
         (new CommandManager)->register($plugin);
 
-        foreach(HPlayer::PERMISSIONS as $perms) {
+        foreach(SPlayer::PERMISSIONS as $perms) {
             foreach($perms as $perm) {
                 PermissionManager::getInstance()->addPermission(new Permission($perm));
             }

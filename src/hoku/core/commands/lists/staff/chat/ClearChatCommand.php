@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
@@ -24,7 +24,7 @@ class ClearChatCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($this->testPermission($sender, "chat.command") && $sender instanceof HPlayer || $sender instanceof ConsoleCommandSender) {
+        if($this->testPermission($sender, "chat.command") && $sender instanceof SPlayer || $sender instanceof ConsoleCommandSender) {
             if(isset($args[0])) {
                 switch($args[0]) {
                     case "on":

@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\utils\TextFormat;
@@ -26,7 +26,7 @@ class PingCommand extends BaseCommand implements Constants {
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
 
-        if ($sender instanceof HPlayer) {
+        if ($sender instanceof SPlayer) {
             $ping = $sender->getRealPing();
 
             if (!isset($args[0])) {
@@ -36,10 +36,10 @@ class PingCommand extends BaseCommand implements Constants {
 
                 $sender->sendMessage(self::INFO . "Your ping is currently {$ping} " . TextFormat::WHITE . "ms");
 
-            } else if ($this->plugin->getServer()->getPlayerByPrefix($args[0]) instanceof HPlayer) {
+            } else if ($this->plugin->getServer()->getPlayerByPrefix($args[0]) instanceof SPlayer) {
                 $pinger = $this->plugin->getServer()->getPlayerByPrefix($args[0]);
 
-                if($pinger instanceof HPlayer) {
+                if($pinger instanceof SPlayer) {
                     $ping = $pinger->getRealPing();
 
                     if($ping < 100) $ping = "§a{$ping}";

@@ -7,7 +7,7 @@ namespace hoku\core\commands\lists\player;
 use hoku\core\api\module\Network;
 use hoku\core\commands\types\BaseCommand;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\world\Position;
@@ -24,7 +24,7 @@ class LobbyCommand extends BaseCommand implements Constants {
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
         $network = new Network();
 
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if($this->plugin->getServer()->getPort() == $network->getServers()["Lobby"]) {
                 $sender->sendToDefaultWorld();
                 $sender->sendLobbyInventory();

@@ -7,17 +7,12 @@ namespace hoku\core\commands\lists\staff\ban;
 use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
-use hoku\core\Core;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
-use hoku\core\utils\Utils;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
-use pocketmine\scheduler\ClosureTask;
-use pocketmine\Server;
-use pocketmine\utils\TextFormat;
 use Ramsey\Uuid\Uuid;
 
 class UnBanCommand extends BaseCommand implements Constants {
@@ -49,7 +44,7 @@ class UnBanCommand extends BaseCommand implements Constants {
                     if (isset($this->cache->ban[$info["uuid"]->toString()])) {
                         (new Connection())->sendQuery("DELETE FROM `ban` WHERE `uuid` = '" . $info["uuid"]->toString() . "'");
                         unset($this->cache->ban[$info["uuid"]->toString()]);
-                        if(!$sender instanceof HPlayer) return;
+                        if(!$sender instanceof SPlayer) return;
                         $sender->sendMessage($sender->translateMessage("UNBAN", [$info["name"]]));
 
                     } else {

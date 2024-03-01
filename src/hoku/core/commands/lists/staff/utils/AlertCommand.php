@@ -8,12 +8,9 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
-use pocketmine\console\ConsoleCommandSender;
-use pocketmine\scheduler\ClosureTask;
-use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 
 class AlertCommand extends BaseCommand implements Constants {
@@ -32,13 +29,13 @@ class AlertCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if(count($args) >= 2) {
                 $message = implode(" ", array_slice($args, 1));
 
                 if($args[0] !== "all")  {
                     if($target = $sender->getServer()->getPlayerByPrefix($args[0])) {
-                        if(!$target instanceof HPlayer) return;
+                        if(!$target instanceof SPlayer) return;
                         $target->sendTitle(TextFormat::RED . $message);
                         $target->sendCustomSound("note.bell", 100);
                     } else {
@@ -46,7 +43,7 @@ class AlertCommand extends BaseCommand implements Constants {
                     }
                 } else {
                     foreach($this->plugin->getServer()->getOnlinePlayers() as $p) {
-                        if(!$p instanceof HPlayer) return;
+                        if(!$p instanceof SPlayer) return;
                         $p->sendMessage(self::INFO . TextFormat::RED . $message);
                         $p->sendCustomSound("note.bell", 100);
                     }

@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
@@ -27,11 +27,11 @@ class ReplyCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if(isset($args[0])) {
                 if (isset(Chat::$lastPlayer[$sender->getDisplayName()]) && Core::getInstance()->getServer()->getPlayerByPrefix(Chat::$lastPlayer[$sender->getDisplayName()]) instanceof HPlayer) {
                     $target = Server::getInstance()->getPlayerByPrefix(Chat::$lastPlayer[$sender->getDisplayName()]);
-                    if ($target->getDisplayName() != $sender->getDisplayName() && $target instanceof HPlayer)  {
+                    if ($target->getDisplayName() != $sender->getDisplayName() && $target instanceof SPlayer)  {
                         $msg = implode(" ", $args);
                         Chat::sendPrivateMessage($target, $msg, $sender);
                         Chat::$lastPlayer[$sender->getDisplayName()] = $target->getDisplayName();

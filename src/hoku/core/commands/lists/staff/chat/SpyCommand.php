@@ -8,7 +8,7 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
@@ -23,7 +23,7 @@ class SpyCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if($sender->getServer()->isOp($sender->getName()) || $this->testPermission($sender, "spy.command")) {
                 if(isset($args[0])) {
                     if($args[0] === "on" || $args[0] === "off") {

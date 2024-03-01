@@ -8,10 +8,9 @@ use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
-use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
@@ -32,12 +31,12 @@ class MsgCommand extends BaseCommand implements Constants {
     }
 
     public function execute(CommandSender $sender, string $commandLabel, array $args) {
-        if($sender instanceof HPlayer) {
+        if($sender instanceof SPlayer) {
             if(!isset($args[0])) $sender->sendMessage("sender->translateMessage('A')");
 
             if(isset($args[1])) {
                 $target = Server::getInstance()->getPlayerByPrefix($args[0]);
-                if ($target instanceof HPlayer)  {
+                if ($target instanceof SPlayer)  {
                     if ($target->getDisplayName() != $sender->getDisplayName()) {
                         $msg = implode(" ", $args);
                         $msg = str_replace($args[0], "", $msg);

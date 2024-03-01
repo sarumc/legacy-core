@@ -6,7 +6,7 @@ namespace hoku\core\events\listener;
 
 use hoku\core\api\API;
 use hoku\core\Core;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use pocketmine\entity\Attribute;
 use pocketmine\network\mcpe\protocol\CommandRequestPacket;
 use pocketmine\network\mcpe\protocol\ResourcePacksInfoPacket;
@@ -33,7 +33,7 @@ class DataPacketListener implements Listener {
                 foreach($event->getTargets() as $session) {
                     Core::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function() use($session) : void {
                         $player = $session->getPlayer();
-                        if($player instanceof HPlayer) {
+                        if($player instanceof SPlayer) {
                             $this->onPacketSend($player, function() use($player, $session) : void {
                                 if($player->isOnline()) {
                                     $times = 5; // send for up to 5 x 10 ticks (or 2500ms)
@@ -73,7 +73,7 @@ class DataPacketListener implements Listener {
         $packet = $event->getPacket();
         $player = $event->getOrigin()->getPlayer();
 
-        if ($player instanceof HPlayer) {
+        if ($player instanceof SPlayer) {
             if ($packet instanceof ModalFormResponsePacket) {
                 if ($packet->formId == 9800) {
                     $data = (array)json_decode($packet->formData);
@@ -108,7 +108,7 @@ class DataPacketListener implements Listener {
         }
     }
 
-    private function onPacketSend(HPlayer $player, \Closure $callback) {
+    private function onPacketSend(SPlayer $player, \Closure $callback) {
         $ts = mt_rand() * 1000;
         $pk = new NetworkStackLatencyPacket();
         $pk->timestamp = $ts;
@@ -117,7 +117,7 @@ class DataPacketListener implements Listener {
         $this->callbacks[$player->getId()][$ts] = $callback;
     }
 
-    private function requestUpdate(HPlayer $player) {
+    private function requestUpdate(SPlayer $player) {
         $pk = new UpdateAttributesPacket();
         $pk->actorRuntimeId = $player->getId();
         $pk->entries[] = $player->getAttributeMap()->get(Attribute::EXPERIENCE_LEVEL);

@@ -40,7 +40,7 @@ use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
 use utils\scoreboard\Scoreboard;
 
-class HPlayer extends Player implements Constants, ICapes {
+class SPlayer extends Player implements Constants, ICapes {
 
     private int $reports_count = 0;
     private int $last_report_time = 0;

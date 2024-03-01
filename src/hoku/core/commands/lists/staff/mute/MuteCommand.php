@@ -7,15 +7,13 @@ namespace hoku\core\commands\lists\staff\mute;
 use hoku\core\commands\types\BaseCommand;
 use hoku\core\commands\types\EnumType;
 use hoku\core\commands\types\Parameter;
-use hoku\core\Core;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
-use hoku\core\HPlayer;
+use hoku\core\SPlayer;
 use hoku\core\utils\interfaces\Constants;
 use hoku\core\utils\Utils;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
-use pocketmine\scheduler\ClosureTask;
 use pocketmine\Server;
 use Ramsey\Uuid\Uuid;
 
@@ -49,7 +47,7 @@ class MuteCommand extends BaseCommand implements Constants {
                 }
 
                 if(!empty($info)) {
-                    if(!in_array($info["rank"], [HPlayer::RANK_HELPER, HPlayer::RANK_MOD, HPlayer::RANK_TEAM, HPlayer::RANK_ADMIN])) {
+                    if(!in_array($info["rank"], [SPlayer::RANK_HELPER, SPlayer::RANK_MOD, SPlayer::RANK_TEAM, SPlayer::RANK_ADMIN])) {
                         $target = $sender->getServer()->getPlayerByUUID($info["uuid"]);
                         $modName = $sender->getName();
 
@@ -61,10 +59,10 @@ class MuteCommand extends BaseCommand implements Constants {
 
                             if(!isset($this->cache->mute[$info["uuid"]->toString()])) {
                                 if(Utils::convertStringToDateFormat($args[1]) !== null) {
-                                    if($target instanceof HPlayer) {
+                                    if($target instanceof SPlayer) {
                                         $db = (new Connection)->newMySQLi();
                                         foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-                                            if(!$p instanceof HPlayer) return;
+                                            if(!$p instanceof SPlayer) return;
                                             $p->sendMessage($p->translateMessage("MUTE", [$info["name"], $modName, $time, $reason]));
                                         }
 
