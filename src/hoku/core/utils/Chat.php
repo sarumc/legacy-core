@@ -158,7 +158,7 @@ final class Chat implements Constants {
         }
 
         if(!$player->isOp() || !$player->isStaff()) {
-            if(self::$chat === false) {
+            if(!self::$chat) {
                 $player->sendMessage($player->translateMessage("DESACTIVATE"));
                 return false;
             }

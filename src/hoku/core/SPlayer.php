@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace hoku\core;
 
+use hoku\core\api\module\Scoreboard;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
 use hoku\core\translation\English;
@@ -11,15 +12,10 @@ use hoku\core\translation\French;
 use hoku\core\utils\interfaces\Constants;
 use hoku\core\utils\interfaces\ICapes;
 use hoku\core\api\cosmetics\Cape;
-use hoku\lobby\items\custom\Cosmetics;
-use hoku\lobby\items\custom\Hide;
-use hoku\lobby\items\custom\Settings;
-use hoku\lobby\items\custom\Show;
 use pocketmine\entity\Location;
 use pocketmine\entity\Skin;
 use pocketmine\item\ItemFactory;
 use pocketmine\item\ItemIds;
-use pocketmine\item\VanillaItems;
 use pocketmine\lang\Translatable;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
@@ -38,7 +34,6 @@ use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
-use utils\scoreboard\Scoreboard;
 
 class SPlayer extends Player implements Constants, ICapes {
 
@@ -105,7 +100,7 @@ class SPlayer extends Player implements Constants, ICapes {
         $this->removePermissions();
 
         $this->cache->gambler[$this->getUuid()]["rank"] = $rank;
-        $this->setNameTag(TextFormat::BLUE . "[" . HPlayer::RANK[$this->getRank()] . TextFormat::BLUE ."] " . $this->getRankColor() . "{$this->getName()}" . TextFormat::RESET);
+        $this->setNameTag(TextFormat::BLUE . "[" . self::RANK[$this->getRank()] . TextFormat::BLUE ."] " . $this->getRankColor() . "{$this->getName()}" . TextFormat::RESET);
 
         $this->addPermissions();
     }
@@ -283,9 +278,9 @@ class SPlayer extends Player implements Constants, ICapes {
     }
 
     // MISC FUNCTIONS //
-    
+
     public function getUuid() : string {
-        return $this->getUniqueId()->toString();
+        return $this->getPlayerInfo()->getUuid()->toString();
     }
 
     public function getRealPing() : float {

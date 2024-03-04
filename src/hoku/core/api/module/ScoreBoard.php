@@ -4,7 +4,7 @@ namespace hoku\core\api\module;
 
 use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
 
-class Scoreboard {
+abstract class Scoreboard {
 
     private string $displayName;
     private string $objectiveName;
@@ -63,5 +63,5 @@ class Scoreboard {
     }
 
     //when we extend a class
-    public function update() : void {}
+    abstract public function update() : void;
 }

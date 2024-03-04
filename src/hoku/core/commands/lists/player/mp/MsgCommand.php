@@ -12,7 +12,6 @@ use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
-use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 
 class MsgCommand extends BaseCommand implements Constants {
@@ -25,8 +24,8 @@ class MsgCommand extends BaseCommand implements Constants {
         $this->plugin = $plugin;
 
         $this->setOverload([
-            Parameter::create("player", EnumType::TARGET(), null, 0x0, false),
-            Parameter::create("message", EnumType::STRING(), null, 0x0, false)
+            Parameter::create("player", EnumType::TARGET(), null, 0x0),
+            Parameter::create("message", EnumType::STRING(), null, 0x0)
         ], 0);
     }
 
@@ -35,7 +34,7 @@ class MsgCommand extends BaseCommand implements Constants {
             if(!isset($args[0])) $sender->sendMessage("sender->translateMessage('A')");
 
             if(isset($args[1])) {
-                $target = Server::getInstance()->getPlayerByPrefix($args[0]);
+                $target = $sender->getServer()->getPlayerExact($args[0]);
                 if ($target instanceof SPlayer)  {
                     if ($target->getDisplayName() != $sender->getDisplayName()) {
                         $msg = implode(" ", $args);
@@ -46,7 +45,7 @@ class MsgCommand extends BaseCommand implements Constants {
 
                         $target->sendCustomSound("note.bell", 100);
 
-                        foreach (Server::getInstance()->getOnlinePlayers() as $p) {
+                        foreach ($sender->getServer()->getOnlinePlayers() as $p) {
                             if (isset(Chat::$msgLogs[$p->getUniqueId()->toString()])) {
                                 $p->sendMessage(TextFormat::BLUE . "[" . TextFormat::YELLOW . "Logs" . TextFormat::BLUE . "] " . TextFormat::WHITE . "{$sender->getName()} §l»§r §c{$target->getName()} : {$msg}");
                             }
