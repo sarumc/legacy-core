@@ -8,6 +8,7 @@ use hoku\core\api\API;
 use hoku\core\commands\types\selectors\Selector;
 use hoku\core\database\base\Cache;
 use hoku\core\database\Connection;
+use hoku\core\events\custom\SPlayerDeathEvent;
 use hoku\core\SPlayer;
 use hoku\core\utils\Chat;
 use hoku\core\api\cosmetics\Cape;
@@ -17,6 +18,8 @@ use hoku\lobby\LPlayer;
 use hoku\core\utils\interfaces\Constants;
 use pocketmine\command\CommandSender;
 use pocketmine\entity\projectile\EnderPearl;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\ProjectileHitEvent;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerChatEvent;
@@ -246,5 +249,23 @@ class PlayerListener extends Utils implements Listener, Constants {
         foreach($commandsToExecute as $cmd){
             $this->getServer()->dispatchCommand($sender, $cmd);
         } return true;
+    }
+
+    public function onDamage(EntityDamageEvent $event) : void {
+        $player = $event->getEntity();
+
+        if($player instanceof SPlayer) {
+            if($event->getFinalDamage() > $player->getHealth()) {
+                $event->cancel();
+
+                if($event instanceof EntityDamageByEntityEvent && ($killer = $event->getDamager()) instanceof SPlayer) {
+                    $ev = new SPlayerDeathEvent($player, $killer);
+                } else {
+                    $ev = new SPlayerDeathEvent($player);
+                }
+
+                $ev->call();
+            }
+        }
     }
 }
