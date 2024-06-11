@@ -6,4 +6,5 @@ $vendorDir = dirname(dirname(__FILE__));
 $baseDir = dirname($vendorDir);
 
 return array(
+    'SOFe\\AwaitGenerator\\' => array($vendorDir . '/sof3/await-generator/await-generator/src'),
 );

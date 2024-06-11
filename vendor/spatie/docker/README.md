@@ -1,7 +1,7 @@
 # Manage docker containers with PHP
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spatie/docker.svg?style=flat-square)](https://packagist.org/packages/spatie/docker)
-[![GitHub Tests Action Status](https://img.shields.io/github/workflow/status/spatie/docker/run-tests?label=tests)](https://github.com/spatie/docker/actions?query=workflow%3Arun-tests+branch%3Amaster)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/spatie/docker/run-tests.yml?label=tests)](https://github.com/spatie/docker/actions?query=workflow%3Arun-tests+branch%3Amaster)
 [![Total Downloads](https://img.shields.io/packagist/dt/spatie/docker.svg?style=flat-square)](https://packagist.org/packages/spatie/docker)
 
 This package provides a nice way to start docker containers and execute commands on them.
@@ -72,12 +72,32 @@ $containerInstance = DockerContainer::create($imageName)
     ->start();
 ```
 
+#### Custom shell
+
+If the `bash` shell is not available in your docker image, you can specify an alternative shell.
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->shell('sh')
+    ->start();
+```
+
+#### Custom docker binary
+
+If the `docker` binary is not globally available, you can specify the exact path.
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->dockerBin('/usr/local/bin/docker')
+    ->start();
+```
+
 #### Naming the container
 
 You can name the container by passing the name as the second argument to the constructor.
 
 ```php
-new DockerContainer($imageName, $nameOfContainer));
+new DockerContainer($imageName, $nameOfContainer);
 ```
 
 Alternatively, use the `name` method.
@@ -96,6 +116,14 @@ You can map ports between the host machine and the docker container using the `m
 $containerInstance = DockerContainer::create($imageName)
     ->mapPort($portOnHost, $portOnContainer)
     ->mapPort($anotherPortOnHost, $anotherPortOnContainer)
+    ->start();
+```
+
+The default protocol for the port mapping is TCP. If you want to use UDP, you can pass it as the third argument.
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->mapPort($portOnHost, $portOnContainer, 'udp')
     ->start();
 ```
 
@@ -132,6 +160,29 @@ $containerInstance = DockerContainer::create($imageName)
     ->start();
 ```
 
+#### Adding Commands
+
+You can add commands using the `setCommands` method.
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->setCommands('--api.insecure=true', '--providers.docker=true')
+    ->start();
+```
+These commands will be placed at the end of to the `docker run` command.
+
+#### Add optional arguments
+
+If you want to add optional arguments to the `docker run` command, use `setOptionalArgs` method:
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->setOptionalArgs('-it', '-a')
+    ->start();
+```
+These arguments will be placed after `docker run` immediately.
+
+
 #### Automatically stopping the container after PHP exists
 
 When using this package in a testing environment, it can be handy that the docker container is stopped after `__destruct` is called on it (mostly this will happen when the PHP script ends). You can enable this behaviour with the `stopOnDestruct` method.
@@ -139,6 +190,16 @@ When using this package in a testing environment, it can be handy that the docke
 ```php
 $containerInstance = DockerContainer::create($imageName)
     ->stopOnDestruct()
+    ->start();
+```
+
+#### Attaching a network to the container
+
+If you want to attach the container to a docker network, use `network` method:
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->network('my-network')
     ->start();
 ```
 
@@ -171,6 +232,16 @@ You can get the string that will be executed when a container is started with th
 DockerContainer::create($imageName)->getStartCommand();
 ```
 
+#### Changing the start command timeout
+
+You can change the timeout for the start command with the `setStartCommandTimeout` function _(the default is 60s)_.
+
+```php
+$containerInstance = DockerContainer::create($imageName)
+    ->setStartCommandTimeout(120)
+    ->start();
+```
+
 ### Available methods on the docker container instance
 
 #### Executing a command
@@ -185,6 +256,12 @@ You can execute multiple command in one go by passing an array.
 
 ```php
 $process = $instance->execute([$command, $anotherCommand]);
+```
+
+To change the process timeout you can pass a second parameter to the `execute` method _(the default is 60s)_.
+
+```php
+$process = $instance->execute($command, 3600);
 ```
 
 The execute method returns an instance of [`Symfony/Process`](https://symfony.com/doc/current/components/process.html).
@@ -223,6 +300,17 @@ Files can be added to an instance with `addFiles`.
 $instance->addFiles($fileOrDirectoryOnHost, $pathInContainer);
 ```
 
+#### Get the docker inspect information
+
+The json decoded array from the docker inspect command can be retrieved with `inspect`.
+
+```php
+$inspectArray = $instance->inspect();
+$inspectArray[0]['State']['Status']; // Running, Starting etc.
+$inspectArray[0]['RestartCount']; // Integer
+$inspectArray[0]['NetworkSettings']['IPAddress']; // 172.17.0.2
+```
+
 #### Adding other functions on the docker instance
 
 The `Spatie\Docker\ContainerInstance` class is [macroable](https://github.com/spatie/macroable). This means you can add extra functions to it.
@@ -237,7 +325,7 @@ Spatie\Docker\DockerContainerInstance::macro('whoAmI', function () {
 
 $containerInstance = DockerContainer::create($imageName)->start();
 
-$containerInstace->whoAmI(); // returns of name of user in the docker container
+$containerInstance->whoAmI(); // returns of name of user in the docker container
 ````
 
 ### Testing
@@ -259,11 +347,11 @@ Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed re
 
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+Please see [CONTRIBUTING](https://github.com/spatie/.github/blob/main/CONTRIBUTING.md) for details.
 
 ## Security
 
-If you discover any security related issues, please email freek@spatie.be instead of using the issue tracker.
+If you've found a bug regarding security please mail [security@spatie.be](mailto:security@spatie.be) instead of using the issue tracker.
 
 ## Credits
 

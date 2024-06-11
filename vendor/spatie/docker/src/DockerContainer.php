@@ -18,16 +18,22 @@ class DockerContainer
 
     public bool $privileged = false;
 
-    /** @var \Spatie\Docker\PortMapping[] */
+    public string $dockerBin = 'docker';
+
+    public string $shell = 'bash';
+
+    public ?string $network = null;
+
+    /** @var PortMapping[] */
     public array $portMappings = [];
 
-    /** @var \Spatie\Docker\EnvironmentMapping[] */
+    /** @var EnvironmentMapping[] */
     public array $environmentMappings = [];
 
-    /** @var array \Spatie\Docker\VolumeMapping[] */
+    /** @var VolumeMapping[] */
     public array $volumeMappings = [];
 
-    /** @var \Spatie\Docker\LabelMapping[] */
+    /** @var LabelMapping[] */
     public array $labelMappings = [];
 
     public bool $cleanUpAfterExit = true;
@@ -37,6 +43,12 @@ class DockerContainer
     public string $remoteHost = '';
 
     public string $command = '';
+
+    public array $optionalArgs = [];
+
+    public array $commands = [];
+
+    protected float $startCommandTimeout = 60;
 
     public function __construct(string $image, string $name = '')
     {
@@ -78,6 +90,27 @@ class DockerContainer
         return $this;
     }
 
+    public function dockerBin(string $dockerBin): self
+    {
+        $this->dockerBin = $dockerBin;
+
+        return $this;
+    }
+
+    public function shell(string $shell): self
+    {
+        $this->shell = $shell;
+
+        return $this;
+    }
+
+    public function network(string $network): self
+    {
+        $this->network = $network;
+
+        return $this;
+    }
+
     public function doNotDaemonize(): self
     {
         $this->daemonize = false;
@@ -99,9 +132,12 @@ class DockerContainer
         return $this;
     }
 
-    public function mapPort(int $portOnHost, $portOnDocker): self
+    /**
+     * @param int|string $portOnHost
+     */
+    public function mapPort($portOnHost, int $portOnDocker, string $protocol = 'tcp'): self
     {
-        $this->portMappings[] = new PortMapping($portOnHost, $portOnDocker);
+        $this->portMappings[] = new PortMapping($portOnHost, $portOnDocker, $protocol);
 
         return $this;
     }
@@ -123,6 +159,20 @@ class DockerContainer
     public function setLabel(string $labelName, string $labelValue): self
     {
         $this->labelMappings[] = new LabelMapping($labelName, $labelValue);
+
+        return $this;
+    }
+
+    public function setOptionalArgs(...$args): self
+    {
+        $this->optionalArgs = $args;
+
+        return $this;
+    }
+
+    public function setCommands(...$args): self
+    {
+        $this->commands = $args;
 
         return $this;
     }
@@ -151,7 +201,7 @@ class DockerContainer
     public function getBaseCommand(): string
     {
         $baseCommand = [
-            'docker',
+            $this->dockerBin,
             ...$this->getExtraDockerOptions(),
         ];
 
@@ -165,6 +215,7 @@ class DockerContainer
             'run',
             ...$this->getExtraOptions(),
             $this->image,
+            ...$this->commands,
         ];
 
         if ($this->command !== '') {
@@ -194,7 +245,8 @@ class DockerContainer
             'exec',
             '--interactive',
             $dockerIdentifier,
-            'bash -',
+            $this->shell,
+            '-',
         ];
 
         return implode(' ', $execCommand);
@@ -212,11 +264,24 @@ class DockerContainer
         return implode(' ', $copyCommand);
     }
 
+    public function getInspectCommand(string $dockerIdentifier): string
+    {
+        $execCommand = [
+            $this->getBaseCommand(),
+            'inspect',
+            $dockerIdentifier,
+        ];
+
+        return implode(' ', $execCommand);
+    }
+
     public function start(): DockerContainerInstance
     {
         $command = $this->getStartCommand();
 
         $process = Process::fromShellCommandline($command);
+
+        $process->setTimeout($this->startCommandTimeout);
 
         $process->run();
 
@@ -224,7 +289,7 @@ class DockerContainer
             throw CouldNotStartDockerContainer::processFailed($this, $process);
         }
 
-        $dockerIdentifier = $process->getOutput();
+        $dockerIdentifier = trim($process->getOutput());
 
         return new DockerContainerInstance(
             $this,
@@ -233,9 +298,25 @@ class DockerContainer
         );
     }
 
+    public function setStartCommandTimeout(float $timeout): self
+    {
+        $this->startCommandTimeout = $timeout;
+
+        return $this;
+    }
+
+    public function getStartCommandTimeout(): float
+    {
+        return $this->startCommandTimeout;
+    }
+
     protected function getExtraOptions(): array
     {
         $extraOptions = [];
+
+        if ($this->optionalArgs) {
+            $extraOptions[] = implode(' ', $this->optionalArgs);
+        }
 
         if (count($this->portMappings)) {
             $extraOptions[] = implode(' ', $this->portMappings);
@@ -267,6 +348,10 @@ class DockerContainer
 
         if ($this->cleanUpAfterExit) {
             $extraOptions[] = '--rm';
+        }
+
+        if ($this->network) {
+            $extraOptions[] = '--network ' . $this->network;
         }
 
         return $extraOptions;
