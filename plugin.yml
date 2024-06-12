@@ -1,0 +1,5 @@
+name: core
+main: saru\core\Core
+
+version: 0.1.0
+api: [5.0.0]
