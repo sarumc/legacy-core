@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace saru\core\network\packet;
+namespace saru\core\network\packet\base;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use function get_class;
 
-abstract class Packet
+abstract class BasePacket
 {
     public const NETWORK_ID = 0;
 
@@ -60,7 +60,7 @@ abstract class Packet
 
     abstract public function handlePacket(): void;
 
-    public final function clean(): Packet
+    public final function clean(): BasePacket
     {
         $this->isEncoded = false;
         return $this;

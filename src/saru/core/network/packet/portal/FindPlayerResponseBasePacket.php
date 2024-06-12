@@ -6,11 +6,11 @@ namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use Ramsey\Uuid\UuidInterface;
+use saru\core\network\Network;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\ProtocolInfo;
-use saru\core\network\Server;
-use saru\core\network\packet\Packet;
 
-class FindPlayerResponsePacket extends Packet
+class FindPlayerResponseBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::FIND_PLAYER_RESPONSE_PACKET;
 
@@ -71,6 +71,6 @@ class FindPlayerResponsePacket extends Packet
 
     public function handlePacket(): void
     {
-        Server::getInstance()->handleFindPlayerResponse($this);
+        Network::getInstance()->handleFindPlayerResponse($this);
     }
 }

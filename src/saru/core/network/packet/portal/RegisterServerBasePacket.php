@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
-use saru\core\network\packet\Packet;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\ProtocolInfo;
 
-class RegisterServerPacket extends Packet
+class RegisterServerBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::REGISTER_SERVER_PACKET;
 

@@ -12,7 +12,7 @@ class ProtocolInfo
     public const int AUTH_REQUEST_PACKET = 0x00;
     public const int AUTH_RESPONSE_PACKET = 0x01;
 
-    // Server Packets
+    // Network Packets
     public const int REGISTER_SERVER_PACKET = 0x02;
     public const int SERVER_LIST_REQUEST_PACKET = 0x07;
     public const int SERVER_LIST_RESPONSE_PACKET = 0x08;

@@ -6,11 +6,11 @@ namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use Ramsey\Uuid\UuidInterface;
-use saru\core\network\packet\Packet;
+use saru\core\network\Network;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\ProtocolInfo;
-use saru\core\network\Server;
 
-class TransferResponsePacket extends Packet
+class TransferResponseBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::TRANSFER_RESPONSE_PACKET;
 
@@ -69,6 +69,6 @@ class TransferResponsePacket extends Packet
 
     public function handlePacket(): void
     {
-        Server::getInstance()->handleTransferResponse($this);
+        Network::getInstance()->handleTransferResponse($this);
     }
 }

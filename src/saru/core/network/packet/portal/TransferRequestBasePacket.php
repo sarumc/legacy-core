@@ -5,10 +5,10 @@ namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use Ramsey\Uuid\UuidInterface;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\ProtocolInfo;
-use saru\core\network\packet\Packet;
 
-class TransferRequestPacket extends Packet
+class TransferRequestBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::TRANSFER_REQUEST_PACKET;
 

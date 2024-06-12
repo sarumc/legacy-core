@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace saru\core\network\packet\portal;
 
-use saru\core\network\packet\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
-use saru\core\network\packet\Packet;
+use saru\core\network\packet\base\BasePacket;
+use saru\core\network\packet\ProtocolInfo;
 
-class AuthRequestPacket extends Packet
+class AuthRequestBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::AUTH_REQUEST_PACKET;
 

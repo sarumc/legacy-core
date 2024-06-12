@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
-use saru\core\network\packet\Packet;
+use saru\core\network\packet\base\BasePacket;
 
-class UnknownPacket extends Packet
+class UnknownBasePacket extends BasePacket
 {
     public const NETWORK_ID = -1; //Invalid, do not try to write this
 

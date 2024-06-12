@@ -6,34 +6,30 @@ namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use Ramsey\Uuid\UuidInterface;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\ProtocolInfo;
-use saru\core\network\packet\Packet;
 
-class FindPlayerRequestPacket extends Packet
+class PlayerInfoRequestBasePacket extends BasePacket
 {
-    public const int NETWORK_ID = ProtocolInfo::FIND_PLAYER_REQUEST_PACKET;
+    public const int NETWORK_ID = ProtocolInfo::PLAYER_INFO_REQUEST_PACKET;
 
     public UuidInterface $playerUUID;
-    public string $playerName;
 
-    public static function create(UuidInterface $uuid, string $name): self
+    public static function create(UuidInterface $playerUUID): self
     {
         $result = new self;
-        $result->playerUUID = $uuid;
-        $result->playerName = $name;
+        $result->playerUUID = $playerUUID;
         return $result;
     }
 
     public function decodePayload(PacketSerializer $in): void
     {
         $this->playerUUID = $in->getUUID();
-        $this->playerName = $in->getString();
     }
 
     public function encodePayload(PacketSerializer $out): void
     {
         $out->putUUID($this->playerUUID);
-        $out->putString($this->playerName);
     }
 
     public function handlePacket(): void

@@ -4,12 +4,12 @@ declare(strict_types=1);
 namespace saru\core\network\packet\portal;
 
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
+use saru\core\network\Network;
+use saru\core\network\packet\base\BasePacket;
 use saru\core\network\packet\portal\types\ServerListEntry;
 use saru\core\network\packet\ProtocolInfo;
-use saru\core\network\packet\Packet;
-use saru\core\network\Server;
 
-class ServerListResponsePacket extends Packet
+class ServerListResponseBasePacket extends BasePacket
 {
     public const int NETWORK_ID = ProtocolInfo::SERVER_LIST_RESPONSE_PACKET;
 
@@ -55,6 +55,6 @@ class ServerListResponsePacket extends Packet
 
     public function handlePacket(): void
     {
-        Server::getInstance()->handleServerListResponse($this);
+        Network::getInstance()->handleServerListResponse($this);
     }
 }
