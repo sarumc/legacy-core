@@ -8,10 +8,13 @@ use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\event\server\DataPacketSendEvent;
 use pocketmine\network\mcpe\protocol\AvailableCommandsPacket;
+use pocketmine\permission\Permission;
+use pocketmine\permission\PermissionManager;
 use pocketmine\Server;
 use saru\core\command\base\BaseCommand;
+use saru\core\command\default\player\PingCommand;
 use saru\core\Core;
-use SaruMc\Core\saru\core\player\SPlayer;
+use saru\core\player\SPlayer;
 
 final class CommandManager {
 
@@ -21,8 +24,41 @@ final class CommandManager {
 
     public function loadCommands(Core $plugin) : void {
         $this->unloadCommands();
-        $plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
+        $this->register($plugin);
 
+        foreach(SPlayer::PERMISSIONS as $perms) {
+            foreach($perms as $perm) {
+                PermissionManager::getInstance()->addPermission(new Permission($perm));
+            }
+        }
+
+        $plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
+            new MsgCommand($plugin),
+            new ReplyCommand($plugin),
+            new LobbyCommand($plugin),
+            new PingCommand($plugin),
+
+            new DisguiseCommand($plugin),
+            new UnDisguiseCommand($plugin),
+            new ReportCommand($plugin),
+            new SettingsCommand($plugin),
+            new CapeCommand(),
+
+            new KickCommand($plugin),
+
+            new BanCommand(),
+            new UnBanCommand(),
+
+            new MuteCommand(),
+            new UnMuteCommand(),
+
+            new RedemCommand($plugin),
+            new AlertCommand($plugin),
+            new RankCommand(),
+
+            new ClearChatCommand($plugin),
+            new SpyCommand($plugin),
+            new RulesCommand(),
         ]);
     }
 
