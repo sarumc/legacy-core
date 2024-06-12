@@ -20,7 +20,11 @@ final class VersionInfo {
         return self::$gitHash;
     }
 
-    public static function getFullVersion(): string {
+    public function getAuthor(): string {
+        return self::AUTHOR;
+    }
+
+    public function __toString(): string {
         return self::NAME . ' v' . self::VERSION . ' (' . self::getGitHash() . ')';
     }
 }

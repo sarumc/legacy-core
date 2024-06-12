@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\network;
+namespace saru\core\utils;
 
 final class Internet {
 

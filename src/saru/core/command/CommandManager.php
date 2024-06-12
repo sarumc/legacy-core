@@ -11,7 +11,7 @@ use pocketmine\network\mcpe\protocol\AvailableCommandsPacket;
 use pocketmine\Server;
 use saru\core\command\base\BaseCommand;
 use saru\core\Core;
-use saru\core\SPlayer;
+use SaruMc\Core\saru\core\player\SPlayer;
 
 final class CommandManager {
 

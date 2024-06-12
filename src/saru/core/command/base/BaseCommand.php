@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace saru\core\command\base;
 
-use saru\core\command\CommandManager;
 use pocketmine\command\Command;
 use pocketmine\lang\Translatable;
 use pocketmine\permission\PermissionManager;
-use saru\core\SPlayer;
+use saru\core\command\CommandManager;
+use SaruMc\Core\saru\core\player\SPlayer;
 
 /**
  * Class BaseCommand

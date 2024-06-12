@@ -7,7 +7,7 @@ namespace saru\core\command\base;
 use pocketmine\lang\Translatable;
 use pocketmine\network\mcpe\protocol\types\command\CommandEnum;
 use pocketmine\network\mcpe\protocol\types\command\CommandParameter;
-use saru\core\SPlayer;
+use saru\core\player\SPlayer;
 
 final class BaseCommandParameter {
 

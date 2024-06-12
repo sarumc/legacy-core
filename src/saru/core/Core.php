@@ -22,8 +22,6 @@ final class Core extends PluginBase {
     public function onEnable(): void {
        $this->commandManager = new CommandManager();
        $this->commandManager->loadCommands($this);
-
-
     }
 
     public function getCommandManager(): CommandManager {

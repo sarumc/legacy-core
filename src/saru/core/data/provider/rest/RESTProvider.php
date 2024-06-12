@@ -13,9 +13,9 @@ class RESTProvider extends Provider {
         parent::__construct($plugin);
     }
 
-    public function init(): void
+    public function init(): \CurlHandle
     {
-        // TODO: Implement init() method.
+        return curl_init();
     }
 
     public function loadSession(): void

@@ -7,7 +7,9 @@
         "phpro/grumphp": "^2.5",
         "sof3/await-generator": "^3.4",
         "phpstan/extension-installer": "^1.4",
-        "muqsit/generator-phpstan-rules": "^1.0"
+        "muqsit/generator-phpstan-rules": "^1.0",
+        "ext-sockets": "*",
+      "ext-pthreads": "*"
     },
     "license": "GPL-3.0",
     "autoload": {
