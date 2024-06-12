@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace SaruMc\Core\saru\core\network\packet\portal;
+namespace saru\core\network\packet\portal;
 
-use pocketmine\network\mcpe\protocol\ProtocolInfo;
+use saru\core\network\packet\ProtocolInfo;
 use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
-use raklib\protocol\Packet;
+use saru\core\network\packet\Packet;
 
 class AuthRequestPacket extends Packet
 {
-    public const NETWORK_ID = ProtocolInfo::AUTH_REQUEST_PACKET;
+    public const int NETWORK_ID = ProtocolInfo::AUTH_REQUEST_PACKET;
 
     private int $protocol;
     private string $secret;
