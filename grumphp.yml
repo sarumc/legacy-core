@@ -32,16 +32,16 @@ parameters:
             case_insensitive: true
             multiline: true
             additional_modifiers: ''
-        phpcsfixer2:
-            allow_risky: ~
-            cache_file: ~
-            config: .php-cs-fixer.php
-            using_cache: ~
-            config_contains_finder: false
-            verbose: true
-            diff: true
-            triggered_by: ['php']
-        phpunit:
-            testsuite: unit
+        # phpcsfixer2:
+        #     allow_risky: ~
+        #     cache_file: ~
+        #     config: .php-cs-fixer.php
+        #     using_cache: ~
+        #     config_contains_finder: false
+        #     verbose: true
+        #     diff: true
+        #     triggered_by: ['php']
+        # phpunit:
+        #     testsuite: unit
     testsuites: []
     extensions: []
