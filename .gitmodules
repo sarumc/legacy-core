@@ -1,0 +1,6 @@
+[submodule "tools/DevTools"]
+	path = tools/DevTools
+	url = https://github.com/pmmp/DevTools/
+[submodule "tools/libasynql"]
+	path = tools/libasynql
+	url = https://github.com/poggit/libasynql/
