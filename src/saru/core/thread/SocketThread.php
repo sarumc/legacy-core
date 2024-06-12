@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace saru\core\thread;
 
-use Exception;
+use pocketmine\network\mcpe\protocol\DataPacket;
+use pocketmine\network\mcpe\protocol\serializer\PacketSerializer;
 use pocketmine\snooze\SleeperNotifier;
 use pocketmine\thread\Thread;
 use pocketmine\utils\Binary;
-use raklib\protocol\PacketSerializer;
-use saru\core\network\packet\portal\AuthRequestPacket;
+use saru\core\network\packet\portal\AuthRequestBasePacket;
 use saru\core\network\packet\ProtocolInfo;
 use Socket;
 use Threaded;
@@ -134,7 +134,7 @@ class SocketThread extends Thread
         } while (!$connected);
         socket_set_nonblock($socket);
 
-        $pk = AuthRequestPacket::create(ProtocolInfo::PROTOCOL_VERSION, $this->secret, $this->name);
+        $pk = AuthRequestBasePacket::create(ProtocolInfo::PROTOCOL_VERSION, $this->secret, $this->name);
         $this->addPacketToQueue($pk);
 
         return $socket;
@@ -152,13 +152,13 @@ class SocketThread extends Thread
         parent::quit();
     }
 
-    public function addPacketToQueue(Packet $packet): void
+    public function addPacketToQueue(DataPacket $packet): void
     {
-        $encoderContext = new PacketSerializerContext(GlobalItemTypeDictionary::getInstance()->getDictionary());
-        $serializer = PacketSerializer::encoder($encoderContext);
+        $serializer = PacketSerializer::encoder();
         $packet->encode($serializer);
         $this->sendQueue[] = $serializer->getBuffer();
     }
+
 
     public function getBuffer(): ?string
     {
