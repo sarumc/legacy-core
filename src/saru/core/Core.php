@@ -7,6 +7,7 @@ namespace saru\core;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandManager;
+use saru\core\network\Network;
 
 final class Core extends PluginBase {
     use SingletonTrait;
@@ -22,6 +23,9 @@ final class Core extends PluginBase {
     public function onEnable(): void {
        $this->commandManager = new CommandManager();
        $this->commandManager->loadCommands($this);
+
+        // Network::setup($this);
+
     }
 
     public function getCommandManager(): CommandManager {

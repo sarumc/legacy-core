@@ -5,7 +5,7 @@
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '26c0437731e592bc9a17db1c608245346ce1c349',
+        'reference' => 'fef77ed7ad3fc189f6a0f1c4097b6cc8da28860e',
         'name' => 'saru-mc/core',
         'dev' => true,
     ),
@@ -323,7 +323,7 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '26c0437731e592bc9a17db1c608245346ce1c349',
+            'reference' => 'fef77ed7ad3fc189f6a0f1c4097b6cc8da28860e',
             'dev_requirement' => false,
         ),
         'seld/jsonlint' => array(
@@ -336,12 +336,12 @@
             'dev_requirement' => false,
         ),
         'sof3/await-generator' => array(
-            'pretty_version' => '3.4.4',
-            'version' => '3.4.4.0',
+            'pretty_version' => '3.6.1',
+            'version' => '3.6.1.0',
             'type' => 'library',
             'install_path' => __DIR__ . '/../sof3/await-generator',
             'aliases' => array(),
-            'reference' => '6cb96c7d8622f848351bda0b6fe58765ae33f9c1',
+            'reference' => '90f4dda776eaf9bcb4693599c61c42e4c584a73f',
             'dev_requirement' => false,
         ),
         'spatie/docker' => array(

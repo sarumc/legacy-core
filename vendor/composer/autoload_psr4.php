@@ -27,7 +27,6 @@ return array(
     'Spatie\\Macroable\\' => array($vendorDir . '/spatie/macroable/src'),
     'Spatie\\Docker\\' => array($vendorDir . '/spatie/docker/src'),
     'Seld\\JsonLint\\' => array($vendorDir . '/seld/jsonlint/src/Seld/JsonLint'),
-    'SaruMc\\Core\\' => array($baseDir . '/src'),
     'Revolt\\' => array($vendorDir . '/revolt/event-loop/src'),
     'Psr\\Log\\' => array($vendorDir . '/psr/log/src'),
     'Psr\\Http\\Message\\' => array($vendorDir . '/psr/http-factory/src', $vendorDir . '/psr/http-message/src'),

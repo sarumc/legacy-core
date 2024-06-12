@@ -57,7 +57,6 @@ class ComposerStaticInit6c3a3dc8c3000c79d9c74bc0b5df3b11
             'Spatie\\Macroable\\' => 17,
             'Spatie\\Docker\\' => 14,
             'Seld\\JsonLint\\' => 14,
-            'SaruMc\\Core\\' => 12,
         ),
         'R' => 
         array (
@@ -201,10 +200,6 @@ class ComposerStaticInit6c3a3dc8c3000c79d9c74bc0b5df3b11
         'Seld\\JsonLint\\' => 
         array (
             0 => __DIR__ . '/..' . '/seld/jsonlint/src/Seld/JsonLint',
-        ),
-        'SaruMc\\Core\\' => 
-        array (
-            0 => __DIR__ . '/../..' . '/src',
         ),
         'Revolt\\' => 
         array (

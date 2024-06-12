@@ -12,11 +12,6 @@
       "ext-pthreads": "*"
     },
     "license": "GPL-3.0",
-    "autoload": {
-        "psr-4": {
-            "SaruMc\\Core\\": "src/"
-        }
-    },
     "authors": [
         {
             "name": "Alexis Daugé",
