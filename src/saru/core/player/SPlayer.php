@@ -8,8 +8,7 @@ use pocketmine\player\Player;
 
 final class SPlayer extends Player {
 
-    public function getName(): string
-    {
+    public function getName() : string {
         return str_replace(" ", "_", $this->getName());
     }
 
