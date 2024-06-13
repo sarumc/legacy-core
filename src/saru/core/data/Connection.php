@@ -15,11 +15,15 @@ final class Connection {
         $this->provider = $provider;
     }
 
-    public function getProvider() : Provider {
-        return $this->provider;
-    }
-
     public static function loadData() : void {
         Core::getInstance()->getServer()->getAsyncPool()->submitTask(new DataLoader());
+    }
+
+    public function sendQuery(string $query, array $options, \Closure $closure) : void {
+        $this->provider->execute($query, $options, $closure);
+    }
+
+    public function getProvider() : Provider {
+        return $this->provider;
     }
 }

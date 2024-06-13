@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 namespace saru\usehoku\core\commands\default\player;
 
-class MsgCommand extends BaseCommand implements Constants {
+use pocketmine\command\CommandSender;
+use pocketmine\utils\TextFormat;
+use saru\core\command\base\BaseCommand;
+use saru\core\command\base\BaseCommandOptionType;
+use saru\core\command\base\BaseCommandParameter;
+use saru\core\Core;
+
+class MsgCommand extends BaseCommand {
 
     protected Core $plugin;
     public static array $last;
@@ -14,8 +21,8 @@ class MsgCommand extends BaseCommand implements Constants {
         $this->plugin = $plugin;
 
         $this->setOverload([
-            Parameter::create("player", EnumType::TARGET(), null, 0x0),
-            Parameter::create("message", EnumType::STRING(), null, 0x0)
+            BaseCommandParameter::create("player", BaseCommandOptionType::TARGET(), null, 0x0),
+            BaseCommandParameter::create("message", BaseCommandOptionType::STRING(), null, 0x0)
         ], 0);
     }
 
@@ -44,7 +51,7 @@ class MsgCommand extends BaseCommand implements Constants {
                         $sender->sendMessage(self::ERROR . "You can't send message to yourself.");
                     }
                 } else {
-                    $sender->sendMessage(self::PLAYER_OFFLINE_OR_NOT_EXIST);
+                    $sender->sendMessage("PLAYER_OFFLINE_OR_NOT_EXIST");
                 }
             } else {
                 $sender->sendMessage(self::ERROR . "$this->usageMessage");

@@ -11,14 +11,22 @@ use saru\core\utils\Internet;
 
 final class SPlayer extends Player {
 
-    public const array PERMISSIONS = [];
-
     public function getName() : string {
         return str_replace(" ", "_", $this->getName());
     }
 
     public function getPing() : int|null {
         return $this->getNetworkSession()->getPing();
+    }
+
+    public function sendMessage(Translatable|string $message, array $options, bool $translate = true): void
+    {
+        if ($message instanceof Translatable) {
+            parent::sendMessage($message); // ToDO: Implement translation
+            return;
+        }
+
+        parent::sendMessage($message);
     }
 
     public function transfer(string $address, int $port = 19132, Translatable|string|null $message = null): bool
@@ -29,6 +37,10 @@ final class SPlayer extends Player {
 
         $this->getNetworkSession()->sendDataPacket($pk);
         return parent::transfer($address, $port, $message);
+    }
+
+    public function getRank() : SPlayerRank {
+        return SPlayerRank::RANK_ADMIN; // ToDO: Implement rank system
     }
 
     public function getCountry() : string {

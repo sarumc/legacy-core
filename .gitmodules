@@ -4,6 +4,3 @@
 [submodule "tools/libasynql"]
 	path = tools/libasynql
 	url = https://github.com/poggit/libasynql/
-[submodule "resources/mc-database"]
-	path = resources/mc-database
-	url = https://github.com/SaruMC/mc-database

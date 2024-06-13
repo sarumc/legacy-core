@@ -5,21 +5,18 @@ declare(strict_types=1);
 namespace saru\core\data\provider;
 
 use saru\core\Core;
-use SaruMc\Core\saru\core\data\CredentialsTrait;
 
 abstract class Provider {
-
-    use CredentialsTrait;
 
     protected Core $plugin;
 
     public function __construct(Core $plugin) {
         $this->plugin = $plugin;
-        $this->init();
+
+        $this->init($plugin);
     }
 
-    public abstract function init(): object;
-
-    public abstract function loadSession(): void;
-    public abstract function saveSession(): void;
+    public abstract function init(Core $plugin): void;
+    public abstract function execute(string $query, array $options, \Closure $closure): void;
+    public abstract function close(): void;
 }

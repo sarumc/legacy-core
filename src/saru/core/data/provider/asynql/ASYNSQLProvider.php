@@ -4,27 +4,32 @@ declare(strict_types=1);
 
 namespace saru\core\data\provider\asynql;
 
+use poggit\libasynql\DataConnector;
+use poggit\libasynql\libasynql;
 use saru\core\Core;
-use SaruMc\Core\saru\core\data\provider\Provider;
+use saru\core\data\provider\Provider;
 
 class ASYNSQLProvider extends Provider {
 
-    public function __construct(Core $plugin) {
-        parent::__construct($plugin);
+    private DataConnector $connector;
+
+    public function init(Core $plugin): void
+    {
+        $plugin->saveDefaultConfig();
+        $this->connector = libasynql::create($plugin, $plugin->getConfig()->get("database"), [
+            "mysql" => "mysql.sql"
+        ]);
+
+        $plugin->getLogger()->info("AsynSQL provider has been initialized.");
     }
 
-    public function init(): void
+    public function execute(string $query, array $options, \Closure $closure): void
     {
-        // TODO: Implement init() method.
+        $this->connector->executeGeneric($query, $options, $closure);
     }
 
-    public function loadSession(): void
+    public function close(): void
     {
-        // TODO: Implement loadSession() method.
-    }
-
-    public function saveSession(): void
-    {
-        // TODO: Implement saveSession() method.
+        $this->connector->close();
     }
 }

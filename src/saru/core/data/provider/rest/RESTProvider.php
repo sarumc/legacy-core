@@ -9,22 +9,18 @@ use saru\core\Core;
 
 class RESTProvider extends Provider {
 
-    public function __construct(Core $plugin) {
-        parent::__construct($plugin);
-    }
-
-    public function init(): \CurlHandle
-    {
-        return curl_init();
-    }
-
-    public function loadSession(): void
-    {
-        // TODO: Implement loadSession() method.
-    }
-
-    public function saveSession(): void
+    public function init(Core $plugin): void
     {
         // TODO: Implement saveSession() method.
+    }
+
+    public function execute(string $query, array $options, \Closure $closure): void
+    {
+        // TODO: Implement execute() method.
+    }
+
+    public function close(): void
+    {
+        // TODO: Implement close() method.
     }
 }
