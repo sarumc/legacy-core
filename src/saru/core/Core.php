@@ -11,7 +11,7 @@ use saru\core\data\Connection;
 use saru\core\data\provider\asynql\ASYNSQLProvider;
 use saru\core\network\Network;
 
-final class Core extends PluginBase {
+class Core extends PluginBase {
     use SingletonTrait;
 
     private Connection $connection;
