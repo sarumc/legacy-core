@@ -11,7 +11,7 @@
         "ext-sockets": "*",
       "ext-pthreads": "*"
     },
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-or-later",
     "authors": [
         {
             "name": "Alexis Daugé",
