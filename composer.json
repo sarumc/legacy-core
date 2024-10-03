@@ -4,7 +4,8 @@
     "require": {
         "sof3/libasynql": "^4.2",
         "sof3/await-generator": "^3.4",
-        "phpro/grumphp": "^2.6"
+        "phpro/grumphp": "^2.6",
+        "ext-mysqli": "*"
     },
     "license": "GPL-3.0-or-later",
     "authors": [

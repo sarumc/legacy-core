@@ -16,7 +16,7 @@ abstract class Provider {
         $this->init($plugin);
     }
 
-    public abstract function init(Core $plugin): void;
+    public abstract function init(Core $plugin): mixed;
     public abstract function execute(string $query, array $options, \Closure $closure): void;
-    public abstract function close(): void;
+    public abstract function close(mixed $conn): void;
 }
