@@ -8,8 +8,12 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandManager;
 use saru\core\data\Connection;
-use saru\core\data\provider\asynql\ASYNSQLProvider;
-use saru\core\network\Network;
+use saru\core\data\provider\asynql\ASYNQLProvider;
+use saru\core\data\provider\rest\RESTProvider;
+use saru\core\player\PlayerListener;
+use saru\core\player\SPlayerListener;
+use saru\core\network\NetworkListener;
+use saru\core\utils\Internet;
 
 class Core extends PluginBase {
     use SingletonTrait;
@@ -19,16 +23,15 @@ class Core extends PluginBase {
 
     public function onLoad(): void {
         self::setInstance($this);
-
-        date_default_timezone_set("Europe/Paris");
     }
 
     public function onEnable(): void {
-        $this->commandManager = new CommandManager();
-        $this->commandManager->loadCommands($this);
+        $this->loadEvents();
+        $this->loadCommands();
 
-        $this->connection = new Connection(new ASYNSQLProvider($this));
-        $this->connection->loadData();
+        Internet::isOnline("https://api.saru.gg/") ?
+            $this->connection = new Connection(new RESTProvider($this)) :
+            $this->connection = new Connection(new ASYNQLProvider($this));
     }
 
     public function getConnection(): Connection {
@@ -37,5 +40,17 @@ class Core extends PluginBase {
 
     public function getCommandManager(): CommandManager {
         return $this->commandManager;
+    }
+
+    private function loadCommands(): void {
+        $this->commandManager = new CommandManager();
+        $this->commandManager->loadCommands($this);
+    }
+
+    private function loadEvents(): void {
+        $pluginManager = $this->getServer()->getPluginManager();
+
+        $pluginManager->registerEvents(new NetworkListener($this), $this);
+        $pluginManager->registerEvents(new PlayerListener, $this);
     }
 }

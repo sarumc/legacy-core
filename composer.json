@@ -2,26 +2,20 @@
     "name": "saru-mc/core",
     "description": "The core plugin of SaruMC network",
     "require": {
-        "spatie/docker": "^1.13",
-        "ext-curl": "*",
-        "phpro/grumphp": "^2.5",
+        "sof3/libasynql": "^4.2",
         "sof3/await-generator": "^3.4",
-        "phpstan/extension-installer": "^1.4",
-        "muqsit/generator-phpstan-rules": "^1.0",
-        "ext-sockets": "*",
-      "ext-pthreads": "*"
+        "phpro/grumphp": "^2.6"
     },
     "license": "GPL-3.0-or-later",
     "authors": [
         {
-            "name": "Alexis Daugé",
-            "email": "alexis.dauge@etu.u-bordeaux.fr"
+            "name": "mitsuakiki",
+            "email": "alexis.dauge2004@gmail.com"
         }
     ],
     "config": {
         "allow-plugins": {
-            "phpro/grumphp": true,
-            "phpstan/extension-installer": true
+            "phpro/grumphp": true
         }
     }
 }

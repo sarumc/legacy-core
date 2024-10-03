@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace saru\core;
 
 final class VersionInfo {
-    public const string NAME = 'Saru-Core';
-    public const string VERSION = '1.0.0';
-    public const string AUTHOR = 'Saru Team';
+    public const NAME = 'Saru-Core';
+    public const VERSION = '1.0.0';
+    public const AUTHORS = [
+        "aldauge",
+    ];
 
     private static ?string $gitHash = null;
 
@@ -20,8 +22,8 @@ final class VersionInfo {
         return self::$gitHash;
     }
 
-    public function getAuthor(): string {
-        return self::AUTHOR;
+    public function getAuthors(): array {
+        return self::AUTHORS;
     }
 
     public function __toString(): string {
