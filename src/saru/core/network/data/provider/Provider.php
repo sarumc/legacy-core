@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace saru\core\network\data\provider;
 
 use saru\core\Core;
+use saru\core\network\data\provider\IProviderCredentials;
 
-abstract class Provider {
+abstract class Provider implements IProviderCredentials {
 
     protected Core $plugin;
 
