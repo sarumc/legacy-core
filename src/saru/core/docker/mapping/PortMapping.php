@@ -6,35 +6,35 @@ namespace saru\core\docker\mapping;
 
 class PortMapping
 {
-    /** @var int $portOnHost */
-    private $portOnHost;
+    private int $portOnHost;
+    private int $portOnDocker;
 
-    /** @var int $portOnDocker */
-    private $portOnDocker;
-
-    /** @var string $protocol */
-    private $protocol;
+    private string $protocol;
 
     public function __construct(int $portOnHost, int $portOnDocker, string $protocol)
     {
         $this->portOnHost = $portOnHost;
-
         $this->portOnDocker = $portOnDocker;
 
         $this->protocol = $protocol;
     }
 
-    public function getPortOnHost()
+    public function getPortOnHost(): int
     {
         return $this->portOnHost;
     }
 
-    public function getPortOnDocker()
+    public function getPortOnDocker(): int
     {
         return $this->portOnDocker;
     }
 
-    public function __toString()
+    public function getProtocol(): string
+    {
+        return $this->protocol;
+    }
+
+    public function __toString(): string
     {
         return "-p {$this->portOnHost}:{$this->portOnDocker}/{$this->protocol}";
     }

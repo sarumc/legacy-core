@@ -6,30 +6,26 @@ namespace saru\core\docker\mapping;
 
 class VolumeMapping
 {
-    /** @var string $pathOnHost */
-    private $pathOnHost;
-
-    /** @var string $pathOnDocker */
-    private $pathOnDocker;
+    private string $pathOnHost;
+    private string $pathOnDocker;
 
     public function __construct(string $pathOnHost, string $pathOnDocker)
     {
         $this->pathOnHost = $pathOnHost;
-
         $this->pathOnDocker = $pathOnDocker;
     }
 
-    public function getPathOnHost()
+    public function getPathOnHost(): string
     {
         return $this->pathOnHost;
     }
 
-    public function getPathOnDocker()
+    public function getPathOnDocker(): string
     {
         return $this->pathOnDocker;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return "-v \"{$this->pathOnHost}:{$this->pathOnDocker}\"";
     }

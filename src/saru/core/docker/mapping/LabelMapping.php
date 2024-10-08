@@ -6,30 +6,26 @@ namespace saru\core\docker\mapping;
 
 class LabelMapping
 {
-    /** @var string $name */
-    private $name;
-
-    /** @var string $value */
-    private $value;
+    private string $name;
+    private string $value;
 
     public function __construct(string $name, string $value)
     {
         $this->name = $name;
-
         $this->value = $value;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function getValue()
+    public function getValue(): string
     {
         return $this->value;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return "-l {$this->name}={$this->value}";
     }

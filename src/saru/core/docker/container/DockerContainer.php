@@ -4,44 +4,39 @@ declare(strict_types = 1);
 
 namespace saru\core\docker\container;
 
-use saru\core\docker\CouldNotStartDockerContainer;
-use saru\core\docker\EnvironmentMapping;
-use saru\core\docker\LabelMapping;
-use saru\core\docker\Macroable;
-use saru\core\docker\PortMapping;
-use saru\core\docker\Process;
-use saru\core\docker\VolumeMapping;
+use saru\core\docker\CouldNotStartDockerException;
+use saru\core\docker\mapping\EnvironmentMapping;
+use saru\core\docker\mapping\LabelMapping;
+use saru\core\docker\mapping\PortMapping;
+use saru\core\docker\mapping\VolumeMapping;
 
 class DockerContainer
 {
     use Macroable;
 
-    public $image = '';
+    public string $image = '';
+    public string $name = '';
 
-    public $name = '';
-
-    public $daemonize = true;
+    public bool $daemonize = true;
 
     /** @var PortMapping[] */
-    public $portMappings = [];
+    public array $portMappings = [];
 
     /** @var EnvironmentMapping[] */
-    public $environmentMappings = [];
+    public array $environmentMappings = [];
 
     /** @var VolumeMapping[] */
-    public $volumeMappings = [];
+    public array $volumeMappings = [];
 
     /** @var LabelMapping[] */
-    public $labelMappings = [];
+    public array $labelMappings = [];
 
-    public $cleanUpAfterExit = true;
-
-    public $stopOnDestruct = false;
+    public bool $cleanUpAfterExit = true;
+    public bool $stopOnDestruct = false;
 
     public function __construct(string $image, string $name = '')
     {
         $this->image = $image;
-
         $this->name = $name;
     }
 
@@ -53,77 +48,66 @@ class DockerContainer
     public function image(string $image): self
     {
         $this->image = $image;
-
         return $this;
     }
 
     public function name(string $name): self
     {
         $this->name = $name;
-
         return $this;
     }
 
     public function daemonize(bool $daemonize = true): self
     {
         $this->daemonize = $daemonize;
-
         return $this;
     }
 
     public function doNotDaemonize(): self
     {
         $this->daemonize = false;
-
         return $this;
     }
 
     public function cleanUpAfterExit(bool $cleanUpAfterExit): self
     {
         $this->cleanUpAfterExit = $cleanUpAfterExit;
-
         return $this;
     }
 
     public function doNotCleanUpAfterExit(): self
     {
         $this->cleanUpAfterExit = false;
-
         return $this;
     }
 
     public function mapPort(int $portOnHost, int $portOnDocker, string $protocol): self
     {
         $this->portMappings[] = new PortMapping($portOnHost, $portOnDocker, $protocol);
-
         return $this;
     }
 
     public function setEnvironmentVariable(string $envName, string $envValue): self
     {
         $this->environmentMappings[] = new EnvironmentMapping($envName, $envValue);
-
         return $this;
     }
 
     public function setVolume(string $pathOnHost, string $pathOnDocker): self
     {
         $this->volumeMappings[] = new VolumeMapping($pathOnHost, $pathOnDocker);
-
         return $this;
     }
 
     public function setLabel(string $labelName, string $labelValue): self
     {
         $this->labelMappings[] = new LabelMapping($labelName, $labelValue);
-
         return $this;
     }
 
     public function stopOnDestruct(bool $stopOnDestruct = true): self
     {
         $this->stopOnDestruct = $stopOnDestruct;
-
         return $this;
     }
 
@@ -132,6 +116,9 @@ class DockerContainer
         return "docker run {$this->getExtraOptions()} {$this->image}";
     }
 
+    /**
+     * @throws CouldNotStartDockerException
+     */
     public function start(): DockerContainerInstance
     {
         $command = $this->getStartCommand();
@@ -140,12 +127,11 @@ class DockerContainer
 
         $process->run();
 
-        if (! $process->isSuccessful()) {
-            throw CouldNotStartDockerContainer::processFailed($this, $process);
+        if (!$process->isSuccessful()) {
+            throw CouldNotStartDockerException::processFailed($this, $process);
         }
 
         $dockerIdentifier = $process->getOutput();
-
         return new DockerContainerInstance(
             $this,
             $dockerIdentifier,

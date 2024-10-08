@@ -4,22 +4,14 @@ declare(strict_types = 1);
 
 namespace saru\core\docker\container;
 
-use saru\core\docker\Macroable;
-use saru\core\docker\Process;
-use saru\core\docker\ProcessFailedException;
-
 class DockerContainerInstance
 {
     use Macroable;
 
-    /** @var DockerContainer $config */
-    private $config;
+    private DockerContainer $config;
 
-    /** @var string $dockerIdentifier */
-    private $dockerIdentifier;
-
-    /** @var string $name */
-    private $name;
+    private string $dockerIdentifier;
+    private string $name;
 
     public function __construct(
         DockerContainer $config,
@@ -29,7 +21,6 @@ class DockerContainerInstance
         $this->config = $config;
 
         $this->dockerIdentifier = $dockerIdentifier;
-
         $this->name = $name;
     }
 
@@ -45,7 +36,6 @@ class DockerContainerInstance
         $fullCommand = "docker stop {$this->getShortDockerIdentifier()}";
 
         $process = Process::fromShellCommandline($fullCommand);
-
         $process->run();
 
         return $process;
@@ -71,12 +61,7 @@ class DockerContainerInstance
         return substr($this->dockerIdentifier, 0, 12);
     }
 
-    /**
-     * @param string|array $command
-     *
-     * @return \Symfony\Component\Process\Process
-     */
-    public function execute($command): Process
+    public function execute(string|array $command): Process
     {
         if (is_array($command)) {
             $command = implode(';', $command);
@@ -85,7 +70,6 @@ class DockerContainerInstance
         $fullCommand = "echo \"{$command}\" | docker exec --interactive {$this->getShortDockerIdentifier()} bash -";
 
         $process = Process::fromShellCommandline($fullCommand);
-
         $process->run();
 
         return $process;
