@@ -8,7 +8,7 @@ use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use saru\core\Core;
-use saru\core\network\data\models\CustomPlayer;
+use saru\core\network\database\models\CustomPlayer;
 use saru\core\network\Network;
 
 class LobbyCommand extends Command {

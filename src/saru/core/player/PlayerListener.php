@@ -6,7 +6,7 @@ namespace saru\core\player;
 
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerCreationEvent;
-use saru\core\network\data\models\CustomPlayer;
+use saru\core\network\database\models\CustomPlayer;
 
 class PlayerListener implements Listener
 {
