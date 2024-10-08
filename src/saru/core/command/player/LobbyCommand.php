@@ -7,9 +7,8 @@ namespace saru\core\command\player;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
-use pocketmine\player\Player;
 use saru\core\Core;
-use saru\core\data\models\CustomPlayer;
+use saru\core\network\data\models\CustomPlayer;
 use saru\core\network\Network;
 
 class LobbyCommand extends Command {
