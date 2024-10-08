@@ -14,7 +14,7 @@ class DataLoader extends AsyncTask {
 
     private CustomPlayer $player;
 
-    public function __construct(CustomPlayer $player) : void {
+    public function __construct(CustomPlayer $player) {
         $this->player = $player;
     }
 
@@ -38,7 +38,7 @@ class DataLoader extends AsyncTask {
         $provider = Core::getInstance()->getConnection()->getProvider();
 
         // Loading player data
-        $provider->execute("SELECT * FROM `player` WHERE uuid = `" . $this->player->getUuid() . "`, [], function(array $rows) use (&$result) {
+        $provider->execute("SELECT * FROM `player`", [], function(array $rows) use (&$result) {
             foreach ($rows as $row) {
                 $result[0][$row['uuid']] = [
                     "name" => $row["name"],
