@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\data\provider\rest;
+namespace saru\core\network\data\provider\rest;
 
-use saru\core\data\provider\Provider;
 use saru\core\Core;
+use saru\core\network\data\provider\Provider;
 
 class RESTProvider extends Provider {
 
@@ -19,7 +19,7 @@ class RESTProvider extends Provider {
         // TODO: Implement execute() method.
     }
 
-    public function close(): void
+    public function close(mixed $conn): void
     {
         // TODO: Implement close() method.
     }

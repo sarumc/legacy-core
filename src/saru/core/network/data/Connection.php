@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace saru\core\data;
+namespace saru\core\network\data;
 
-use saru\core\data\provider\Provider;
+use saru\core\network\data\provider\Provider;
 
 final class Connection {
     private Provider $provider;

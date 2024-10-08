@@ -4,13 +4,55 @@
 
 declare(strict_types=1);
 
-namespace saru\core\commands\default\player;
+namespace saru\core\network\data;
 
 use pocketmine\scheduler\AsyncTask;
 use saru\core\Core;
-use saru\core\data\Connection;
+use saru\core\network\data\models\CustomPlayer;
+use const saru\core\commands\default\player\banana;
+use const saru\core\commands\default\player\c;
+use const saru\core\commands\default\player\cosmetic_id;
+use const saru\core\commands\default\player\createdAt;
+use const saru\core\commands\default\player\deaths;
+use const saru\core\commands\default\player\expiration_date;
+use const saru\core\commands\default\player\friend_id;
+use const saru\core\commands\default\player\friend_request;
+use const saru\core\commands\default\player\FROM;
+use const saru\core\commands\default\player\games_played;
+use const saru\core\commands\default\player\host;
+use const saru\core\commands\default\player\id;
+use const saru\core\commands\default\player\INNER;
+use const saru\core\commands\default\player\JOIN;
+use const saru\core\commands\default\player\kills;
+use const saru\core\commands\default\player\language;
+use const saru\core\commands\default\player\losses;
+use const saru\core\commands\default\player\mod_id;
+use const saru\core\commands\default\player\name;
+use const saru\core\commands\default\player\ON;
+use const saru\core\commands\default\player\pc;
+use const saru\core\commands\default\player\player_id;
+use const saru\core\commands\default\player\price;
+use const saru\core\commands\default\player\private_message;
+use const saru\core\commands\default\player\ps;
+use const saru\core\commands\default\player\rarity;
+use const saru\core\commands\default\player\reason;
+use const saru\core\commands\default\player\role;
+use const saru\core\commands\default\player\s;
+use const saru\core\commands\default\player\scenario_id;
+use const saru\core\commands\default\player\scoreboard;
+use const saru\core\commands\default\player\SELECT;
+use const saru\core\commands\default\player\type;
+use const saru\core\commands\default\player\uuid;
+use const saru\core\commands\default\player\victim_id;
+use const saru\core\commands\default\player\wins;
 
 class DataLoader extends AsyncTask {
+
+    private CustomPlayer $player;
+
+    public function __construct(CustomPlayer $player) : void {
+        $this->player = $player;
+    }
 
     public function onRun(): void {
         $result = [
@@ -32,7 +74,7 @@ class DataLoader extends AsyncTask {
         $provider = Core::getInstance()->getConnection()->getProvider();
 
         // Loading player data
-        $provider->execute("SELECT * FROM `player`", [], function(array $rows) use (&$result) {
+        $provider->execute("SELECT * FROM `player` WHERE uuid = `" . $this->player->getUuid() . "`, [], function(array $rows) use (&$result) {
             foreach ($rows as $row) {
                 $result[0][$row['uuid']] = [
                     "name" => $row["name"],

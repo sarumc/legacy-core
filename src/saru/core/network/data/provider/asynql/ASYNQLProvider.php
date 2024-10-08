@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\data\provider\asynql;
+namespace saru\core\network\data\provider\asynql;
 
-use pocketmine\Server;
 use saru\core\Core;
-use saru\core\data\provider\Provider;
+use saru\core\network\data\provider\Provider;
 
 class ASYNQLProvider extends Provider {
 

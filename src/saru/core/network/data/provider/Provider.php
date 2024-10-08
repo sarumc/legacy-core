@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\data\provider;
+namespace saru\core\network\data\provider;
 
 use saru\core\Core;
 

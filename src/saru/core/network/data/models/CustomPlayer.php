@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\data\models;
+namespace saru\core\network\data\models;
 
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\player\Player;
@@ -44,6 +44,10 @@ final class CustomPlayer extends Player {
 
     public function getName(): string {
         return str_replace(" ", "_", parent::getName());
+    }
+
+    public function getUuid() : string {
+        return $this->getUniqueId()->toString();
     }
 
     public function playSound(string $name, float $volume = 0.5) : void {
