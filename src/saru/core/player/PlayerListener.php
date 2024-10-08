@@ -5,10 +5,8 @@ declare(strict_types = 1);
 namespace saru\core\player;
 
 use pocketmine\event\Listener;
-use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\event\player\PlayerCreationEvent;
-use pocketmine\utils\TextFormat;
-use saru\core\data\models\CustomPlayer;
+use saru\core\network\data\models\CustomPlayer;
 
 class PlayerListener implements Listener
 {

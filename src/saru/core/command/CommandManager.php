@@ -6,6 +6,7 @@ namespace saru\core\command;
 
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
+use saru\core\command\player\LobbyCommand;
 use saru\core\command\player\PingCommand;
 use saru\core\command\player\PrivateMessageCommand;
 use saru\core\Core;
@@ -24,6 +25,7 @@ final class CommandManager {
 
         $plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
             new PingCommand($plugin),
+            new LobbyCommand($plugin),
             new PrivateMessageCommand($plugin),
         ]);
     }
