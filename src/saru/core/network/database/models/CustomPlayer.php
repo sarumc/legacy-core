@@ -4,42 +4,24 @@ declare(strict_types=1);
 
 namespace saru\core\network\database\models;
 
+use pocketmine\entity\Location;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\player\Player;
+use pocketmine\player\PlayerInfo;
+use pocketmine\Server;
 use pocketmine\utils\TextFormat;
-use saru\core\player\ERank;
+use saru\core\player\PlayerCache;
 
 final class CustomPlayer extends Player {
 
-    private ERank $rank;
-    private ?string $ip;
-    private ?int $banana;
-    private ?int $host;
+    protected PlayerCache $cache;
 
-    private ?bool $scoreboard;
-    private ?bool $friendRequest;
-    private ?bool $friendRequestNotification;
-
-    private ?bool $privateMessage;
-    private ?bool $privateMessageNotification;
-    private ?bool $privateMessageNotificationSound;
-
-    private ?int $kills;
-    private ?int $deaths;
-    private ?int $wins;
-    private ?int $looses;
-    private ?int $gamePlayed;
-
-    private array $friends = [];
-    private array $cosmetics = [];
-
-    private string $discordId;
-    private ?string $code = null;
-    private string $linkStatus;
-    private ?bool $connected;
-
-    public function getRank(): ERank {
-        return $this->rank;
+    public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag)
+    {
+        parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
+        $this->cache = PlayerCache::getInstance();
     }
 
     public function getName(): string {
@@ -62,10 +44,10 @@ final class CustomPlayer extends Player {
     }
 
     public function sendPrivateMessage(CustomPlayer $target, string $message) : void {
-        if(!$this->privateMessage) return;
-        if($this->privateMessageNotificationSound) $target->playSound("note.bell");
+        if(!$this->cache->getPrivateMessage()) return;
+        if($this->cache->getPrivateMessageNotificationSound()) $target->playSound("note.bell");
 
-        if($this->privateMessageNotification) {
+        if($this->cache->getPrivateMessageNotification()) {
             $target->sendToastNotification("{$this->getName()} just sent you a message.", "{$message}");
 
         } else {

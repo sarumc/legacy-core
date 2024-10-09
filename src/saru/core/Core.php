@@ -18,9 +18,6 @@ use saru\core\utils\Internet;
 class Core extends PluginBase {
     use SingletonTrait;
 
-    private DataConnection $connection;
-    private CommandManager $commandManager;
-
     public function onLoad(): void {
         self::setInstance($this);
     }
@@ -28,23 +25,11 @@ class Core extends PluginBase {
     public function onEnable(): void {
         $this->loadEvents();
         $this->loadCommands();
-
-        Internet::isOnline("https://api.saru.gg/") ?
-            $this->connection = new DataConnection(new RESTProvider($this)) :
-            $this->connection = new DataConnection(new ASYNQLProvider($this));
-    }
-
-    public function getConnection(): DataConnection {
-        return $this->connection;
-    }
-
-    public function getCommandManager(): CommandManager {
-        return $this->commandManager;
     }
 
     private function loadCommands(): void {
-        $this->commandManager = new CommandManager();
-        $this->commandManager->loadCommands($this);
+        $commandManager = new CommandManager(); // var here, in case of debug
+        $commandManager->loadCommands($this);
     }
 
     private function loadEvents(): void {
@@ -52,6 +37,6 @@ class Core extends PluginBase {
 
         $pluginManager->registerEvents(new DataPacketListener($this), $this);
         $pluginManager->registerEvents(new NetworkListener($this), $this);
-        $pluginManager->registerEvents(new PlayerListener, $this);
+        $pluginManager->registerEvents(new PlayerListener(), $this);
     }
 }

@@ -5,7 +5,8 @@
         "ext-mysqli": "*",
         "spatie/macroable": "^1.0",
         "symfony/process": "^4.0|^5.0",
-        "": ""
+        "": "",
+      "ext-openssl": "*"
     },
     "license": "GPL-3.0-or-later",
     "authors": [
