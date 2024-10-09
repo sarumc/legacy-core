@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace saru\core\utils;
 
-class TimeUtils {
+final class TimeUtils {
 
     public static function convertStringToDateFormat(string $format, ?\DateTime $time = null, string $type = "add"): ?\DateTime {
         if ($format == "") return null;
