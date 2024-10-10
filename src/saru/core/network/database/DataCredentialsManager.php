@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace saru\core\network\database;
 
+use saru\core\utils\SecUtils;
+
 class DataCredentialsManager {
 
     private string $encryptedFile;
@@ -11,23 +13,23 @@ class DataCredentialsManager {
 
     private array $credentials = [];
 
+    /** @throws \Exception */
     public function __construct(string $encryptedFile, string $decryptionPassword) {
         $this->encryptedFile = $encryptedFile;
-        $this->decryptionPassword = $decryptionPassword;
+        $this->decryptionPassword = SecUtils::deobfuscateSecrets($decryptionPassword, str_repeat("decryptionPassword", 18));
 
         $this->loadCredentials();
     }
 
-    /**
-     * @throws \Exception
-     */
+    /** @throws \Exception */
     private function loadCredentials(): void {
         $encryptedData = file_get_contents($this->encryptedFile);
         if($encryptedData === false) {
             throw new \Exception("Encrypted data could not be read.");
         }
 
-        $decryptedData = openssl_decrypt($encryptedData, "AES-256-CBC", $this->decryptionPassword, OPENSSL_RAW_DATA, "salt");
+        $salt = SecUtils::deobfuscateSecrets("AAAeASgiHhEXBAIAGgAABw8yDRgHHyobAUwoERATFQQHCAMaXFBWRrHGX1VHVFpDS1hclvHNjvbf", str_repeat("salt", 4));
+        $decryptedData = openssl_decrypt($encryptedData, "AES-256-CBC", $this->decryptionPassword, 0, $salt);
         if($decryptedData === false) {
             throw new \Exception("Decrypted data could not be read.");
         }
