@@ -1,20 +1,21 @@
 {
     "name": "saru-mc/core",
     "description": "The core plugin of SaruMC network",
-    "require": {
-        "ext-mysqli": "*",
-        "spatie/macroable": "^1.0",
-        "symfony/process": "^4.0|^5.0",
-        "": "",
-      "ext-openssl": "*"
-    },
     "license": "GPL-3.0-or-later",
     "authors": [
         {
-            "name": "mitsuakiki",
+            "name": "aldauge",
             "email": "alexis.dauge2004@gmail.com"
         }
     ],
+    "autoload": {
+        "classmap": ["src"]
+    },
+    "minimum-stability": "stable",
+    "require": {
+        "ext-mysqli": "*",
+        "ext-igbinary": "*"
+    },
     "config": {
         "allow-plugins": {
             "phpro/grumphp": true
