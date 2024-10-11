@@ -14,7 +14,8 @@
     "minimum-stability": "stable",
     "require": {
         "ext-mysqli": "*",
-        "ext-igbinary": "*"
+        "ext-igbinary": "*",
+        "ext-openssl": "*"
     },
     "config": {
         "allow-plugins": {
