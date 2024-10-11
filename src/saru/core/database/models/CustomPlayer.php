@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\network\database\models;
+namespace saru\core\database\models;
 
 use pocketmine\entity\Location;
 use pocketmine\nbt\tag\CompoundTag;
@@ -16,7 +16,7 @@ use saru\core\player\PlayerCache;
 
 final class CustomPlayer extends Player {
 
-    protected PlayerCache $cache;
+    public PlayerCache $cache;
 
     public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag)
     {
