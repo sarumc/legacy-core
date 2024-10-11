@@ -2,11 +2,11 @@
 
 declare(strict_types = 1);
 
-namespace saru\core\network\database;
+namespace saru\core\database;
 
 use saru\core\utils\SecUtils;
 
-class DataCredentialsManager {
+class CredentialsManager {
 
     private string $encryptedFile;
     private string $decryptionPassword;
