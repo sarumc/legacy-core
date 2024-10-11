@@ -10,7 +10,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\utils\TextFormat;
 use saru\core\Core;
-use saru\core\network\database\models\CustomPlayer;
+use saru\core\database\models\CustomPlayer;
 
 class PingCommand extends Command {
 
