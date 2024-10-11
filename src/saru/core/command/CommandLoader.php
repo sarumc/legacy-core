@@ -12,7 +12,7 @@ use saru\core\command\player\PrivateMessageCommand;
 use saru\core\Core;
 use saru\core\player\ERank;
 
-final class CommandManager {
+final class CommandLoader {
 
     public function loadCommands(Core $plugin) : void {
         $this->unloadCommands();
