@@ -10,8 +10,8 @@ use pocketmine\console\ConsoleCommandSender;
 use pocketmine\scheduler\ClosureTask;
 use Ramsey\Uuid\Uuid;
 use saru\core\Core;
-use saru\core\database\models\CustomPlayer;
-use saru\core\player\ERank;
+use saru\core\database\models\player\CustomPlayer;
+use saru\core\database\models\player\ERank;
 use saru\core\utils\TimeUtils;
 
 class BanCommand extends Command {

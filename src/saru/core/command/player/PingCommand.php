@@ -4,25 +4,19 @@ declare(strict_types=1);
 
 namespace saru\core\command\player;
 
-
-use pocketmine\command\Command;
+use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\utils\TextFormat;
-use saru\core\Core;
-use saru\core\database\models\CustomPlayer;
+use saru\core\database\models\player\CustomPlayer;
 
-class PingCommand extends Command {
+class PingCommand extends BaseCommand {
 
-    protected Core $plugin;
-
-    public function __construct(Core $plugin) {
-        parent::__construct("ping", "Get your latency on the network", "/ping <option: player>");
+    protected function prepare(): void {
         $this->setPermission(DefaultPermissions::ROOT_USER);
-        $this->plugin = $plugin;
     }
 
-    public function execute(CommandSender $sender, string $commandLabel, array $args): void
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
         if (!$sender instanceof CustomPlayer) {
             $sender->sendMessage(TextFormat::RED . "This command can only be executed by a player.");

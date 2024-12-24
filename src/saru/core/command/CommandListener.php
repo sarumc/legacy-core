@@ -7,7 +7,7 @@ namespace saru\core\command;
 use pocketmine\event\Listener;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\network\mcpe\protocol\CommandRequestPacket;
-use saru\core\database\models\CustomPlayer;
+use saru\core\database\models\player\CustomPlayer;
 
 class CommandListener implements Listener {
 

@@ -10,7 +10,7 @@ use saru\core\command\player\LobbyCommand;
 use saru\core\command\player\PingCommand;
 use saru\core\command\player\PrivateMessageCommand;
 use saru\core\Core;
-use saru\core\player\ERank;
+use saru\core\database\models\player\ERank;
 
 final class CommandLoader {
 
@@ -24,9 +24,9 @@ final class CommandLoader {
         }
 
         $plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
-            new PingCommand($plugin),
-            new LobbyCommand($plugin),
-            new PrivateMessageCommand($plugin),
+            new PingCommand($plugin, "ping", "Get your latency on the network"),
+            new LobbyCommand($plugin, "lobby", "Teleport yourself to the lobby"),
+            new PrivateMessageCommand($plugin, "msg", "Send a private message to someone"),
         ]);
     }
 
@@ -34,7 +34,7 @@ final class CommandLoader {
         $commandsToUnload = [
             "ban", "ban-ip", "banlist", "defaultgamemode",
             "difficulty", "effect", "enchant", "clear",
-            "?", "help", "kick", "kill", "list", "me",
+            "kick", "kill", "list", "me",
             "pardon", "pardon-ip", "particle", "reload",
             "save-all", "save-off", "save-on", "seed",
             "setworldspawn", "spawnpoint", "status", "tell",

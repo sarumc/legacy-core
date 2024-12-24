@@ -4,38 +4,34 @@ declare(strict_types = 1);
 
 namespace saru\core\command\player;
 
-use pocketmine\command\Command;
+use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
-use saru\core\Core;
-use saru\core\database\models\CustomPlayer;
-use saru\core\network\Network;
+use saru\core\database\models\player\CustomPlayer;
 
-class LobbyCommand extends Command {
-
-    protected Core $plugin;
-
-    public function __construct(Core $plugin) {
-        parent::__construct("lobby", "Teleport yourself to the lobby", "/lobby");
+class LobbyCommand extends BaseCommand {
+    
+    protected function prepare(): void {
         $this->setPermission(DefaultPermissions::ROOT_USER);
-        $this->plugin = $plugin;
     }
 
-    public function execute(CommandSender $sender, string $commandLabel, array $args): void
+    // Hardcoded command atm
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
-        $network = new Network();
         $server = $this->plugin->getServer();
 
         if($sender instanceof CustomPlayer) {
-            if($server->getPort() == $network->getServers()["Lobby"]) {
+            if($server->getPort() == 19132) {
                 $world = $server->getWorldManager()->getDefaultWorld();
                 $pos = $world->getSafeSpawn();
 
                 $sender->teleport($pos, 0, 0);
             } else {
-                $sender->transfer(Network::ADDRESS, $network->getServers()["Lobby"]);
+                $sender->transfer("saru.fr", 19132);
                 $sender->sendMessage("TRANSFER_MESSAGE");
             }
+        } else {
+            $sender->sendMessage("NOT_A_PLAYER");
         }
     }
 }

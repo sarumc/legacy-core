@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace saru\core\command\player;
 
+use CortexPE\Commando\BaseCommand;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
@@ -11,8 +12,7 @@ use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 use saru\core\Core;
 
-class PrivateMessageCommand extends Command {
-    protected Core $plugin;
+class PrivateMessageCommand extends BaseCommand {
     public static array $last = [];
 
     private const ERROR_SELF_MESSAGE = "You can't send a message to yourself.";
@@ -21,13 +21,11 @@ class PrivateMessageCommand extends Command {
     private const ERROR_NOT_PLAYER = "This command can only be used by a player.";
     private const YOURSELF = "You";
 
-    public function __construct(Core $plugin) {
-        parent::__construct("msg", "Send a private message to someone", "/msg <player> (text)");
+    protected function prepare(): void {
         $this->setPermission(DefaultPermissions::ROOT_USER);
-        $this->plugin = $plugin;
     }
 
-    public function execute(CommandSender $sender, string $commandLabel, array $args): void {
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
         if (!$sender instanceof Player) {
             $sender->sendMessage(self::ERROR_NOT_PLAYER);
             return;
