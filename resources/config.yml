@@ -11,4 +11,5 @@ database:
 
   rest:
     host:
+    user:
     api_key:
