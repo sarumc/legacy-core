@@ -12,6 +12,10 @@ use vennv\vapm\EventLoop;
 use vennv\vapm\FiberManager;
 use vennv\vapm\Promise;
 
+/**
+ * DataStorage is a final class responsible for managing structured data with nested key support and asynchronous operations.
+ * The class integrates provider mechanisms and allows for encoding and decoding stored data.
+ */
 final class DataStorage {
 
     private const LIMIT_DATA = 4294967295;
@@ -75,6 +79,12 @@ final class DataStorage {
         $this->data = [];
     }
 
+    /**
+     * @param string $key
+     * @param $value
+     * @return Promise
+     * @throws \Throwable
+     */
     public function setNestedAsync(string $key, $value): Promise {
         return Promise::c(function ($resolve, $reject) use ($key, $value) {
             try {
@@ -92,6 +102,12 @@ final class DataStorage {
         });
     }
 
+    /**
+     * @param string $key
+     * @param mixed|null $default
+     * @return Async
+     * @throws \Throwable
+     */
     public function getNestedAsync(string $key, mixed $default = null): Async {
         return new Async(function () use ($key, $default): mixed {
             $keys = explode('.', $key);
@@ -108,6 +124,11 @@ final class DataStorage {
         });
     }
 
+    /**
+     * @param string $key
+     * @param mixed|null $default
+     * @return mixed
+     */
     public function getNested(string $key, mixed $default = null): mixed {
         $keys = explode('.', $key);
         $data = $this->data[$keys[0]] ?? $default;
@@ -119,6 +140,11 @@ final class DataStorage {
         return $data;
     }
 
+    /**
+     * @param string $key
+     * @param $value
+     * @return void
+     */
     public function setNested(string $key, $value): void {
         $keys = explode('.', $key);
         $data = &$this->data;
@@ -126,6 +152,10 @@ final class DataStorage {
         $data = $value;
     }
 
+    /**
+     * @param string $data
+     * @return string
+     */
     private function encodeData(string $data): string {
         if ($this->hashData === true) {
             return base64_encode(gzcompress($data));
@@ -135,6 +165,10 @@ final class DataStorage {
         return $data;
     }
 
+    /**
+     * @param string $data
+     * @return string
+     */
     private function decodeData(string $data): string {
         if ($this->hashData === true) {
             return gzuncompress(base64_decode($data));
@@ -144,10 +178,22 @@ final class DataStorage {
         return $data;
     }
 
+    /**
+     * @param string $key
+     * @return string
+     */
     private function generateKey(string $key): string {
         return md5($key);
     }
 
+    /**
+     * Loads data associated with the specified key from the database or returns the default value.
+     *
+     * @param string $key The key used to identify and retrieve data from the database.
+     * @param mixed $default An optional default value to return if the data cannot be retrieved.
+     * @return Async An asynchronous result that contains the retrieved data or the default value.
+     * @throws \Throwable
+     */
     private function loadDataByKey(string $key, mixed $default = null): Async {
         return new Async(function () use ($key, $default): mixed {
             if ($this->provider instanceof MySQLProvider) {
@@ -171,8 +217,16 @@ final class DataStorage {
         });
     }
 
+    /**
+     * @return void
+     * @throws \Throwable
+     */
     public function save(): void
     {
+        // ToDo : need to save cache into the correct table
+        // At the moment, A LOT of new and useless tables are being created, the goal is to associate the cache with tables and save into them
+        // Otherwise, data management will be horrible asf, and since i'm the only one doing it....
+
         if ($this->provider !== null && $this->promise === null) {
             $this->promise = new Async(function (): void {
                 try {
@@ -200,7 +254,7 @@ final class DataStorage {
                                         $result = Async::await($this->provider->execute("INSERT IGNORE INTO `{$key}` (`key`, `value`) VALUES ('{$keyData}', '{$data}')"));
                                     }
                                 }
-                                if ($result instanceof ResultQuery && $result->getStatus() === ResultQuery::ERROR) throw new Exception($result->getReason());
+                                if ($result instanceof ResultQuery && $result->getStatus() === ResultQuery::ERROR) throw new \Exception($result->getReason());
                             } catch (\Throwable $e) {
                                 Server::getInstance()->getLogger()->error($e->getMessage());
                             }
@@ -217,6 +271,11 @@ final class DataStorage {
         }
     }
 
+    /**
+     * @param string $key
+     * @return Async
+     * @throws \Throwable
+     */
     public function remove(string $key): Async
     {
         return new Async(function () use ($key): bool {
@@ -235,6 +294,10 @@ final class DataStorage {
         });
     }
 
+    /**
+     * @return Async
+     * @throws \Throwable
+     */
     public function getAllAsync(): Async
     {
         return new Async(function (): array {
@@ -267,6 +330,12 @@ final class DataStorage {
         });
     }
 
+    /**
+     * Loads all data asynchronously and logs a debug message upon successful loading.
+     *
+     * @return Async The asynchronous operation that resolves with the loaded data.
+     * @throws \Throwable
+     */
     public function loadAllData(): Async
     {
         return new Async(function (): array {

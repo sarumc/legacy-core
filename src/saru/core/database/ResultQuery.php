@@ -6,6 +6,10 @@ namespace saru\core\database;
 
 use saru\core\utils\DataUtils;
 
+/**
+ * Represents the result of a query with additional contextual information,
+ * such as the execution status, potential errors, and elapsed time.
+ */
 final class ResultQuery {
 
     public const SUCCESS = "SUCCESS";
@@ -20,6 +24,17 @@ final class ResultQuery {
     private mixed $result;
     private float $timeResponse;
 
+    /**
+     * Constructor method to initialize the object properties.
+     *
+     * @param string $status The status of the operation.
+     * @param string $reason The reason for the operation status.
+     * @param array $errors An array of errors encountered during the operation.
+     * @param array $rejects An array of rejected items or data.
+     * @param mixed $result The result of the operation which may vary in type.
+     *
+     * @return void
+     */
     public function __construct(string $status, string $reason, array $errors, array $rejects, mixed $result) {
         $this->status = $status;
         $this->reason = $reason;

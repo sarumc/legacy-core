@@ -7,10 +7,15 @@ namespace saru\core\task;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\Task;
 use saru\core\Core;
-use saru\core\database\DataStorage;
 use saru\core\database\handler\DataStorageTrait;
 use vennv\vapm\Async;
 
+/**
+ * Represents a scheduled server tick task. The task handles periodic operations related to a plugin and its data storage.
+ *
+ * The task utilizes an asynchronous promise to manage time-sensitive data storage operations. It dynamically identifies
+ * whether the plugin or the data storage object uses a specific trait and acts accordingly to safely persist data.
+ */
 final class ServerTickTask extends Task {
 
     private ?Async $promise = null;
