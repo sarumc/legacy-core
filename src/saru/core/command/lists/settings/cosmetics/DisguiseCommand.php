@@ -14,7 +14,7 @@ use saru\core\Core;
 use saru\core\database\models\player\CustomPlayer;
 use saru\core\utils\Utils;
 
-class UnDisguiseCommand extends BaseCommand {
+class DisguiseCommand extends BaseCommand {
 
     protected function prepare(): void
     {

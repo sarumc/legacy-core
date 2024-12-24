@@ -10,7 +10,7 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\database\models\player\CustomPlayer;
 
-class DisguiseCommand extends BaseCommand {
+class UnDisguiseCommand extends BaseCommand {
 
     protected function prepare(): void {
         $this->setPermission("disguise.command");
