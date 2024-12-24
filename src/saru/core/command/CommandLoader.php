@@ -34,12 +34,13 @@ final class CommandLoader {
         $commandsToUnload = [
             "ban", "ban-ip", "banlist", "defaultgamemode",
             "difficulty", "effect", "enchant", "clear",
-            "kick", "kill", "list", "me",
+            "kick", "kill", "me", "xp", "handlers",
             "pardon", "pardon-ip", "particle", "reload",
             "save-all", "save-off", "save-on", "seed",
             "setworldspawn", "spawnpoint", "status", "tell",
             "time", "title", "transferserver", "version",
             "checkperm", "genplugin", "extractplugin", "makeplugin",
+            "handlersbyplugin"
         ];
 
         foreach ($commandsToUnload as $command) {
