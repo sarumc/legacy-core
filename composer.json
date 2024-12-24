@@ -8,9 +8,11 @@
             "email": "alexis.dauge2004@gmail.com"
         }
     ],
-    "autoload": {
-        "classmap": ["src"]
-    },
+	"autoload": {
+		"psr-4": {
+			"saru/core\\": "src/saru/core/"
+		}
+	},
     "minimum-stability": "stable",
     "require": {
         "ext-mysqli": "*",
@@ -18,11 +20,7 @@
         "ext-openssl": "*",
         "ext-http": "*",
         "ext-zlib": "*",
-        "ext-curl": "*"
-    },
-    "config": {
-        "allow-plugins": {
-            "phpro/grumphp": true
-        }
+        "ext-curl": "*",
+		"friendsofphp/php-cs-fixer": "^3.64"
     }
 }
