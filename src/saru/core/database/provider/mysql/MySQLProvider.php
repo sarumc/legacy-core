@@ -67,6 +67,8 @@ final class MySQLProvider extends Provider {
     }
 
     // ToDO : refactor using libasynql
+    // By using this third party library our request will be efficient asf ;)
+    // In addition, we are using promise of vapm libs so no problem about optz
     public function execute(string $query, array $parameters = []): Promise {
         if (count($parameters) > 0) $query = DataUtils::buildQueryByParameters($query, $parameters);
 

@@ -16,7 +16,9 @@
         "ext-mysqli": "*",
         "ext-igbinary": "*",
         "ext-openssl": "*",
-        "ext-http": "*"
+        "ext-http": "*",
+        "ext-zlib": "*",
+        "ext-curl": "*"
     },
     "config": {
         "allow-plugins": {
