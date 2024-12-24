@@ -1,13 +1,14 @@
-database:
-  type: mysql
+# If you are able to this config it means this is local credentials used for development purposes
+# The real secrets are not visible, even for admin (unless they log in as a certain user and do some magic tricks)
 
+database:
   mysql:
     host: 127.0.0.1
     username: root
     password: root
-    schema: saru_db_mc # aka database
+    schema: saru_db_mc
     port: 3306
 
-  # The maximum number of simultaneous SQL queries
-  # Recommended: 1 for sqlite, 2 for MySQL. You may want to further increase this value if your MySQL connection is very slow.
-  worker-limit: 2
+  rest:
+    host:
+    api_key:

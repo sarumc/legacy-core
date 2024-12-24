@@ -66,6 +66,7 @@ final class MySQLProvider extends Provider {
         return $this->connection->connect_error === false;
     }
 
+    // ToDO : refactor using libasynql
     public function execute(string $query, array $parameters = []): Promise {
         if (count($parameters) > 0) $query = DataUtils::buildQueryByParameters($query, $parameters);
 
