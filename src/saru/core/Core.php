@@ -9,15 +9,12 @@ use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandListener;
 use saru\core\command\CommandLoader;
 use saru\core\network\NetworkListener;
-use saru\core\player\PlayerListener;
 
 class Core extends PluginBase {
     use SingletonTrait;
 
     public function onLoad(): void {
         self::setInstance($this);
-
-
     }
 
     public function onEnable(): void {
@@ -26,7 +23,7 @@ class Core extends PluginBase {
     }
 
     private function loadCommands(): void {
-        $commandManager = new CommandLoader(); // var here, in case of debug
+        $commandManager = new CommandLoader();
         $commandManager->loadCommands($this);
     }
 
@@ -35,6 +32,5 @@ class Core extends PluginBase {
 
         $pluginManager->registerEvents(new NetworkListener($this), $this);
         $pluginManager->registerEvents(new CommandListener(), $this);
-        $pluginManager->registerEvents(new PlayerListener(), $this);
     }
 }

@@ -22,7 +22,7 @@ use pocketmine\scheduler\CancelTaskException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\TextFormat;
 use saru\core\Core;
-use saru\core\database\models\CustomPlayer;
+use saru\core\database\models\player\CustomPlayer;
 
 class NetworkListener implements Listener {
 
@@ -80,7 +80,7 @@ class NetworkListener implements Listener {
                         $entry->getPackId(), $entry->getVersion(),
                         $entry->getSizeBytes(), $key,
                         $entry->getSubPackName(),
-                        $entry->getPackId(), $entry->hasScripts(),
+                        $entry->getPackId()->toString(), $entry->hasScripts(),
                         $entry->isRtxCapable()
                     );
                 }
