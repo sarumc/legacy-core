@@ -6,9 +6,12 @@ namespace saru\core\command;
 
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
-use saru\core\command\player\LobbyCommand;
-use saru\core\command\player\PingCommand;
-use saru\core\command\player\PrivateMessageCommand;
+use saru\core\command\lists\player\LobbyCommand;
+use saru\core\command\lists\player\PingCommand;
+use saru\core\command\lists\player\PrivateMessageCommand;
+use saru\core\command\lists\settings\cosmetics\DisguiseCommand;
+use saru\core\command\lists\settings\cosmetics\UnDisguiseCommand;
+use saru\core\command\lists\settings\SettingsCommand;
 use saru\core\Core;
 use saru\core\database\models\player\ERank;
 
@@ -27,6 +30,10 @@ final class CommandLoader {
             new PingCommand($plugin, "ping", "Get your latency on the network"),
             new LobbyCommand($plugin, "lobby", "Teleport yourself to the lobby"),
             new PrivateMessageCommand($plugin, "msg", "Send a private message to someone"),
+
+            new SettingsCommand($plugin, "settings", "Manage your settings"),
+            new DisguiseCommand($plugin, "disguise", "Disguise yourself as another player"),
+            new UnDisguiseCommand($plugin, "undisguise", "Remove your disguise")
         ]);
     }
 

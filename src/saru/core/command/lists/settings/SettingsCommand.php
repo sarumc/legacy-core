@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\settings;
+namespace saru\core\command\lists\settings;
 
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;

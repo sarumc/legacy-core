@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\player;
+namespace saru\core\command\lists\player;
 
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;

@@ -2,13 +2,14 @@
 
 declare(strict_types = 1);
 
-namespace saru\core\command\staff\ban;
+namespace saru\core\command\lists\staff\ban;
 
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
 use pocketmine\scheduler\ClosureTask;
 use Ramsey\Uuid\Uuid;
+use saru\core\command\staff\ban\Connection;
 use saru\core\Core;
 use saru\core\database\models\player\CustomPlayer;
 use saru\core\database\models\player\ERank;
