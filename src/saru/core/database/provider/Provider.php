@@ -1,23 +1,46 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\database\provider;
 
+use function end;
+use function explode;
+use function get_class;
+
 abstract class Provider implements IProvider {
 
-    // public function __construct() { }
-    // public function __destruct()  { }
+	// public function __construct() { }
+	// public function __destruct()  { }
 
-    abstract public function getProvider(): mixed;
-    abstract public function execute(string $query, array $parameters = []): mixed;
+	abstract public function getProvider() : mixed;
+	abstract public function execute(string $query, array $parameters = []) : mixed;
 
-    abstract public function reconnect(): bool;
-    abstract public function close(): bool;
+	abstract public function reconnect() : bool;
+	abstract public function close() : bool;
 
-    public function __toString(): string
-    {
-        $arr = explode("\\", get_class($this));
-        return end($arr);
-    }
+	public function __toString() : string
+	{
+		$arr = explode("\\", get_class($this));
+		return end($arr);
+	}
 }

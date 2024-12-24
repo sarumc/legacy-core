@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command\lists\settings\cosmetics;
@@ -16,44 +35,44 @@ use saru\core\utils\Utils;
 
 class DisguiseCommand extends BaseCommand {
 
-    protected function prepare(): void
-    {
-        $this->registerArgument(0, new RawStringArgument("nickame", true));
-        $this->registerArgument(1, new TargetEnumArgument("target-skin", true));
+	protected function prepare() : void
+	{
+		$this->registerArgument(0, new RawStringArgument("nickame", true));
+		$this->registerArgument(1, new TargetEnumArgument("target-skin", true));
 
-        $this->setPermission("disguise.command");
-    }
+		$this->setPermission("disguise.command");
+	}
 
-    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-        if($sender instanceof CustomPlayer) {
-            if($sender->getServer()->isOp($sender->getName())) {
-                if(!isset($args[0]) || !isset($args[1])) $this->sendError(BaseCommand::ERR_INSUFFICIENT_ARGUMENTS);
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+		if($sender instanceof CustomPlayer) {
+			if($sender->getServer()->isOp($sender->getName())) {
+				if(!isset($args[0]) || !isset($args[1])) $this->sendError(BaseCommand::ERR_INSUFFICIENT_ARGUMENTS);
 
-                if(isset($args[1])) {
-                    $player = Core::getInstance()->getServer()->getPlayerByPrefix($args[0]);
-                    if (!$player instanceof CustomPlayer) return;
+				if(isset($args[1])) {
+					$player = Core::getInstance()->getServer()->getPlayerByPrefix($args[0]);
+					if (!$player instanceof CustomPlayer) return;
 
-                    if ($player->isStaff() || Utils::isBanword($args[0])) {
-                        $sender->sendMessage("INVALID NICKNAME");
-                        return;
-                    }
+					if ($player->isStaff() || Utils::isBanword($args[0])) {
+						$sender->sendMessage("INVALID NICKNAME");
+						return;
+					}
 
-                    $sender->setDisplayName($args[0]);
-                    $sender->setNameTag(TextFormat::GRAY . "{$args[0]}" . TextFormat::RESET);
+					$sender->setDisplayName($args[0]);
+					$sender->setNameTag(TextFormat::GRAY . "{$args[0]}" . TextFormat::RESET);
 
-                    $target = Server::getInstance()->getPlayerByPrefix($args[1]);
-                    if($target instanceof CustomPlayer) {
-                        $sender->setSkin($target->getSkin()); $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
-                        $sender->sendMessage("DISGUISE");
-                    } else {
-                        $sender->sendMessage("self::PLAYER_OFFLINE_OR_NOT_EXIST");
-                    }
-                }
-            } else {
-                $sender->sendMessage("self::MISSING_PERMISSION");
-            }
-        } else {
-            $sender->sendMessage("self::NOT_PLAYER");
-        }
-    }
+					$target = Server::getInstance()->getPlayerByPrefix($args[1]);
+					if($target instanceof CustomPlayer) {
+						$sender->setSkin($target->getSkin()); $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
+						$sender->sendMessage("DISGUISE");
+					} else {
+						$sender->sendMessage("self::PLAYER_OFFLINE_OR_NOT_EXIST");
+					}
+				}
+			} else {
+				$sender->sendMessage("self::MISSING_PERMISSION");
+			}
+		} else {
+			$sender->sendMessage("self::NOT_PLAYER");
+		}
+	}
 }
