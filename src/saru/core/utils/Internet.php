@@ -28,6 +28,11 @@ use function curl_exec;
 use function curl_getinfo;
 use function curl_init;
 use function curl_setopt;
+use const CURLINFO_HTTP_CODE;
+use const CURLOPT_FOLLOWLOCATION;
+use const CURLOPT_NOBODY;
+use const CURLOPT_RETURNTRANSFER;
+use const CURLOPT_TIMEOUT;
 
 /**
  * A utility class that provides methods for internet-related operations.
