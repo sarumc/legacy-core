@@ -4,21 +4,16 @@ declare(strict_types=1);
 
 namespace saru\core\database\provider;
 
-use saru\core\database\CredentialsManager;
-
 abstract class Provider implements IProvider {
 
-    public CredentialsManager $credsManager;
+    // public function __construct() { }
+    // public function __destruct()  { }
 
-    public function __construct() { }
+    abstract public function getProvider(): mixed;
+    abstract public function execute(string $query, array $parameters = []): mixed;
 
-    public abstract function init(): mixed;
-    public abstract function execute(string $query, array $parameters, \Closure $closure): mixed;
-    public abstract function close(): bool;
-
-    public function getDataCredentialsManager() : CredentialsManager {
-        return $this->credsManager;
-    }
+    abstract public function reconnect(): bool;
+    abstract public function close(): bool;
 
     public function __toString(): string
     {

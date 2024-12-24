@@ -2,39 +2,37 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models;
+namespace saru\core\database\models\mute;
 
+use saru\core\database\models\mute\EMuteType;
 use DateTime;
 
-final class Report {
+final class Mute {
 
     private int $id;
     private int $playerId;
-    private int $victimId;
+    private int $modId;
     private string $type;
     private string $reason;
-    private DateTime $createdAt;
+    private DateTime $expirationDate;
 
     public function __construct(
         int $playerId,
-        int $victimId,
+        int $modId,
         string $type,
+        DateTime $expirationDate,
         ?string $reason = 'No reason provided'
     ) {
         $this->playerId = $playerId;
-        $this->victimId = $victimId;
+        $this->modId = $modId;
         $this->type = $this->validateType($type);
+        $this->expirationDate = $expirationDate;
         $this->reason = $reason;
-        $this->createdAt = new DateTime();
     }
 
     private function validateType(string $type): string {
-        $validTypes = [
-            'TEXT ABUSE', 'VOICE ABUSE', 'OFFENSIVE NAME', 'THREATS',
-            'DISRESPECTFUL BEHAVIOUR', 'CHEATING', 'ABUSING GLITCHES', 'BOTTING'
-        ];
-        if (!in_array($type, $validTypes, true)) {
-            throw new \InvalidArgumentException("Invalid report type: $type");
+        if (!EMuteType::tryFrom($type)) {
+            throw new \InvalidArgumentException("Invalid mute type: $type");
         }
         return $type;
     }
@@ -47,8 +45,8 @@ final class Report {
         return $this->playerId;
     }
 
-    public function getVictimId(): int {
-        return $this->victimId;
+    public function getModId(): int {
+        return $this->modId;
     }
 
     public function getType(): string {
@@ -59,7 +57,11 @@ final class Report {
         return $this->reason;
     }
 
-    public function getCreatedAt(): DateTime {
-        return $this->createdAt;
+    public function getExpirationDate(): DateTime {
+        return $this->expirationDate;
+    }
+
+    public function isExpired(): bool {
+        return new DateTime() > $this->expirationDate;
     }
 }

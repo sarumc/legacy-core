@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models;
+namespace saru\core\database\models\ban;
 
+use saru\core\database\models\ban\EBanType;
 use DateTime;
 
-final class Mute {
+final class Ban {
 
     private int $id;
     private int $playerId;
@@ -30,9 +31,8 @@ final class Mute {
     }
 
     private function validateType(string $type): string {
-        $validTypes = ['FLOOD', 'SPAM', 'THREATS', 'FULL MAJ', 'DISRESPECTFUL BEHAVIOUR', 'REVEAL YOURSELF'];
-        if (!in_array($type, $validTypes, true)) {
-            throw new \InvalidArgumentException("Invalid mute type: $type");
+        if (!EBanType::tryFrom($type)) {
+            throw new \InvalidArgumentException("Invalid ban type: $type");
         }
         return $type;
     }
@@ -59,6 +59,10 @@ final class Mute {
 
     public function getExpirationDate(): DateTime {
         return $this->expirationDate;
+    }
+
+    public function setReason(string $reason): void {
+        $this->reason = $reason;
     }
 
     public function isExpired(): bool {

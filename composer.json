@@ -15,7 +15,8 @@
     "require": {
         "ext-mysqli": "*",
         "ext-igbinary": "*",
-        "ext-openssl": "*"
+        "ext-openssl": "*",
+        "ext-http": "*"
     },
     "config": {
         "allow-plugins": {
