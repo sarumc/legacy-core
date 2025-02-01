@@ -43,7 +43,6 @@ class Core extends PluginBase {
 	}
 
 	public function onEnable() : void {
-		$this->saveResource("config.yml");
 		$this->saveDefaultConfig();
 
 		// $config = $this->getConfig();
