@@ -41,7 +41,7 @@ const COMPOSER_FILE = __DIR__ . '/../composer.json';
  *
  * @param string $gitHash The git hash to include in the PHAR metadata.
  */
-function createPhar(string $gitHash) : void {
+function createPhar(string $gitHash, string $pharName) : void {
 	if (file_exists(PHAR_FILE)) {
 		unlink(PHAR_FILE); // Remove existing PHAR file
 	}
@@ -110,4 +110,4 @@ function addFileToPhar(Phar $phar, string $filePath, string $pharPath) : void {
 	}
 }
 
-createPhar($gitHash);
+createPhar($gitHash, $pharName);

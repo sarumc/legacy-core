@@ -32,7 +32,7 @@ echo json_encode([
 	"git_commit" => $argv[1],
 	"date" => time(),
 	"details_url" => "https://github.com/$argv[3]/releases/tag/$argv[2]",
-	"download_url" => "https://github.com/$argv[3]/releases/download/$argv[2]/$name.phar",
+	"download_url" => "https://github.com/$argv[3]/releases/download/$argv[2]/core.phar",
 	"source_url" => "https://github.com/$argv[3]/tree/$argv[2]",
 	"build_log_url" => "https://github.com/$argv[3]/actions/runs/$argv[5]",
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
