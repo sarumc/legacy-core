@@ -33,7 +33,7 @@ final class VersionInfo {
 	public const PATCH = "0";
 
 	public const NAME = 'Saru-Core';
-	public const AUTHORS = ["aldauge"];
+	public const AUTHORS = ["mitsuaki"];
 
 	private static ?string $gitHash = null;
 
