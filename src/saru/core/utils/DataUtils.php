@@ -33,8 +33,6 @@ use function str_replace;
  * This class contains static methods for working with data processing and transformation.
  */
 final class DataUtils {
-	public const TIME_EXPIRE_CACHE = 5;
-
 	/**
 	 * Replaces placeholders in the given query with corresponding parameter values.
 	 *
@@ -44,8 +42,18 @@ final class DataUtils {
 	 *
 	 * @return string The SQL query with placeholders replaced by their respective parameter values.
 	 */
-	public static function buildQueryByParameters(string $query, array $parameters) : string {
+	public static function buildSQLQueryByParameters(string $query, array $parameters) : string {
 		$placeholders = array_map(static fn ($key) => ':' . $key, array_keys($parameters));
 		return str_replace($placeholders, array_values($parameters), $query);
+	}
+
+	public static function buildRedisQueryByParameters(string $query, array $parameters) : string {
+		// ToDo(Alexis): implements Redis queries
+		return "";
+	}
+
+	public static function buildRestQueryByParameters(string $query, array $parameters) : string {
+		// ToDo(Alexis): implements REST queries
+		return "";
 	}
 }
