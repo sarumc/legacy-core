@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\command;
 
+use CortexPE\Commando\PacketHooker;
+use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
 use saru\core\command\lists\player\LobbyCommand;
@@ -38,13 +40,9 @@ final class CommandLoader {
 
 	public function loadCommands(Core $plugin) : void {
 		$this->unloadCommands();
+		$this->hookPacketsAndEvents($plugin);
 
-		foreach(ERank::cases() as $rank) {
-			foreach($rank->getPermissions() as $permission) {
-				PermissionManager::getInstance()->addPermission(new Permission($permission));
-			}
-		}
-
+		$this->loadCommandsPermissions();
 		$plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
 			new PingCommand($plugin, "ping", "Get your latency on the network"),
 			new LobbyCommand($plugin, "lobby", "Teleport yourself to the lobby"),
@@ -54,6 +52,22 @@ final class CommandLoader {
 			new DisguiseCommand($plugin, "disguise", "Disguise yourself as another player"),
 			new UnDisguiseCommand($plugin, "undisguise", "Remove your disguise")
 		]);
+	}
+
+	private function hookPacketsAndEvents(Core $plugin) : void {
+		if(!PacketHooker::isRegistered()) PacketHooker::register($plugin);
+
+		$pluginManager = $plugin->getServer()->getPluginManager();
+		$pluginManager->registerEvents(new CommandListener(), $plugin);
+	}
+
+	private function loadCommandsPermissions() : void {
+		DefaultPermissions::registerCorePermissions();
+		foreach(ERank::cases() as $rank) {
+			foreach($rank->getPermissions() as $permission) {
+				PermissionManager::getInstance()->addPermission(new Permission($permission));
+			}
+		}
 	}
 
 	private function unloadCommands() : void {

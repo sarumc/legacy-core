@@ -23,20 +23,12 @@ declare(strict_types=1);
 
 namespace saru\core;
 
-use CortexPE\Commando\PacketHooker;
-use pocketmine\permission\DefaultPermissions;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
-use saru\core\command\CommandListener;
 use saru\core\command\CommandLoader;
-use saru\core\database\DataStorage;
-use saru\core\database\handler\DataStorageTrait;
-use saru\core\network\NetworkListener;
 
 class Core extends PluginBase {
-	use SingletonTrait, DataStorageTrait;
-
-	private static DataStorage $storage;
+	use SingletonTrait;
 
 	public function onLoad() : void {
 		self::setInstance($this);
@@ -45,45 +37,7 @@ class Core extends PluginBase {
 	public function onEnable() : void {
 		$this->saveDefaultConfig();
 
-		// $config = $this->getConfig();
-		// self::setPeriod(10 * 60);
-
-		// $storage = self::createStorage(
-		//  name: "database",
-		//  provider: Internet::isOnline("") ? new RESTProvider() : new MySQLProvider(
-		//      (string)$config->getNested("database.mysql.host"),
-		//      (string)$config->getNested("database.mysql.username"),
-		//      (string)$config->getNested("database.mysql.password"),
-		//      (string)$config->getNested("database.mysql.databaseName"),
-		//      (int)$config->getNested("database.mysql.port")
-		//  ),
-		// );
-
-		// self::initStorage($this, $storage);
-
-		$this->loadEvents();
-		$this->loadCommands();
-	}
-
-	private function loadCommands() : void {
-		DefaultPermissions::registerCorePermissions();
-
-		if(!PacketHooker::isRegistered()) {
-			PacketHooker::register($this);
-		}
-
 		$commandManager = new CommandLoader();
 		$commandManager->loadCommands($this);
-	}
-
-	private function loadEvents() : void {
-		$pluginManager = $this->getServer()->getPluginManager();
-
-		$pluginManager->registerEvents(new NetworkListener($this), $this);
-		$pluginManager->registerEvents(new CommandListener(), $this);
-	}
-
-	public function onDisable() : void {
-		self::saveAll();
 	}
 }
