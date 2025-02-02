@@ -46,7 +46,7 @@ class LobbyCommand extends BaseCommand {
 
 				$sender->teleport($pos, 0, 0);
 			} else {
-				$sender->transfer("saru.fr", 19132);
+				$sender->transfer("saru.fr"); // default to 19132
 				$sender->sendMessage("TRANSFER_MESSAGE");
 			}
 		} else {
