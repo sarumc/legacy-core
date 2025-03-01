@@ -21,6 +21,7 @@
         "ext-http": "*",
         "ext-zlib": "*",
         "ext-curl": "*",
+		"ext-redis": "*",
 		"friendsofphp/php-cs-fixer": "^3.64"
-    }
+	}
 }
