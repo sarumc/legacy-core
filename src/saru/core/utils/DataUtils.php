@@ -46,14 +46,4 @@ final class DataUtils {
 		$placeholders = array_map(static fn ($key) => ':' . $key, array_keys($parameters));
 		return str_replace($placeholders, array_values($parameters), $query);
 	}
-
-	public static function buildRedisQueryByParameters(string $query, array $parameters) : string {
-		// ToDo(Alexis): implements Redis queries
-		return "";
-	}
-
-	public static function buildRestQueryByParameters(string $query, array $parameters) : string {
-		// ToDo(Alexis): implements REST queries
-		return "";
-	}
 }
