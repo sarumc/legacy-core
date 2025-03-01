@@ -1,5 +1,5 @@
-# If you are able to this config it means this is local credentials used for development purposes
-# The real secrets are not visible, even for admin (unless they log in as a certain user and do some magic tricks)
+# If you are able to see this config it means this is local credentials used for development purposes
+# The real secrets are not visible, even for admin (unless they do some magic tricks)
 
 database:
   mysql:
@@ -9,7 +9,10 @@ database:
     schema: saru_db_mc
     port: 3306
 
+  redis:
+    host: 127.0.0.1
+    port: 6379
+
   rest:
-    host:
-    user:
-    api_key:
+    host: 127.0.0.1
+    api_key: # et puis quoi encore ?
