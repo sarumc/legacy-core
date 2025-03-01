@@ -21,13 +21,15 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models\mute;
+namespace saru\core\network\requests\lists\report;
 
-enum EMuteType : string {
-	case FLOOD = "FLOOD";
-	case SPAM = "SPAM";
+enum EReportType : string {
+	case TEXT_ABUSE = "TEXT ABUSE";
+	case VOICE_ABUSE = "VOICE ABUSE";
+	case OFFENSIVE_NAME = "OFFENSIVE NAME";
 	case THREATS = "THREATS";
-	case FULL_MAJOR = "FULL MAJ";
 	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
-	case REVEAL_IDENTITY = "REVEAL IDENTITY";
+	case CHEATING = "CHEATING";
+	case ABUSING_GLITCHES = "ABUSING GLITCHES";
+	case BOTTING = "BOTTING";
 }

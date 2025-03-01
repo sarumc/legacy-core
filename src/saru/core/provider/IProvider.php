@@ -21,10 +21,12 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models\ban;
+namespace saru\core\provider;
 
-enum EBanType : string {
-	case CHEAT = "CHEAT";
-	case BAN_WAVE = "BAN WAVE";
-	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
+interface IProvider {
+	public function getProvider() : mixed;
+	public function execute(string $query, array $parameters) : mixed;
+
+	public function reconnect() : bool;
+	public function close() : bool;
 }

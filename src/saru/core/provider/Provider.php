@@ -21,12 +21,32 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\provider;
+namespace saru\core\provider;
 
-interface IProvider {
-	public function getProvider() : mixed;
-	public function execute(string $query, array $parameters) : mixed;
+use pocketmine\Server;
+use function end;
+use function explode;
+use function get_class;
 
-	public function reconnect() : bool;
-	public function close() : bool;
+abstract class Provider implements IProvider {
+
+	public function __construct() {
+		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this . "started");
+	}
+
+	public function __destruct()  {
+		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this .  "stopped");
+	}
+
+	abstract public function getProvider() : mixed;
+	abstract public function execute(string $query, array $parameters = []) : mixed;
+
+	abstract public function reconnect() : bool;
+	abstract public function close() : bool;
+
+	public function __toString() : string
+	{
+		$arr = explode("\\", get_class($this));
+		return end($arr);
+	}
 }
