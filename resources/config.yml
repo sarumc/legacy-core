@@ -14,5 +14,5 @@ database:
     port: 6379
 
   rest:
-    host: 127.0.0.1
+    host: https://api.saru-games.fr/
     api_key: # et puis quoi encore ?
