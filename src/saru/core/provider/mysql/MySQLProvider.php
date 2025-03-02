@@ -23,9 +23,11 @@ declare(strict_types=1);
 
 namespace saru\core\provider\mysql;
 
+use saru\core\Promise;
 use saru\core\provider\Provider;
 
 use mysqli;
+use saru\core\utils\DataUtils;
 use function mysqli_report;
 use const MYSQLI_REPORT_ERROR;
 use const MYSQLI_REPORT_STRICT;
@@ -56,8 +58,38 @@ final class MySQLProvider extends Provider {
 		return $this->connection->connect_error === false;
 	}
 
-	public function execute(string $query, array $parameters = []) : ?Promise {
-		 return null;
+	public function execute(string $query, array $parameters = []) : Promise {
+		$query = DataUtils::buildSQLQueryByParameters($query, $parameters);
+		return new Promise(function ($resolve, $reject) use ($query, $parameters) {
+			$stmt = $this->connection->prepare($query);
+			if ($stmt === false) {
+				$reject(new \RuntimeException('Failed to prepare statement: ' . $this->connection->error));
+				return;
+			}
+
+			if (!empty($parameters)) {
+				$types = implode('', array_map(fn($param) => match (true) {
+					is_int($param)  => 'i',
+					is_float($param) => 'd',
+					is_string($param) => 's',
+					default => throw new \InvalidArgumentException("Unsupported parameter type")
+				}, $parameters));
+
+				$stmt->bind_param($types, ...array_values($parameters));
+			}
+
+			$stmt->execute();
+			$result = $stmt->get_result();
+			if ($result === false) {
+				$reject(new \RuntimeException('Failed to execute statement: ' . $stmt->error));
+				return;
+			}
+
+			$data = $result->fetch_all(MYSQLI_ASSOC);
+			$stmt->close();
+
+			$resolve($data);
+		});
 	}
 
 	public function close() : bool {
