@@ -1,18 +1,20 @@
 # If you are able to see this config it means this is local credentials used for development purposes
 # The real secrets are not visible, even for admin (unless they do some magic tricks)
 
+db_type: "mysql"
+
 database:
   mysql:
-    host: 127.0.0.1
-    username: root
-    password: root
-    schema: saru_db_mc
+    host: "127.0.0.1"
+    username: "root"
+    password: "root"
+    schema: "saru_db_mc"
     port: 3306
 
   redis:
-    host: 127.0.0.1
+    host: "127.0.0.1"
     port: 6379
 
   rest:
-    host: https://api.saru-games.fr/
-    api_key: # et puis quoi encore ?
+    host: "https://api.saru-games.fr/"
+    api_key: ""

@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\provider;
+namespace saru\core\database\provider;
 
 use pocketmine\Server;
 use function end;
@@ -38,7 +38,7 @@ abstract class Provider implements IProvider {
 		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this .  "stopped");
 	}
 
-	abstract public function getProvider() : mixed;
+	abstract public function getConnection() : mixed;
 	abstract public function execute(string $query, array $parameters = []) : mixed;
 
 	abstract public function reconnect() : bool;

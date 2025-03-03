@@ -23,18 +23,35 @@ declare(strict_types=1);
 
 namespace saru\core\player;
 
+use pocketmine\entity\Location;
+use pocketmine\lang\Translatable;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\player\Player;
+use pocketmine\player\PlayerInfo;
+use pocketmine\Server;
+use saru\core\Core;
+use saru\core\database\Database;
+use saru\core\Language;
 use function str_replace;
 
 final class CustomPlayer extends Player {
+
+	private Language $lang;
+
+	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
+		$this->lang = Language::get("fr");
+		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
+	}
 
 	public function getName() : string {
 		return str_replace(" ", "_", parent::getName());
 	}
 
-	public function getUuid() : string {
-		return $this->getUniqueId()->toString();
+	public function sendMessage(Translatable|string $message, array $params = []): void {
+		$message = $this->getLang()->translate($message, $params);
+		parent::sendMessage($message);
 	}
 
 	public function playSound(string $name, float $volume = 0.5) : void {
@@ -46,5 +63,13 @@ final class CustomPlayer extends Player {
 		$pk->z = $this->getPosition()->z;
 		$pk->volume = $volume;
 		$this->getNetworkSession()->sendDataPacket($pk);
+	}
+
+	public function getLang() : Language {
+		return $this->lang;
+	}
+
+	public function setLang(Language $lang): void {
+		Core::getInstance()->getProvider()->execute("UPDATE player SET lang = :l WHERE name = :n", [$lang->getLang(), $this->getName()]);
 	}
 }

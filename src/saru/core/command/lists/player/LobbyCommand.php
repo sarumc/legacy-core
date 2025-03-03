@@ -26,7 +26,7 @@ namespace saru\core\command\lists\player;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
-use saru\core\database\models\player\CustomPlayer;
+use saru\core\player\CustomPlayer;
 
 class LobbyCommand extends BaseCommand {
 
@@ -34,7 +34,6 @@ class LobbyCommand extends BaseCommand {
 		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
-	// Hardcoded command atm
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
 	{
 		$server = $this->plugin->getServer();
@@ -43,10 +42,9 @@ class LobbyCommand extends BaseCommand {
 			if($server->getPort() == 19132) {
 				$world = $server->getWorldManager()->getDefaultWorld();
 				$pos = $world->getSafeSpawn();
-
 				$sender->teleport($pos, 0, 0);
 			} else {
-				$sender->transfer("saru.fr"); // default to 19132
+				$sender->transfer("saru.fr");
 				$sender->sendMessage("TRANSFER_MESSAGE");
 			}
 		} else {

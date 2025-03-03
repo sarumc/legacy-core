@@ -30,11 +30,11 @@ use pocketmine\permission\PermissionManager;
 use saru\core\command\lists\player\LobbyCommand;
 use saru\core\command\lists\player\PingCommand;
 use saru\core\command\lists\player\PrivateMessageCommand;
-use saru\core\command\lists\settings\cosmetics\DisguiseCommand;
-use saru\core\command\lists\settings\cosmetics\UnDisguiseCommand;
+use saru\core\command\lists\settings\DisguiseCommand;
 use saru\core\command\lists\settings\SettingsCommand;
+use saru\core\command\lists\settings\UnDisguiseCommand;
 use saru\core\Core;
-use saru\core\database\models\player\ERank;
+use saru\core\player\ERank;
 
 final class CommandLoader {
 

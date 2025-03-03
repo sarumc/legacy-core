@@ -21,12 +21,11 @@
 
 declare(strict_types=1);
 
-namespace saru\core\provider\mysql;
-
-use saru\core\Promise;
-use saru\core\provider\Provider;
+namespace saru\core\database\provider\mysql;
 
 use mysqli;
+use saru\core\database\provider\Provider;
+use saru\core\Promise;
 use saru\core\utils\DataUtils;
 use function mysqli_report;
 use const MYSQLI_REPORT_ERROR;
@@ -48,7 +47,7 @@ final class MySQLProvider extends Provider {
 		$this->connection = new mysqli($this->host, $this->username, $this->password, $this->databaseName, $this->port);
 	}
 
-	public function getProvider() : mysqli {
+	public function getConnection() : mysqli {
 		return $this->connection;
 	}
 
@@ -59,6 +58,7 @@ final class MySQLProvider extends Provider {
 	}
 
 	public function execute(string $query, array $parameters = []) : Promise {
+		$this->reconnect();
 		$query = DataUtils::buildSQLQueryByParameters($query, $parameters);
 		return new Promise(function ($resolve, $reject) use ($query, $parameters) {
 			$stmt = $this->connection->prepare($query);
@@ -89,16 +89,16 @@ final class MySQLProvider extends Provider {
 			$stmt->close();
 
 			$resolve($data);
+			$this->close();
 		});
 	}
 
 	public function close() : bool {
-		$status = $this->connection?->close();
-		$this->connection = null;
-		return $status;
+		return $this->connection?->close();
 	}
 
 	public function __destruct() {
 		$this->close();
+		$this->connection = null;
 	}
 }

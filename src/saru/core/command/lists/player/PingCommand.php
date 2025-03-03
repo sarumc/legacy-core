@@ -27,7 +27,7 @@ use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\utils\TextFormat;
-use saru\core\database\models\player\CustomPlayer;
+use saru\core\player\CustomPlayer;
 
 class PingCommand extends BaseCommand {
 

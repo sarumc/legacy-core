@@ -21,13 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\lists\settings\cosmetics;
+namespace saru\core\command\lists\settings;
 
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
-use pocketmine\Server;
-use pocketmine\utils\TextFormat;
-use saru\core\database\models\player\CustomPlayer;
 
 class UnDisguiseCommand extends BaseCommand {
 

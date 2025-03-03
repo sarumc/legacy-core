@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\network;
 
+use Closure;
 use pocketmine\entity\Attribute;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerPreLoginEvent;
@@ -40,7 +41,7 @@ use pocketmine\scheduler\CancelTaskException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\TextFormat;
 use saru\core\Core;
-use saru\core\database\models\player\CustomPlayer;
+use saru\core\player\CustomPlayer;
 use function count;
 use function json_decode;
 use function mt_rand;
@@ -166,10 +167,10 @@ class NetworkListener implements Listener {
 	 * Handles the sending of a network stack latency packet to the specified player.
 	 *
 	 * @param CustomPlayer $player   The player to whom the packet will be sent.
-	 * @param \Closure     $callback A callback function to be executed upon receiving a response for the sent packet.
+	 * @param Closure     $callback A callback function to be executed upon receiving a response for the sent packet.
 	 * @return void
 	 */
-	private function onPacketSend(CustomPlayer $player, \Closure $callback) {
+	private function onPacketSend(CustomPlayer $player, Closure $callback) {
 		$ts = mt_rand() * 1000;
 		$pk = new NetworkStackLatencyPacket();
 		$pk->timestamp = $ts;

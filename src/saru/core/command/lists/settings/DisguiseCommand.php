@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\lists\settings\cosmetics;
+namespace saru\core\command\lists\settings;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
@@ -30,7 +30,7 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetEnumArgument;
 use saru\core\Core;
-use saru\core\database\models\player\CustomPlayer;
+use saru\core\player\CustomPlayer;
 use saru\core\utils\Utils;
 
 class DisguiseCommand extends BaseCommand {

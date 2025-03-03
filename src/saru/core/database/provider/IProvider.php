@@ -21,10 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\provider;
+namespace saru\core\database\provider;
 
 interface IProvider {
-	public function getProvider() : mixed;
+	public function getConnection() : mixed;
 	public function execute(string $query, array $parameters) : mixed;
 
 	public function reconnect() : bool;

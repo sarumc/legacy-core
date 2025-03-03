@@ -21,10 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\provider\redis;
+namespace saru\core\database\provider\redis;
 
 use Redis;
-use saru\core\provider\Provider;
+use saru\core\database\provider\Provider;
 
 class RedisProvider extends Provider {
 
@@ -39,7 +39,7 @@ class RedisProvider extends Provider {
 		$this->connection->connect($this->host, $this->port);
 	}
 
-	public function getProvider() : ?Redis {
+	public function getConnection() : ?Redis {
 		return $this->connection;
 	}
 
@@ -62,12 +62,11 @@ class RedisProvider extends Provider {
 	}
 
 	public function close() : bool {
-		$status = $this->connection?->close();
-		$this->connection = null;
-		return $status;
+		return $this->connection?->close();
 	}
 
 	public function __destruct() {
 		$this->close();
+		$this->connection = null;
 	}
 }

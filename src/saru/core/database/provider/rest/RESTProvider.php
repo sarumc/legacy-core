@@ -21,10 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\provider\rest;
+namespace saru\core\database\provider\rest;
 
 use CurlHandle;
-use saru\core\provider\Provider;
+use saru\core\database\provider\Provider;
 
 class RESTProvider extends Provider {
 
@@ -44,7 +44,7 @@ class RESTProvider extends Provider {
 		]);
 	}
 
-	public function getProvider() : CurlHandle {
+	public function getConnection() : CurlHandle {
 		return $this->connection;
 	}
 
@@ -75,7 +75,6 @@ class RESTProvider extends Provider {
 	public function close() : bool {
 		if ($this->connection !== null) {
 			curl_close($this->connection);
-			$this->connection = null;
 			return true;
 		}
 		return false;
@@ -83,5 +82,6 @@ class RESTProvider extends Provider {
 
 	public function __destruct() {
 		$this->close();
+		$this->connection = null;
 	}
 }
