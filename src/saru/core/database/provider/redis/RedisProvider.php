@@ -39,8 +39,8 @@ class RedisProvider extends Provider {
 		$this->connection->connect($this->host, $this->port);
 	}
 
-	public function getConnection() : ?Redis {
-		return $this->connection;
+	public function getConnectionState() : bool {
+		return $this->connection->ping();
 	}
 
 	public function execute(string $query, array $parameters = []) : mixed {

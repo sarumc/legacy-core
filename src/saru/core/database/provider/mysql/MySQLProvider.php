@@ -47,8 +47,8 @@ final class MySQLProvider extends Provider {
 		$this->connection = new mysqli($this->host, $this->username, $this->password, $this->databaseName, $this->port);
 	}
 
-	public function getConnection() : mysqli {
-		return $this->connection;
+	public function getConnectionState() : bool {
+		return $this->connection !== null && $this->connection->connect_error === false;
 	}
 
 	public function reconnect() : bool {
@@ -58,7 +58,6 @@ final class MySQLProvider extends Provider {
 	}
 
 	public function execute(string $query, array $parameters = []) : Promise {
-		$this->reconnect();
 		$query = DataUtils::buildSQLQueryByParameters($query, $parameters);
 		return new Promise(function ($resolve, $reject) use ($query, $parameters) {
 			$stmt = $this->connection->prepare($query);
@@ -89,7 +88,6 @@ final class MySQLProvider extends Provider {
 			$stmt->close();
 
 			$resolve($data);
-			$this->close();
 		});
 	}
 

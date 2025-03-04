@@ -38,7 +38,7 @@ abstract class Provider implements IProvider {
 		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this .  "stopped");
 	}
 
-	abstract public function getConnection() : mixed;
+	abstract public function getConnectionState() : bool;
 	abstract public function execute(string $query, array $parameters = []) : mixed;
 
 	abstract public function reconnect() : bool;

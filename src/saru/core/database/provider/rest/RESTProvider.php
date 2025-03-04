@@ -44,8 +44,8 @@ class RESTProvider extends Provider {
 		]);
 	}
 
-	public function getConnection() : CurlHandle {
-		return $this->connection;
+	public function getConnectionState() : bool {
+		return $this->connection !== null;
 	}
 
 	public function execute(string $query, array $parameters = []) : mixed {

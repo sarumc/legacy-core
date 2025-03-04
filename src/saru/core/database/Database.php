@@ -16,7 +16,7 @@ use Exception;
 class Database {
 
 	/** @throws Exception */
-	public function initProvider(Config $config): IProvider {
+	public function init(Config $config): IProvider {
 		$type = trim((string) $config->get("db_type"));
 		if ($type === "") {
 			throw new Exception("Database type not specified in config.yml");
@@ -59,7 +59,7 @@ class Database {
 		];
 
 		if (!Internet::isOnline($mysqlConfig["host"])) {
-			throw new RuntimeException("MySQL database provider is unreachable: $host");
+			throw new RuntimeException("MySQL database provider is unreachable: ${mysqlConfig['host']}");
 		}
 
 		return new MySQLProvider(
