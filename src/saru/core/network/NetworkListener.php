@@ -59,8 +59,7 @@ class NetworkListener implements Listener {
 	private array $callbacks = [];
 	private Core $plugin;
 
-	public function __construct(Core $plugin)
-	{
+	public function __construct(Core $plugin) {
 		$this->plugin = $plugin;
 	}
 
@@ -170,7 +169,7 @@ class NetworkListener implements Listener {
 	 * @param Closure     $callback A callback function to be executed upon receiving a response for the sent packet.
 	 * @return void
 	 */
-	private function onPacketSend(CustomPlayer $player, Closure $callback) {
+	private function onPacketSend(CustomPlayer $player, Closure $callback): void {
 		$ts = mt_rand() * 1000;
 		$pk = new NetworkStackLatencyPacket();
 		$pk->timestamp = $ts;
