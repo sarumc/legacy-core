@@ -18,13 +18,13 @@ class Language {
 	}
 
 	public function loadTranslations(): void {
-		$filePath = __DIR__ . "../../resources/lang/{$this->lang}.json";
+		$filePath = __DIR__ . "/../../../resources/lang/{$this->lang}.json";
 
 		if (file_exists($filePath)) {
 			$this->translations = json_decode(file_get_contents($filePath), true);
 		} else {
 			// Fallback to French if the specified language file does not exist
-			$this->translations = json_decode(file_get_contents(__DIR__ . "../../resources/lang/fr.json"), true);
+			$this->translations = json_decode(file_get_contents(__DIR__ . "/../../../resources/lang/fr.json"), true);
 		}
 	}
 
@@ -41,6 +41,10 @@ class Language {
 		}
 
 		return $translatedMessage ?? "";
+	}
+
+	public function getLang(): string {
+		return $this->lang;
 	}
 
 	public static function get(string $lang): self {

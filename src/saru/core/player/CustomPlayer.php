@@ -33,15 +33,19 @@ use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use saru\core\Core;
 use saru\core\database\Database;
+use saru\core\database\provider\IProvider;
+use saru\core\database\Queries;
 use saru\core\Language;
 use function str_replace;
 
 final class CustomPlayer extends Player {
 
 	private Language $lang;
+	private ?IProvider $provider;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
-		$this->lang = Language::get("fr");
+		$this->provider = Core::getInstance()->getProvider();
+		$this->lang = Language::get($this->provider->execute(Queries::GET_PLAYER_LANG, [$playerInfo->getUsername()]));
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 	}
 
@@ -50,7 +54,10 @@ final class CustomPlayer extends Player {
 	}
 
 	public function sendMessage(Translatable|string $message, array $params = []): void {
-		$message = $this->getLang()->translate($message, $params);
+		if (is_string($message) && $message === strtoupper($message)) {
+			$message = $this->lang->translate($message, $params);
+		}
+
 		parent::sendMessage($message);
 	}
 
@@ -70,6 +77,6 @@ final class CustomPlayer extends Player {
 	}
 
 	public function setLang(Language $lang): void {
-		Core::getInstance()->getProvider()->execute("UPDATE player SET lang = :l WHERE name = :n", [$lang->getLang(), $this->getName()]);
+		$this->provider->execute(Queries::UPDATE_PLAYER_LANG, [$lang->getLang(), $this->getName()]);
 	}
 }

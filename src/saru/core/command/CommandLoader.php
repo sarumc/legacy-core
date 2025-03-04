@@ -27,11 +27,11 @@ use CortexPE\Commando\PacketHooker;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
+use saru\core\command\lists\Greetings;
 use saru\core\command\lists\player\LobbyCommand;
 use saru\core\command\lists\player\PingCommand;
 use saru\core\command\lists\player\PrivateMessageCommand;
 use saru\core\command\lists\settings\DisguiseCommand;
-use saru\core\command\lists\settings\SettingsCommand;
 use saru\core\command\lists\settings\UnDisguiseCommand;
 use saru\core\Core;
 use saru\core\player\ERank;
@@ -48,7 +48,8 @@ final class CommandLoader {
 			new LobbyCommand($plugin, "lobby", "Teleport yourself to the lobby"),
 			new PrivateMessageCommand($plugin, "msg", "Send a private message to someone"),
 
-			new SettingsCommand($plugin, "settings", "Manage your settings"),
+			new Greetings(),
+
 			new DisguiseCommand($plugin, "disguise", "Disguise yourself as another player"),
 			new UnDisguiseCommand($plugin, "undisguise", "Remove your disguise")
 		]);

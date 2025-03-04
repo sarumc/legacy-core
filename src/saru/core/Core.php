@@ -24,14 +24,11 @@ declare(strict_types=1);
 namespace saru\core;
 
 use pocketmine\plugin\PluginBase;
-use pocketmine\utils\Config;
 use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
-use saru\core\database\provider\mysql\MySQLProvider;
-use saru\core\database\provider\rest\RESTProvider;
-use saru\core\utils\Internet;
+use saru\core\player\PlayerListener;
 
 class Core extends PluginBase {
 	use SingletonTrait;
@@ -44,11 +41,20 @@ class Core extends PluginBase {
 	}
 
 	public function onEnable() : void {
+		// Command initialization
 		$commandManager = new CommandLoader();
 		$commandManager->loadCommands($this);
 
-		$database = new Database();
-		$this->provider = $database->initProvider($this->getConfig());
+		// Database initialization
+		try {
+			$database = new Database();
+			$this->provider = $database->init($this->getConfig());
+		} catch (\Exception $e) {
+			$this->getLogger()->error($e->getMessage());
+		}
+
+		// Event registration
+		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 	}
 
 	public function getProvider() : ?IProvider {
