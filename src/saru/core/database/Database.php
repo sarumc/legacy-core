@@ -43,7 +43,7 @@ class Database {
 		];
 
 		if (!Internet::isOnline($restConfig["host"])) {
-			throw new RuntimeException("REST database provider is unreachable: ${restConfig['host']}");
+			throw new RuntimeException("REST database provider is unreachable: {$restConfig['host']}");
 		}
 
 		return new RESTProvider($restConfig["host"], $restConfig["api_key"], $restConfig["port"]);
@@ -59,7 +59,7 @@ class Database {
 		];
 
 		if (!Internet::isOnline($mysqlConfig["host"])) {
-			throw new RuntimeException("MySQL database provider is unreachable: ${mysqlConfig['host']}");
+			throw new RuntimeException("MySQL database provider is unreachable: {$mysqlConfig['host']}");
 		}
 
 		return new MySQLProvider(
@@ -75,7 +75,7 @@ class Database {
 		];
 
 		if(!Internet::isOnline($redisConfig["host"])) {
-			throw new RuntimeException("Redis database provider is unreachable: ${redisConfig['host']}");
+			throw new RuntimeException("Redis database provider is unreachable: {$redisConfig['host']}");
 		}
 
 		return new RedisProvider($redisConfig["host"], $redisConfig["port"]);

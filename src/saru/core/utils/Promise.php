@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace saru\core;
+namespace saru\core\utils;
 
 class Promise {
 	private string $state = 'pending';
 	private mixed $value;
-	private string $reason;
+	private mixed $reason;
 	private array $onFulfilledCallbacks = [];
 	private array $onRejectedCallbacks = [];
 

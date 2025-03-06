@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\database\provider;
 
 use pocketmine\Server;
+use pocketmine\utils\TextFormat;
 use function end;
 use function explode;
 use function get_class;
@@ -31,11 +32,11 @@ use function get_class;
 abstract class Provider implements IProvider {
 
 	public function __construct() {
-		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this . "started");
+		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " started");
 	}
 
 	public function __destruct()  {
-		Server::getInstance()->getLogger()->info("[SARU] Provider" . $this .  "stopped");
+		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this .  TextFormat::RESET . " stopped");
 	}
 
 	abstract public function getConnectionState() : bool;
