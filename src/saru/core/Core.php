@@ -28,12 +28,16 @@ use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
-use saru\core\database\Queries;
+use saru\core\task\UpdateBanwordsTask;
 
 class Core extends PluginBase {
 	use SingletonTrait;
 
-    private array $translations = [];
+    public array $translations = [];
+
+    public static array $banWords = [];
+    public static int $banwordsFileSize = 0;
+
 	private ?IProvider $provider;
 
 	public function onLoad() : void {
@@ -48,7 +52,27 @@ class Core extends PluginBase {
 
         CommandLoader::loadCommands($this);
 		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
-	}
+        
+        $filePath = $this->getDataFolder() . "banwords.txt";
+        self::$banwordsFileSize = file_exists($filePath) ? filesize($filePath) : 0;
+        $this->getScheduler()->scheduleRepeatingTask(
+            new class($filePath, self::$banwordsFileSize) extends \pocketmine\scheduler\ClosureTask {
+            private string $path;
+            private int $lastSize;
+
+            public function __construct(string $path, int $lastSize) {
+                $this->path = $path;
+                $this->lastSize = $lastSize;
+            }
+
+            public function onRun(): void {
+                $task = new UpdateBanwordsTask($this->path, Core::$banwordsFileSize);
+                \pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
+            }
+            },
+            1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
+        );
+    }
 
     private function loadTranslations(): void {
         $directoryPath = __DIR__ . "/../../../resources/lang/";
@@ -74,6 +98,10 @@ class Core extends PluginBase {
 
     public function getTranslations() : array {
         return $this->translations;
+    }
+
+    public static function getBanwords() : array {
+        return self::$banWords;
     }
 
 	public function getProvider() : ?IProvider {
