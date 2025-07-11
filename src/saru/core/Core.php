@@ -53,25 +53,27 @@ class Core extends PluginBase {
         CommandLoader::loadCommands($this);
 		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
         
-        $filePath = $this->getDataFolder() . "banwords.txt";
+        $directoryPath = __DIR__ . "/../../../resources/";
+        $filePath = $directoryPath . "banwords.txt";
+        $this->getLogger()->info("Loading banwords from:" . $filePath);
+
         self::$banwordsFileSize = file_exists($filePath) ? filesize($filePath) : 0;
         $this->getScheduler()->scheduleRepeatingTask(
-            new class($filePath, self::$banwordsFileSize) extends \pocketmine\scheduler\ClosureTask {
-            private string $path;
-            private int $lastSize;
+            new class($filePath) extends \pocketmine\scheduler\Task {
+                private string $path;
 
-            public function __construct(string $path, int $lastSize) {
-                $this->path = $path;
-                $this->lastSize = $lastSize;
-            }
+                public function __construct(string $path) {
+                    $this->path = $path;
+                }
 
-            public function onRun(): void {
-                $task = new UpdateBanwordsTask($this->path, Core::$banwordsFileSize);
-                \pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
-            }
-            },
-            1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
+                public function onRun(): void {
+                    $task = new UpdateBanwordsTask($this->path, Core::$banwordsFileSize);
+                    \pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
+                }
+            }, 1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
         );
+
+        $this->getLogger()->info(print_r(Core::getBanwords(), true));
     }
 
     private function loadTranslations(): void {

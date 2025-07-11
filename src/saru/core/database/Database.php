@@ -58,10 +58,6 @@ class Database {
 			'port'     => (int)    $config->getNested("database.mysql.port"),
 		];
 
-		if (!Internet::isOnline($mysqlConfig["host"])) {
-			throw new RuntimeException("MySQL database provider is unreachable: {$mysqlConfig['host']}");
-		}
-
 		return new MySQLProvider(
 			$mysqlConfig["host"], $mysqlConfig["username"], $mysqlConfig["password"],
 			$mysqlConfig["database"], $mysqlConfig["port"]
@@ -73,10 +69,6 @@ class Database {
 			'host' => (string) $config->getNested("database.redis.host"),
 			'port' => (int)    $config->getNested("database.redis.port")
 		];
-
-		if(!Internet::isOnline($redisConfig["host"])) {
-			throw new RuntimeException("Redis database provider is unreachable: {$redisConfig['host']}");
-		}
 
 		return new RedisProvider($redisConfig["host"], $redisConfig["port"]);
 	}

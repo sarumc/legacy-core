@@ -43,7 +43,6 @@ final class CustomPlayer extends Player {
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
 		$this->provider = Core::getInstance()->getProvider();
-
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 	}
 
