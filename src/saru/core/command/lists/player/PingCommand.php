@@ -38,7 +38,7 @@ class PingCommand extends BaseCommand {
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
 	{
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage(TextFormat::RED . "This command can only be executed by a player.");
+			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
 			return;
 		}
 
@@ -49,11 +49,11 @@ class PingCommand extends BaseCommand {
 		$pingFormatted = $this->formatPing($ping);
 
 		if ($player === $sender) {
-			$sender->sendMessage("Your ping is currently {$pingFormatted} ms");
+			$sender->sendMessage("CMD_PING_YOURS", [$pingFormatted]);
 			return;
 		}
 
-		$sender->sendMessage("The ping of {$player->getDisplayName()} is currently {$pingFormatted} ms");
+		$sender->sendMessage("CMD_PING_THEIR", [$player->getDisplayName(), $pingFormatted]);
 	}
 
 	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
@@ -61,7 +61,7 @@ class PingCommand extends BaseCommand {
 
 		$player = $this->plugin->getServer()->getPlayerByPrefix($args[0]);
 		if (!($player instanceof CustomPlayer)) {
-			$sender->sendMessage(TextFormat::RED . "Player not found or offline.");
+			$sender->sendMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 			return null;
 		}
 

@@ -1,1 +1,90 @@
-{}
+{
+	"PREFIX": "§bSaru§b » §f",
+	"ERROR": "§cErreur§b » §c",
+	"INFO": "§9(!) §b» §f",
+
+	"ME": "Moi",
+
+	"CMD_DEFAULT_MISSING_PERMISSION": "§cErreur§b » §cVous ne possédez pas les permissisons nécessaires à l'éxecution de cette commande !",
+	"CMD_DEFAULT_NOT_PLAYER": "§cErreur§b » §cVous n'êtes pas un joueur",
+	"CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS": "§cErreur§b » §cCe joueur est hors-ligne ou n'existe pas !",
+	"CMD_DEFAULT_USE_STAFF_COMMAND_ON_STAFF": "§cErreur§b » §cVous ne pouvez pas effectuer cette commande sur un membre du staff !",
+
+	"CMD_LOBBY_TP": "§bHoku§b » §fVous avez été téléporté au lobby avec succès !",
+	"CMD_LOBBY_TRANSFER": "§bHoku§b » §fVous avez été transféré au lobby avec succès !",
+
+	"CMD_PING_USAGE": "/ping",
+	"CMD_PING_YOURS": "\"Votre latence s'élève à % ms\"",
+	"CMD_PING_THEIR": "La latence de % est actuellement de % ms",
+
+	"CMD_PM_USAGE": "/msg <destinataire> (message)",
+	"CMD_PM_SELF_MESSAGE": "§cErreur§b » §cVous ne pouvez pas vous envoyer un message vous mêmes.",
+	"CMD_PM_SENT": "§b[ME -> %] §f%",
+	"CMD_PM_RECEIVED": "§b[% -> ME] §f%",
+
+	"LANG_FRENCH": "Français",
+	"LANG_ENGLISH": "Anglais",
+
+	"STILL_IN_DEVELOPMENT": "§cErreur§b » §cCette fonctionnalité est toujours en développement.",
+	"VIP_ACCESS_ONLY": "§cErreur§b » §cCeci est réservé aux joueurs gradés. Pour plus d'information, rejoignez notre serveur discord avec la commande /discord.",
+	"JOIN_POPUP_TITLE": "Bienvenue",
+	"JOIN_POPUP_SUBTITLE": "%",
+
+	"COURTEOUS": "§cErreur§b » §cSoyez respectueux dans vos messages s'il vous plaît.",
+	"TOO_FAST": "§cErreur§b » §cN'écrivez pas si vite, afin d'éviter le spam vous êtes soumis à une limite d'un message toute les 3 secondes.",
+	"CAPITALS": "§cErreur§b » §cVous ne pouvez pas envoyer de message contenant 75% de majuscules.",
+	"LINK": "§cErreur§b » §cAfin d'éviter toutes pubs l'envoie de lien est interdit.",
+	"DESACTIVATE": "§cErreur§b » §cLa messagerie globale est actuellement désactivée",
+	"DISABLE": "§9(!) §b» §fLa messagerie globale a été désactivée.",
+	"ENABLE": "§9(!) §b» §fLa messagerie globale a été activée.",
+	"LOG_ON": "§9(!) §b» §fLogs activées",
+	"LOG_OFF": "§9(!) §b» §fLogs désactivées",
+
+	"BAD_USAGE": "§cErreur§b » §c%",
+	"KICK": "§c§l% A ETE EXPULSE\n\n§r§bModerateur : §f%\n§bRaison : §f%",
+	"BAN": "§c§l% A ETE BANNIS\n\n§r§bModerateur : §f%\n§bExpiration : §f%\n§bRaison : §f%",
+	"MUTE": "§c§l% A ETE MUTE\n\n§r§bModerateur : §f%\n§bExpiration : §f%\n§bRaison : §f%",
+	"UNBAN": "§9(!) §b» §fVous avez bien débannis % du serveur.",
+	"UNMUTE_STAFF": "§9(!) §b» §fVous avez bien rendu la voix à %.",
+	"UNMUTE": "§9(!) §b» §f% vous a rendu la voix sur le serveur",
+	"BAN_LOGIN": "§c§lVOUS ÊTES BANNIS DU SERVEUR !\n\n§r§b§bRaison: §f%\n§bTemps restant: §f%",
+	"REPORT_SENT": "§bHoku§b » §fVotre accusassion a été envoyé à l'équipe de modération avec succès !",
+	"SELF_REPORT": "§cErreur§b » §cVous ne pouvez pas vous accuser vous même !",
+	"SPAM_REPORT": "§cErreur§b » §cAfin de prohiber le spam de report vous êtes soumis à une limite d'un report par minute, merci de patienter...",
+	"DISGUISE": "§9(!) §b» §fVous êtes maintenant sous couverture !",
+	"UNDISGUISE": "§9(!) §b» §fVotre couverture prend fin...",
+
+	"TP_LOBBY": "",
+	"SELF_MSG": "",
+	"BE_KICK": "§bHoku§b » §cVous avez été expulsé du serveur par un modérateur !\n§9Raison: §b%",
+	"REDEM": "§bHoku§b » §fRedémarrage dans §b% seconde(s) !",
+	"BAN_PERM": "§bHoku§b » §fVous avez été bannis du serveur !\n§c[Modérateur] §7§l» §r%\n§c[Raison] §7§l» §r%\n§c[Durée] §7§l» §rA vie.",
+	"BAN_TEMP": "§bHoku§b » §fYou've been kick from the network !\n§c[Mod] §7§l» §r%\n§c[Reason] §7§l» §r%\n§c[Expiration] §7§l» §r%",
+	"RANK_TITLE": "Changement de grade !",
+	"RANK_CONTENT": "Vous venez de recevoir le grade %§f, pour plus d'informations rendez vous sur le discord ou la boutique !",
+	"INVALID_NICKNAME": "§cErreur§b » §cVous ne pouvez pas vous renommer ainsi.",
+
+	"HIDE": "§bHoku§b » §cLes joueurs sont désormais invisibles.",
+	"SHOW": "§bHoku§b » §aLes joueurs sont désormais visibles.",
+	"SETTINGS_UPDATE": "§9(!) §b» §aParamètres actualisés avec succès !",
+	"USING_FAST": "§cErreur§b » §cAttendez un peu avant de réutiliser cette fonctionnalitée.",
+
+	"SETTINGS_ITEM": "§7Paramètres",
+	"SHOW_ITEM": "§cMasquer les joueurs",
+	"HIDE_ITEM": "§aAfficher les joueurs",
+	"COSMETICS_ITEM": "§aCosmétiques",
+	"ENDER_BUFF_ITEM": "§6Ender Buff",
+	"NAVIGATOR_ITEM": "§bNavigateur",
+
+	"CAPE_MENU_TITLE": "Capes",
+	"CAPE_MENU_DESCRIPTION": "- Choisissez une option :",
+	"RANK_CAPES_BUTTON": "Capes des grades",
+	"PAID_CAPES_BUTTON": "Capes payées",
+	"REMOVE_CAPE_BUTTON": "Enlever sa cape",
+
+	"RANK_CAPES_TITLE": "Capes des grades",
+	"RANK_CAPES_DESCRIPTION": "- Choissez une cape à équiper :",
+
+	"PAID_CAPES_TITLE": "Capes payées",
+	"PAID_CAPES_DESCRIPTION": "- Choisissez une cape à équiper :"
+}

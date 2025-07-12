@@ -39,16 +39,17 @@ class LobbyCommand extends BaseCommand {
 		$server = $this->plugin->getServer();
 
 		if($sender instanceof CustomPlayer) {
-			if($server->getPort() == Core::DEFAULT_PORT) {
+			if($server->getPort() == 19132) { // default lobby port
 				$world = $server->getWorldManager()->getDefaultWorld();
 				$pos = $world->getSafeSpawn();
 				$sender->teleport($pos, 0, 0);
+				$sender->sendMessage("CMD_LOBBY_TP");
 			} else {
-				$sender->transfer("saru.fr");
-				$sender->sendMessage("TRANSFER");
+				$sender->transfer("saru.fr"); // need to be in a conf or something else
+				$sender->sendMessage("CMD_LOBBY_TRANSFER");
 			}
 		} else {
-			$sender->sendMessage("NOT_PLAYER");
+			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
 		}
 	}
 }
