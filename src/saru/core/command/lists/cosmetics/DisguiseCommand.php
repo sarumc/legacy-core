@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\lists\settings;
+namespace saru\core\command\lists\cosmetics;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
@@ -30,6 +30,7 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetEnumArgument;
 use saru\core\Core;
+use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\Utils;
 
@@ -49,30 +50,30 @@ class DisguiseCommand extends BaseCommand {
 				if(!isset($args[0]) || !isset($args[1])) $this->sendError(BaseCommand::ERR_INSUFFICIENT_ARGUMENTS);
 
 				if(isset($args[1])) {
-					$player = Core::getInstance()->getServer()->getPlayerByPrefix($args[0]);
+					$player = Network::getOnlinePlayerByPrefix($args[0]);
 					if (!$player instanceof CustomPlayer) return;
 
-					if ($player->isStaff() || Utils::isBanword($args[0])) {
-						$sender->sendMessage("INVALID NICKNAME");
+					if ($player->getRank()->isStaff() || Utils::isBanword($args[0])) {
+						$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
 						return;
 					}
 
 					$sender->setDisplayName($args[0]);
 					$sender->setNameTag(TextFormat::GRAY . "{$args[0]}" . TextFormat::RESET);
 
-					$target = Server::getInstance()->getPlayerByPrefix($args[1]);
+					$target = Network::getOnlinePlayerByPrefix($args[1]);
 					if($target instanceof CustomPlayer) {
 						$sender->setSkin($target->getSkin()); $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
-						$sender->sendMessage("DISGUISE");
+						$sender->sendMessage("CMD_DISGUISE_SUCCESS");
 					} else {
-						$sender->sendMessage("self::PLAYER_OFFLINE_OR_NOT_EXIST");
+						$sender->sendMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 					}
 				}
 			} else {
-				$sender->sendMessage("self::MISSING_PERMISSION");
+				$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			}
 		} else {
-			$sender->sendMessage("self::NOT_PLAYER");
+			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
 		}
 	}
 }

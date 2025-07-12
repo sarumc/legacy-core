@@ -69,6 +69,8 @@ class PrivateMessageCommand extends BaseCommand {
 		self::$last[$target->getName()] = $sender->getName();
 
 		$target->sendMessage("CM_PM_RECEIVED", [$sender->getName(), $message]);
+		$target->sendSound("note.bell", 100); // ToDo : check settings before sending
+
 		$sender->sendMessage("CM_PM_RECEIVED", [$sender->getName(), $message]);
 	}
 }

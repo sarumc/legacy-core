@@ -21,10 +21,14 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\lists\settings;
+namespace saru\core\command\lists\cosmetics;
 
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
+use pocketmine\Server;
+use pocketmine\utils\TextFormat;
+use saru\core\EventListener;
+use saru\core\player\CustomPlayer;
 
 class UnDisguiseCommand extends BaseCommand {
 
@@ -33,20 +37,19 @@ class UnDisguiseCommand extends BaseCommand {
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		// if($sender instanceof CustomPlayer) {
-		//  if($sender->getServer()->isOp($sender->getName())) {
-		//      $sender->setDisplayName($sender->getName());
-		//      $sender->setNameTag(TextFormat::BLUE . "[" . SPlayer::RANK[$sender->getRank()] . TextFormat::BLUE ."] " . $sender->getRankColor() . "{$sender->getName()}" . TextFormat::RESET);
+		if ($sender instanceof CustomPlayer) {
+			if ($sender->hasPermission("disguise.command")) {
+				$sender->setDisplayName($sender->getName());
+				$sender->setNameTag(TextFormat::BLUE . "[" . $sender->getRank()->toString() . TextFormat::BLUE ."] " . $sender->getRank()->getColor() . "{$sender->getName()}" . TextFormat::RESET);
 
-		//              $sender->setSkin(PlayerListener::$skin[$sender->getUniqueId()->toString()]);
-		//   $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
-
-		//      $sender->sendMessage($sender->translateMessage("UNDISGUISE"));
-		//  } else {
-		//      $sender->sendMessage(self::MISSING_PERMISSION);
-		//  }
-		//} else {
-		//   $sender->sendMessage(self::NOT_PLAYER);
-		//}
+				$sender->setSkin(EventListener::$skin[$sender->getUniqueId()->toString()]);
+				$sender->sendSkin(Server::getInstance()->getOnlinePlayers());
+				$sender->sendMessage("CMD_UNDIGUISE_SUCCESS");
+			} else {
+				$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			}
+		} else {
+			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
+		}
 	}
 }

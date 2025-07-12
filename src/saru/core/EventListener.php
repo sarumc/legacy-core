@@ -13,6 +13,9 @@ use saru\core\player\CustomPlayer;
 
 class EventListener implements  Listener {
 
+	public static array $skin = [];
+	public static array $target = [];
+
 	private ?IProvider $provider;
 
 	public function __construct() {
@@ -25,11 +28,19 @@ class EventListener implements  Listener {
 
 	public function onJoin(PlayerJoinEvent $event): void {
 		$player = $event->getPlayer();
-		if ($player instanceof CustomPlayer) {
-			$uuid = $player->getUniqueId()->toString();
-			$name = $player->getName();
+		$playerSkin = $player->getSkin();
+		$name = $player instanceof CustomPlayer ? $player->getDisplayName() : $player->getName();
 
-			$this->provider->execute(Queries::CREATE_PLAYER, [$uuid, $name, "fr"]);
+		if($player instanceof CustomPlayer) {
+			$uuid = $player->getUniqueId()->toString();
+
+			self::$skin[$uuid] = $playerSkin;
+			self::$target[$uuid] = $name;
+
+			$name = $player->getName();
+			$this->provider->execute(Queries::get("player.create"), [$uuid, $name, "fr"]);
+
+			$player->addPermissions();
 		}
 	}
 }

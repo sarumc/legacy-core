@@ -22,6 +22,11 @@
 	"CMD_PM_SENT": "§b[ME -> %] §f%",
 	"CMD_PM_RECEIVED": "§b[% -> ME] §f%",
 
+	"CMD_DIGUISE_INVALID_NICKNAME": "§cErreur§b » §cVous ne pouvez pas vous renommer ainsi.",
+	"CMD_DISGUISE_SUCCESS": "§9(!) §b» §fVous êtes maintenant sous couverture !",
+
+	"CMD_UNDISGUISE_SUCCESS": "§9(!) §b» §fVotre couverture prend fin...",
+
 	"LANG_FRENCH": "Français",
 	"LANG_ENGLISH": "Anglais",
 
@@ -30,39 +35,8 @@
 	"JOIN_POPUP_TITLE": "Bienvenue",
 	"JOIN_POPUP_SUBTITLE": "%",
 
-	"COURTEOUS": "§cErreur§b » §cSoyez respectueux dans vos messages s'il vous plaît.",
-	"TOO_FAST": "§cErreur§b » §cN'écrivez pas si vite, afin d'éviter le spam vous êtes soumis à une limite d'un message toute les 3 secondes.",
-	"CAPITALS": "§cErreur§b » §cVous ne pouvez pas envoyer de message contenant 75% de majuscules.",
-	"LINK": "§cErreur§b » §cAfin d'éviter toutes pubs l'envoie de lien est interdit.",
-	"DESACTIVATE": "§cErreur§b » §cLa messagerie globale est actuellement désactivée",
-	"DISABLE": "§9(!) §b» §fLa messagerie globale a été désactivée.",
-	"ENABLE": "§9(!) §b» §fLa messagerie globale a été activée.",
-	"LOG_ON": "§9(!) §b» §fLogs activées",
-	"LOG_OFF": "§9(!) §b» §fLogs désactivées",
-
-	"BAD_USAGE": "§cErreur§b » §c%",
-	"KICK": "§c§l% A ETE EXPULSE\n\n§r§bModerateur : §f%\n§bRaison : §f%",
-	"BAN": "§c§l% A ETE BANNIS\n\n§r§bModerateur : §f%\n§bExpiration : §f%\n§bRaison : §f%",
-	"MUTE": "§c§l% A ETE MUTE\n\n§r§bModerateur : §f%\n§bExpiration : §f%\n§bRaison : §f%",
-	"UNBAN": "§9(!) §b» §fVous avez bien débannis % du serveur.",
-	"UNMUTE_STAFF": "§9(!) §b» §fVous avez bien rendu la voix à %.",
-	"UNMUTE": "§9(!) §b» §f% vous a rendu la voix sur le serveur",
-	"BAN_LOGIN": "§c§lVOUS ÊTES BANNIS DU SERVEUR !\n\n§r§b§bRaison: §f%\n§bTemps restant: §f%",
-	"REPORT_SENT": "§bHoku§b » §fVotre accusassion a été envoyé à l'équipe de modération avec succès !",
-	"SELF_REPORT": "§cErreur§b » §cVous ne pouvez pas vous accuser vous même !",
-	"SPAM_REPORT": "§cErreur§b » §cAfin de prohiber le spam de report vous êtes soumis à une limite d'un report par minute, merci de patienter...",
-	"DISGUISE": "§9(!) §b» §fVous êtes maintenant sous couverture !",
-	"UNDISGUISE": "§9(!) §b» §fVotre couverture prend fin...",
-
-	"TP_LOBBY": "",
-	"SELF_MSG": "",
-	"BE_KICK": "§bHoku§b » §cVous avez été expulsé du serveur par un modérateur !\n§9Raison: §b%",
-	"REDEM": "§bHoku§b » §fRedémarrage dans §b% seconde(s) !",
-	"BAN_PERM": "§bHoku§b » §fVous avez été bannis du serveur !\n§c[Modérateur] §7§l» §r%\n§c[Raison] §7§l» §r%\n§c[Durée] §7§l» §rA vie.",
-	"BAN_TEMP": "§bHoku§b » §fYou've been kick from the network !\n§c[Mod] §7§l» §r%\n§c[Reason] §7§l» §r%\n§c[Expiration] §7§l» §r%",
 	"RANK_TITLE": "Changement de grade !",
 	"RANK_CONTENT": "Vous venez de recevoir le grade %§f, pour plus d'informations rendez vous sur le discord ou la boutique !",
-	"INVALID_NICKNAME": "§cErreur§b » §cVous ne pouvez pas vous renommer ainsi.",
 
 	"HIDE": "§bHoku§b » §cLes joueurs sont désormais invisibles.",
 	"SHOW": "§bHoku§b » §aLes joueurs sont désormais visibles.",

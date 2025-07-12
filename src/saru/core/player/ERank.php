@@ -78,4 +78,8 @@ enum ERank : string {
 			default => false
 		};
 	}
+
+	public function toString() : string {
+		return $this->getColor() .  $this->value . TextFormat::RESET;
+	}
 }

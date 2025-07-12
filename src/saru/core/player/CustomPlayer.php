@@ -27,10 +27,17 @@ use pocketmine\entity\Location;
 use pocketmine\lang\Translatable;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
+use pocketmine\network\mcpe\protocol\EmotePacket;
+use pocketmine\network\mcpe\protocol\OnScreenTextureAnimationPacket;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
+use pocketmine\network\mcpe\protocol\SetActorDataPacket;
+use pocketmine\network\mcpe\protocol\ToastRequestPacket;
+use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
+use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
+use pocketmine\utils\TextFormat;
 use saru\core\Core;
 use saru\core\database\provider\IProvider;
 use saru\core\database\Queries;
@@ -39,10 +46,14 @@ use function str_replace;
 final class CustomPlayer extends Player {
 
 	private string $lang;
+	private ?ERank $rank = null;
 	private ?IProvider $provider;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
 		$this->provider = Core::getInstance()->getProvider();
+
+		// $this->rank = $this->provider->execute(Queries::get("player."));
+
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 	}
 
@@ -63,7 +74,7 @@ final class CustomPlayer extends Player {
 		parent::sendMessage($message);
 	}
 
-	public function playSound(string $name, float $volume = 0.5) : void {
+	public function sendSound(string $name, float $volume = 0.5) : void {
 		$pk = new PlaySoundPacket();
 		$pk->soundName = $name;
 		$pk->pitch = 1;
@@ -74,7 +85,71 @@ final class CustomPlayer extends Player {
 		$this->getNetworkSession()->sendDataPacket($pk);
 	}
 
+	public function sendScreenAnimation(int $animationType) : void {
+		$pk = new OnScreenTextureAnimationPacket();
+		$pk->effectId = $animationType;
+		$this->getNetworkSession()->sendDataPacket($pk);
+	}
+
+	public function sendToastPacket(string $title, string $body) : void {
+		$pk = ToastRequestPacket::create($title, $body);
+		$this->getNetworkSession()->sendDataPacket($pk);
+	}
+
+	public function doEmote(string $emote) : void {
+		return;
+
+		// $pk = EmotePacket::create($this->getId(), $emote, 1 << 0);
+		// Server::getInstance()->broadcastPackets($this->getViewers(), [$pk]);
+	}
+
+	public function sendParticularNameTag(Player $target, string $nameTag) : void {
+		$pk = new SetActorDataPacket();
+		$pk->actorRuntimeId = $target->getId();
+		$pk->metadata = [EntityMetadataProperties::NAMETAG => [EntityMetadataTypes::STRING, $nameTag]];
+		$this->getNetworkSession()->sendDataPacket($pk);
+	}
+
+	public function addPermissions(array $supplements = []) : void {
+		$rank = $this->getRank();
+		$permissions = $rank->getPermissions();
+
+		if (count($supplements) > 0) {
+			$permissions = array_merge($permissions, $supplements);
+		}
+
+		foreach ($permissions as $permission) {
+			$attachment = $this->addAttachment(Core::getInstance());
+			$attachment->setPermission($permission, true);
+			$this->addAttachment(Core::getInstance(), $permission);
+		}
+
+		$this->recalculatePermissions();
+	}
+
+	public function removePermissions(array $supplements = []) : void {
+		$rank = $this->getRank();
+		$permissions = $rank->getPermissions();
+
+		if (count($supplements) > 0) {
+			$permissions = array_merge($permissions, $supplements);
+		}
+
+		foreach ($permissions as $permission) {
+			$attachment = $this->addAttachment(Core::getInstance());
+			$attachment->unsetPermission($permission);
+			$attachment->clearPermissions();
+			$this->addAttachment(Core::getInstance(), $permission);
+		}
+
+		$this->recalculatePermissions();
+	}
+
+	public function getRank() : ERank {
+		return $this->rank;
+	}
+
 	public function setLang(string $lang): void {
-		$this->provider->execute(Queries::UPDATE_PLAYER_LANG, [$lang, $this->getName()]);
+		$this->provider->execute(Queries::get("player.update.lang"), [$lang, $this->getName()]);
 	}
 }

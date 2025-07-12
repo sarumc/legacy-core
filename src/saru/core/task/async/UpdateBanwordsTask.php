@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\task;
+namespace saru\core\task\async;
 
 use pocketmine\scheduler\AsyncTask;
 use saru\core\Core;
