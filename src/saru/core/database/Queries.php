@@ -6,7 +6,7 @@ namespace saru\core\database;
 
 class Queries
 {
-	private array $queries = [
+	private static array $queries = [
 		'player' => [
 			'create' => "
                 START TRANSACTION;
@@ -56,9 +56,9 @@ class Queries
 		],
 	];
 
-	public function get(string ...$path): ?string
+	public static function get(string ...$path): ?string
 	{
-		$query = $this->queries;
+		$query = self::$queries;
 		foreach ($path as $key) {
 			if (!isset($query[$key])) {
 				return null;
