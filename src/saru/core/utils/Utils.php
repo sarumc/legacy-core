@@ -50,15 +50,4 @@ final class Utils {
 		$placeholders = array_map(static fn ($key) => ':' . $key, array_keys($parameters));
 		return str_replace($placeholders, array_values($parameters), $query);
 	}
-
-	/**
-	 * Checks whether the given word is listed as a banned word.
-	 *
-	 * @param string $word The word to check against the list of banned words.
-	 * @return bool Returns true if the word is a banned word; false otherwise.
-	 */
-	public static function isBanword(string $word) : bool {
-		$banWords = Core::getBanwords();
-		return in_array(strtolower($word), array_map('strtolower', $banWords), true);
-	}
 }
