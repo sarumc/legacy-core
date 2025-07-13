@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\gamedata;
+namespace saru\core\utils\gamedata;
 
 enum Unicode: string {
 
