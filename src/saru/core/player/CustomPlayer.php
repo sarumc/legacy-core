@@ -41,18 +41,21 @@ use pocketmine\utils\TextFormat;
 use saru\core\Core;
 use saru\core\database\provider\IProvider;
 use saru\core\database\Queries;
+use saru\core\network\requests\lists\ban\Ban;
+use saru\core\network\requests\lists\mute\Mute;
+use saru\core\network\requests\lists\report\Report;
 use function str_replace;
 
 final class CustomPlayer extends Player {
 
 	private string $lang;
-	private ?ERank $rank = null;
+
+	private ?ERank  $rank   = null;
 	private ?IProvider $provider;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
 		$this->provider = Core::getInstance()->getProvider();
-
-		// $this->rank = $this->provider->execute(Queries::get("player."));
+		$this->rank = $this->provider->execute(Queries::get("player."));
 
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 	}
@@ -89,18 +92,6 @@ final class CustomPlayer extends Player {
 		$pk = new OnScreenTextureAnimationPacket();
 		$pk->effectId = $animationType;
 		$this->getNetworkSession()->sendDataPacket($pk);
-	}
-
-	public function sendToastPacket(string $title, string $body) : void {
-		$pk = ToastRequestPacket::create($title, $body);
-		$this->getNetworkSession()->sendDataPacket($pk);
-	}
-
-	public function doEmote(string $emote) : void {
-		return;
-
-		// $pk = EmotePacket::create($this->getId(), $emote, 1 << 0);
-		// Server::getInstance()->broadcastPackets($this->getViewers(), [$pk]);
 	}
 
 	public function sendParticularNameTag(Player $target, string $nameTag) : void {
