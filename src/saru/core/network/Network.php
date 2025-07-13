@@ -17,9 +17,9 @@ class Network {
      * 
      * Function 'getPlayerByPrefix' has been deprecated. This method's results are unpredictable. The string "Steve" will return the player named "SteveJobs",
      * until another player named "SteveJ" joins the server, at which point it will return that player instead.
-     * Prefer filtering the results of {@link Server::getOnlinePlayers()} ourself.
+     * Prefer filtering the results of {@link Server::getOnlinePlayers()} ourselves.
      * 
-     * Returns an online player whose name begins with or equals the given string (case insensitive).
+     * Returns an online player whose name begins with or equals the given string (case-insensitive).
      * The closest match will be returned, or null if there are no online matches.
      *
      * @param string $name
@@ -30,7 +30,6 @@ class Network {
         $bestMatch = null;
         $bestMatchLength = PHP_INT_MAX;
 
-        // Get players from the main server (lobby)
         $players = Core::getInstance()->getServer()->getOnlinePlayers();
 
         // If you have a way to get players from docker servers, merge them here.
