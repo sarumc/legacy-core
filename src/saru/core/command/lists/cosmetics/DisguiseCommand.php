@@ -25,14 +25,13 @@ namespace saru\core\command\lists\cosmetics;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
+use horus\utils\ChatUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetEnumArgument;
-use saru\core\Core;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
 
 class DisguiseCommand extends BaseCommand {
 
@@ -53,7 +52,7 @@ class DisguiseCommand extends BaseCommand {
 					$player = Network::getOnlinePlayerByPrefix($args[0]);
 					if (!$player instanceof CustomPlayer) return;
 
-					if ($player->getRank()->isStaff() || Utils::isBanword($args[0])) {
+					if ($player->getRank()->isStaff() || ChatUtils::isBanword($args[0])) {
 						$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
 						return;
 					}
