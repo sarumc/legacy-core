@@ -59,4 +59,11 @@ class Network {
 
         return $bestMatch;
     }
+
+	public static function getOnlinePlayers(): array
+	{
+		return Core::getInstance()->getServer()->getOnlinePlayers();
+		// same here as getOnlinePlayerByPrefix()
+		// ToDO : have to wait for gameAPI
+	}
 }
