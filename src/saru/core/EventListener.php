@@ -12,9 +12,14 @@ use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\item\EnderPearl;
+use pocketmine\player\chat\ChatFormatter;
+use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\player\Player;
+use pocketmine\Server;
+use pocketmine\utils\TextFormat;
 use saru\core\database\provider\IProvider;
-use saru\core\database\Queries;
+use saru\core\database\QueryManager;
+use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 
 class EventListener implements  Listener {
@@ -52,7 +57,7 @@ class EventListener implements  Listener {
 			self::$target[$uuid] = $name;
 
 			$name = $player->getName();
-			$this->provider->execute(Queries::get("player.create"), [$uuid, $name]);
+			$this->provider->execute(QueryManager::get("player.create"), [$uuid, $name]);
 			$player->addPermissions();
 		}
 	}
@@ -81,25 +86,42 @@ class EventListener implements  Listener {
 	public function onPlayerChat(PlayerChatEvent $event): void {
 		$player = $event->getPlayer();
 		$message = $event->getMessage();
-		$name = $player instanceof CustomPlayer ? $player->getDisplayName() : $player->getName();
 
-		if($player instanceof CustomPlayer) {
-			if($player->getDisplayName() != $player->getName()) {
-				$event->setFormat(TextFormat::DARK_GRAY . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
-			}
+		if (!$player instanceof CustomPlayer )return;
 
-			if(str_starts_with($message, "@")) {
-				$event->cancel();
-				$message = str_replace("@", "", $message);
+		$name = $player->getDisplayName();
+		$rank = $player->getRank();
 
-				foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-					if(!$p instanceof SPlayer) return;
-					if($p->isStaff()) $p->sendMessage("§9[§cStaffChat§9] §b: " . TextFormat::BLUE . "[" . SPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
+		// Nickname case
+		if ($name !== $player->getName()) {
+			$formatter = new StandardChatFormatter();
+			$formatter->format(TextFormat::DARK_GRAY . $name, TextFormat::AQUA . " » §f{$message}");
+			$event->setFormatter($formatter);
+		}
+
+		// Staff chat
+		if (str_starts_with($message, "@")) {
+			$event->cancel();
+			$message = substr($message, 1);
+
+			foreach (Network::getOnlinePlayers() as $p) {
+				if (!$p instanceof CustomPlayer) {
+					continue;
+				}
+				$targetRank = $p->getRank();
+				if ($targetRank?->isStaff()) {
+					$p->sendMessage("§9[§cStaffChat§9] §b: " .
+						TextFormat::BLUE . "[" . ($rank?->getDisplayName() ?? "Guest") . "] " .
+						($rank?->getColor() ?? TextFormat::GRAY) . $name .
+						TextFormat::RESET . TextFormat::AQUA . " » §f{$message}"
+					);
 				}
 			}
-
-			$player->getRank() === SPlayer::RANK_GUEST ? $event->setFormat($player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}") : $event->setFormat(TextFormat::BLUE . "[" . SPlayer::RANK[$player->getRank()] . TextFormat::BLUE ."] " . $player->getRankColor() . "$name " . TextFormat::RESET . TextFormat::AQUA . "» §f{$message}");
+			return;
 		}
+
+		// Format de chat normal
+		$event->setFormatter($player->getChatFormat($message));
 	}
 
 	public function onQuit(PlayerQuitEvent $event) : void {
