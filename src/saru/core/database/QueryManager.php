@@ -83,16 +83,25 @@ class QueryManager
 		],
 
 		"sanction" => [
-			"warn" => "INSERT INTO warn (player_id, staff_id, reason, created_at) VALUES (:player_id, :staff_id, :reason, CURRENT_TIMESTAMP);",
-			"report" => "INSERT INTO report (player_id, victim_id, reason, created_at) VALUES (:player_id, :victim_id, :reason, CURRENT_TIMESTAMP);",
+			"warn" => [
+				"resume" => "SELECT * FROM warn WHERE player_id = :player_id;",
+				"apply" => "INSERT INTO warn (player_id, staff_id, reason, created_at) VALUES (:player_id, :staff_id, :reason, CURRENT_TIMESTAMP);",
+			],
+
+			"report" => [
+				"resume" => "SELECT * FROM report WHERE player_id = :player_id;",
+				"apply" => "INSERT INTO report (player_id, victim_id, reason, created_at) VALUES (:player_id, :victim_id, :reason, CURRENT_TIMESTAMP);",
+			],
 
 			"ban" => [
+				"resume" => "SELECT * FROM ban WHERE player_id = :player_id;",
 				"check" => "SELECT * FROM ban WHERE player_id = :player_id AND (expiration_date IS NULL OR expiration_date > CURRENT_TIMESTAMP);",
 				"apply" => "INSERT INTO ban (player_id, staff_id, reason, expiration_date) VALUES (:player_id, :staff_id, :reason, :expiration_date);",
 				"remove" => "UPDATE ban SET expiration_date = CURRENT_TIMESTAMP WHERE player_id = :player_id;",
 			],
 
 			"mute" => [
+				"resume" => "SELECT * FROM mute WHERE player_id = :player_id;",
 				"check" => "SELECT * FROM mute WHERE player_id = :player_id AND (expiration_date IS NULL OR expiration_date > CURRENT_TIMESTAMP);",
 				"apply" => "INSERT INTO mute (player_id, staff_id, reason, expiration_date) VALUES (:player_id, :staff_id, :reason, :expiration_date);",
 				"remove" => "UPDATE mute SET expiration_date = CURRENT_TIMESTAMP WHERE player_id = :player_id;",

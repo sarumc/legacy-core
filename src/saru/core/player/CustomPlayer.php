@@ -42,6 +42,10 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\api\Scoreboard;
 use saru\core\Core;
+use saru\core\database\models\ban\Ban;
+use saru\core\database\models\mute\Mute;
+use saru\core\database\models\report\Report;
+use saru\core\database\models\warn\Warn;
 use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
 use saru\core\utils\Utils;
@@ -214,6 +218,23 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
+	public function getSummary(): array {
+		$result = $this->provider->execute(QueryManager::get("player.select.summary"), [
+			"player_id" => $this->playerId,
+		]);
+
+		if (isset($result[0])) {
+			return $result[0];
+		}
+
+		return [
+			"warn_count" => 0,
+			"report_count" => 0,
+			"mute_count" => 0,
+			"ban_count" => 0,
+		];
+	}
+
 	private function getPlayerID(): string {
 		if ($this->playerId !== null) {
 			return $this->playerId;
@@ -360,6 +381,26 @@ final class CustomPlayer extends Player {
 		$this->host--;
 	}
 
+	public function getWarns() : array {
+		$results = $this->provider->execute(QueryManager::get("sanction.warn.resume"), [
+			"player_id" => $this->playerId,
+		]);
+
+		$warns = [];
+		foreach ($results as $row) {
+			$warns[] = new Warn(
+				id: (int)$row['warn_id'],
+				playerId: (int)$row["player_id"],
+				modId: (int)$row["staff_id"],
+				type: $row["type"],
+				issuedAt: $row["created_at"],
+				reason: $row["reason"],
+			);
+		}
+
+		return $warns;
+	}
+
 	public function warn(CustomPlayer $mod, string $reason) : void {
 		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
 
@@ -369,6 +410,26 @@ final class CustomPlayer extends Player {
 			"reason" => $reason,
 			"created_at" => new \DateTime(),
 		]);
+	}
+
+	public function getReports() : array {
+		$results = $this->provider->execute(QueryManager::get("sanction.report.resume"), [
+			"player_id" => $this->playerId,
+		]);
+
+		$reports = [];
+		foreach ($results as $row) {
+			$reports[] = new Report(
+				id: (int)$row['report_id'],
+				playerId: (int)$row["player_id"],
+				victimId: (int)$row["victim_id"],
+				type: $row["type"],
+				createdAt: $row["created_at"],
+				reason: $row["reason"],
+			);
+		}
+
+		return $reports;
 	}
 
 	public function report(CustomPlayer $victim, string $reason) : void {
@@ -385,6 +446,27 @@ final class CustomPlayer extends Player {
 			"player_id" => $this->playerId,
 		]);
 		return !empty($result);
+	}
+
+	public function getBans() : array {
+		$results = $this->provider->execute(QueryManager::get("sanction.ban.resume"), [
+			"player_id" => $this->playerId,
+		]);
+
+		$bans = [];
+		foreach ($results as $row) {
+			$bans[] = new Ban(
+				id: (int)$row['ban_id'],
+				playerId: (int)$row["player_id"],
+				modId: (int)$row["staff_id"],
+				type: $row["type"],
+				expirationDate: $row["expiration_date"],
+				createdAt: $row["created_at"],
+				reason: $row["reason"],
+			);
+		}
+
+		return $bans;
 	}
 
 	public function ban(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
@@ -410,6 +492,27 @@ final class CustomPlayer extends Player {
 			"player_id" => $this->playerId,
 		]);
 		return !empty($result);
+	}
+
+	public function getMutes() : array {
+		$results = $this->provider->execute(QueryManager::get("sanction.mute.resume"), [
+			"player_id" => $this->playerId,
+		]);
+
+		$mutes = [];
+		foreach ($results as $row) {
+			$mutes[] = new Mute(
+				id: (int)$row['mute_id'],
+				playerId: (int)$row["player_id"],
+				modId: (int)$row["staff_id"],
+				type: $row["type"],
+				expirationDate: $row["expiration_date"],
+				createdAt: $row["created_at"],
+				reason: $row["reason"],
+			);
+		}
+
+		return $mutes;
 	}
 
 	public function mute(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {

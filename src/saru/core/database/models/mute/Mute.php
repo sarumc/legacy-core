@@ -33,6 +33,7 @@ final class Mute {
 	private string $type;
 	private string $reason;
 	private DateTime $expirationDate;
+	private DateTime $createdAt;
 
 	public function __construct(
 		int $id,
@@ -40,6 +41,7 @@ final class Mute {
 		int $modId,
 		string $type,
 		DateTime $expirationDate,
+		DateTime $createdAt,
 		?string $reason = 'No reason provided'
 	) {
 		$this->id = $id;
@@ -47,6 +49,7 @@ final class Mute {
 		$this->modId = $modId;
 		$this->type = $this->validateType($type);
 		$this->expirationDate = $expirationDate;
+		$this->createdAt = $createdAt;
 		$this->reason = $reason;
 	}
 
@@ -81,7 +84,7 @@ final class Mute {
 		return $this->expirationDate;
 	}
 
-	public function isExpired() : bool {
-		return new DateTime() > $this->expirationDate;
+	public function getCreatedAt() : DateTime {
+		return $this->createdAt;
 	}
 }
