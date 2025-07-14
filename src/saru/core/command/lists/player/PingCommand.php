@@ -68,6 +68,7 @@ class PingCommand extends BaseCommand {
 		return $player;
 	}
 
+	// maybe need a conf or some maths, calculating ping
 	private function formatPing(int $ping) : string {
 		return match(true) {
 			$ping < 100 => TextFormat::GREEN . $ping,
