@@ -469,6 +469,15 @@ final class CustomPlayer extends Player {
 		return $bans;
 	}
 
+	public function getActiveBan() : ?Ban {
+		foreach ($this->getBans() as $ban) {
+			if (!$ban->isExpired()) {
+				return $ban;
+			}
+		}
+		return null;
+	}
+
 	public function ban(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
 		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
 
