@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\utils;
 
+use pocketmine\command\CommandSender;
+use pocketmine\console\ConsoleCommandSender;
 use saru\core\Core;
 use saru\core\player\CustomPlayer;
 use function array_map;
@@ -39,29 +41,40 @@ use function strtolower;
 final class Utils {
 
 	/**
-	 * Replaces placeholders in the given query with corresponding parameter values.
+	 * Transforms a query with named parameters into a query with ? placeholders
+	 * and returns an indexed array of values in the correct order.
 	 *
-	 * @param string $query      The SQL query containing placeholders in the format `:key`.
-	 * @param array  $parameters An associative array where keys correspond to placeholder names (without `:`)
-	 *                           and values are the replacements.
-	 *
-	 * @return string The SQL query with placeholders replaced by their respective parameter values.
+	 * @param string $query SQL query with named parameters (:name, :id, ...)
+	 * @param array $params Associative array [ "name" => "Player1", ... ]
+	 * @return array [ string $queryWithPlaceholders, array $indexedParams ]
 	 */
-	public static function buildSQLQueryByParameters(string $query, array $parameters) : string {
-		$placeholders = array_map(static fn ($key) => ':' . $key, array_keys($parameters));
-		return str_replace($placeholders, array_values($parameters), $query);
+	public static function prepareNamedQuery(string $query, array $params): array {
+		$paramsIndexed = [];
+		$queryPrepared = preg_replace_callback('/:(\w+)/', function($matches) use ($params, &$paramsIndexed) {
+			$key = $matches[1];
+			if (!array_key_exists($key, $params)) {
+				throw new \InvalidArgumentException("Missing parameter '$key'");
+			}
+			$paramsIndexed[] = $params[$key];
+			return '?';
+		}, $query);
+		return [$queryPrepared, $paramsIndexed];
 	}
 
 	/**
 	 * Checks whether a sanction can be applied from $mod to $target.
 	 *
-	 * @param CustomPlayer $mod     The player attempting to apply the sanction.
+	 * @param CustomPlayer|CommandSender $mod     The player attempting to apply the sanction.
 	 * @param CustomPlayer $target  The target of the sanction.
-	 * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'.
+	 * @param string        $type   The type of sanction: 'ban-unban', 'mute-unmute', or 'warn'.
 	 *
 	 * @return bool  True if the sanction can be applied, false otherwise.
 	 */
-	public static function canApplySanction(CustomPlayer $mod, CustomPlayer $target, string $type): bool {
+	public static function canApplySanction(CustomPlayer|CommandSender $mod, CustomPlayer $target, string $type): bool {
+		if ($mod instanceof ConsoleCommandSender) {
+			return true;
+		}
+
 		if ($mod->getUUID() === $target->getUUID()) {
 			$mod->sendMessage("SANCTION_BAN_HIMSELF");
 			return false;

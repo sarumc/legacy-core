@@ -57,46 +57,46 @@ final class MySQLProvider extends Provider {
 		return $this->connection->connect_error === false;
 	}
 
-    public function execute(string $query, array $parameters = []): Promise
-    {
-        $query = Utils::buildSQLQueryByParameters($query, $parameters);
-        return new Promise(function ($resolve, $reject) use ($query, $parameters) {
-            try {
-                $stmt = $this->connection->prepare($query);
-                if ($stmt === false) {
-                    throw new \RuntimeException('Failed to prepare statement: ' . $this->connection->error);
-                }
+	public function execute(string $query, array $parameters = []): Promise
+	{
+		[$queryPrepared, $paramsIndexed] = Utils::prepareNamedQuery($query, $parameters);
+		return new Promise(function ($resolve, $reject) use ($queryPrepared, $paramsIndexed) {
+			try {
+				$stmt = $this->connection->prepare($queryPrepared);
+				if ($stmt === false) {
+					throw new \RuntimeException('Failed to prepare statement: ' . $this->connection->error);
+				}
 
-                if (!empty($parameters)) {
-                    $types = implode('', array_map(fn($param) => match (true) {
-                        is_int($param) => 'i',
-                        is_float($param) => 'd',
-                        is_string($param) => 's',
-                        default => throw new \InvalidArgumentException("Unsupported parameter type")
-                    }, $parameters));
+				if (!empty($paramsIndexed)) {
+					$types = implode('', array_map(fn($param) => match (true) {
+						is_int($param) => 'i',
+						is_float($param) => 'd',
+						is_string($param) => 's',
+						default => throw new \InvalidArgumentException("Unsupported parameter type")
+					}, $paramsIndexed));
 
-                    $stmt->bind_param($types, ...array_values($parameters));
-                }
+					$stmt->bind_param($types, ...$paramsIndexed);
+				}
 
-                if (!$stmt->execute()) {
-                    throw new \RuntimeException('Failed to execute statement: ' . $stmt->error);
-                }
+				if (!$stmt->execute()) {
+					throw new \RuntimeException('Failed to execute statement: ' . $stmt->error);
+				}
 
-                $result = $stmt->get_result();
-                if ($result === false) {
-                    throw new \RuntimeException('Failed to get result: ' . $stmt->error);
-                }
+				$result = $stmt->get_result();
+				if ($result === false) {
+					throw new \RuntimeException('Failed to get result: ' . $stmt->error);
+				}
 
-                $data = $result->fetch_all(MYSQLI_ASSOC);
-                $stmt->close();
+				$data = $result->fetch_all(MYSQLI_ASSOC);
+				$stmt->close();
 
-                $resolve($data);
-            } catch (\Throwable $e) {
-                error_log("Database query error: " . $e->getMessage());
-                $reject($e);
-            }
-        });
-    }
+				$resolve($data);
+			} catch (\Throwable $e) {
+				error_log("Database query error: " . $e->getMessage());
+				$reject($e);
+			}
+		});
+	}
 
 	public function close() : bool {
 		return $this->connection?->close();
