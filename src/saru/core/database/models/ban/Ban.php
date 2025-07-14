@@ -87,4 +87,8 @@ final class Ban {
 	public function getCreatedAt() : DateTime {
 		return $this->createdAt;
 	}
+
+	public function isExpired() : bool {
+		return new DateTime() > $this->expirationDate;
+	}
 }
