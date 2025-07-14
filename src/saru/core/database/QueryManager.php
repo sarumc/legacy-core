@@ -8,6 +8,7 @@ class QueryManager
 {
 	private static array $queries = [
 		"player" => [
+			"offline" => "SELECT * FROM player WHERE name = :name;",
 			"select" => [
 				"id" => "SELECT player_id FROM player WHERE uuid = :uuid;",
 				"summary" => "
