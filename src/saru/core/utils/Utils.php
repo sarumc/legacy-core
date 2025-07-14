@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\utils;
 
 use saru\core\Core;
+use saru\core\player\CustomPlayer;
 use function array_map;
 use function error_log;
 use function explode;
@@ -49,5 +50,57 @@ final class Utils {
 	public static function buildSQLQueryByParameters(string $query, array $parameters) : string {
 		$placeholders = array_map(static fn ($key) => ':' . $key, array_keys($parameters));
 		return str_replace($placeholders, array_values($parameters), $query);
+	}
+
+	/**
+	 * Checks whether a sanction can be applied from $mod to $target.
+	 *
+	 * @param CustomPlayer $mod     The player attempting to apply the sanction.
+	 * @param CustomPlayer $target  The target of the sanction.
+	 * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'.
+	 *
+	 * @return bool  True if the sanction can be applied, false otherwise.
+	 */
+	public static function canApplySanction(CustomPlayer $mod, CustomPlayer $target, string $type): bool {
+		if ($mod->getUUID() === $target->getUUID()) {
+			$mod->sendMessage("SANCTION_BAN_HIMSELF");
+			return false;
+		}
+
+		if (!$mod->getRank()->isStaff()) {
+			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			return false;
+		}
+
+		if ($target->getRank()->isStaff() ) {
+			if ($mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
+				$mod->sendMessage("SANCTION_BAN_STAFF");
+				return false;
+			}
+		}
+
+		$requiredCommand = match ($type) {
+			'ban' => 'ban.command',
+			'mute' => 'mute.command',
+			'warn' => 'warn.command',
+			default => null // same as 'unknown'
+		};
+
+		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions())) {
+			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Retrieves the name of the calling function (the function that called the function which calls this).
+	 *
+	 * @return string The name of the caller function, or 'unknown' if it cannot be determined.
+	 */
+	public static function retrieveFunctionName() : string {
+		$backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3);
+		return $backtrace[2]['function'] ?? 'unknown';
 	}
 }
