@@ -93,14 +93,4 @@ final class Utils {
 
 		return true;
 	}
-
-	/**
-	 * Retrieves the name of the calling function (the function that called the function which calls this).
-	 *
-	 * @return string The name of the caller function, or 'unknown' if it cannot be determined.
-	 */
-	public static function retrieveFunctionName() : string {
-		$backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 2);
-		return $backtrace[1]['function'] ?? 'unknown';
-	}
 }
