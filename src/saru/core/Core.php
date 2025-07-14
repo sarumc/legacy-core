@@ -33,6 +33,8 @@ class Core extends PluginBase {
 	use SingletonTrait;
 
     public array $translations = [];
+	public array $availableLanguages = [];
+
 	private ?IProvider $provider;
 
 	public function onLoad() : void {
@@ -65,12 +67,23 @@ class Core extends PluginBase {
     private function loadTranslations(): void {
         $directoryPath = __DIR__ . "/../../../resources/lang/";
         $this->translations = [];
+		$this->availableLanguages = [];
 
         if (is_dir($directoryPath)) {
             $files = glob($directoryPath . "*.json");
             foreach ($files as $file) {
                 $lang = basename($file, ".json");
-                $this->translations[$lang] = json_decode(file_get_contents($file), true);
+				$this->availableLanguages[$lang] = [$lang];
+
+				$content = file_get_contents($file);
+				$parsed = json_decode($content, true);
+
+				if (json_last_error() !== JSON_ERROR_NONE || !is_array($parsed)) {
+					$this->translations[$lang] = [];
+					continue;
+				}
+
+                $this->translations[$lang] = $parsed;
             }
         }
     }
