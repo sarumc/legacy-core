@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\player;
 
+use http\Exception\InvalidArgumentException;
 use pocketmine\entity\Location;
 use pocketmine\lang\Translatable;
 use pocketmine\nbt\tag\CompoundTag;
@@ -38,20 +39,22 @@ use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
+use pocketmine\utils\TextFormat;
 use saru\core\api\Scoreboard;
 use saru\core\Core;
 use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
+use saru\core\utils\Utils;
 use function str_replace;
 
 final class CustomPlayer extends Player {
 
-	private int $host;
-	private int $banana;
-	private string $lang;
-	private ?ERank $rank = null;
+	private ?int $host;
+	private ?int $banana;
+	private ?string $lang;
+	private ?ERank $rank;
 
-	public string $playerId;
+	public ?string $playerId;
 	private ?IProvider $provider;
 	private ?Scoreboard $scoreboard;
 
@@ -190,7 +193,19 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	private function createPlayerInDatabase() : void {
+	public function getChatFormat(string $message): string {
+		$rank = $this->getRank();
+		$name = $this->getDisplayName();
+
+		if (is_null($rank)) { // Guest
+			return TextFormat::GRAY . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
+		}
+
+		return TextFormat::BLUE . "[" . $rank->getDisplayName() . "] " .
+			$rank->getColor() . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
+	}
+
+	private function createPlayerInDatabase(): void {
 		if ($this->hasPlayedBefore()) return;
 
 		$this->provider->execute(QueryManager::get("player.create"), [
@@ -199,38 +214,155 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	private function getPlayerID() : string {
-		return $this->playerId ?? $this->provider->execute(QueryManager::get("player.select.id"), [$this->getUUID()]);
+	private function getPlayerID(): string {
+		if ($this->playerId !== null) {
+			return $this->playerId;
+		}
+
+		return $this->provider->execute(QueryManager::get("player.select.id"), [
+			"uuid" => $this->getUUID()
+		]);
 	}
 
-	public function getLang() : string {
-		return $this->lang ?? $this->provider->execute("player.select.lang", [$this->playerId]);
+	public function getLang(): string {
+		if ($this->lang !== null) {
+			return $this->lang;
+		}
+
+		$this->lang = $this->provider->execute(QueryManager::get("player.lang.select"), [
+			"player_id" => $this->playerId,
+		]);
+
+		return $this->lang;
 	}
 
-	public function setLang(string $lang) : void {
+	public function setLang(string $lang): void {
+		$core = Core::getInstance();
+		if (!isset($core->availableLanguages[$lang])) {
+			return;
+		}
+
 		$this->lang = $lang;
-		$this->provider->execute(QueryManager::get("player.update.lang"), [$lang, $this->getUUID()]);
+		$this->provider->execute(QueryManager::get("player.lang.update"), [
+			"lang" => $lang,
+			"player_id" => $this->playerId,
+		]);
 	}
 
-	public function getRank() : ERank {
-		return $this->rank ?? ERank::from($this->provider->execute("player.select.rank", [$this->playerId]));
+	public function getRank(): ERank {
+		if ($this->rank !== null) {
+			return $this->rank;
+		}
+
+		$result = $this->provider->execute(QueryManager::get("player.role.select"), [
+			"player_id" => $this->playerId,
+		]);
+
+		$this->rank = ERank::from($result);
+		return $this->rank;
 	}
 
-	public function setRank(ERank $rank) : void {
+	public function setRank(ERank $rank): void {
+		if ($this->rank === $rank) {
+			return; // Nothing to do if new rank is same as old one
+		}
+
+		// Optional check since Erank is typed in param but "Sait-on jamais" ;)
+		if (!in_array($rank, ERank::cases(), true)) {
+			throw new InvalidArgumentException("Invalid rank provided");
+		}
+
 		$this->rank = $rank;
-		$this->provider->execute(QueryManager::get("player.update.role"), [$rank->value, $this->getUUID()]);
+		$this->provider->execute(QueryManager::get("player.role.update"), [
+			"role" => $rank->value,
+			"player_id" => $this->playerId,
+		]);
+
 		$this->recalculatePermissions();
 	}
 
-	public function getSummary() : string {
-		return "";
+	public function getBananas(): int {
+		if ($this->banana !== null) {
+			return $this->banana;
+		}
+
+		$this->banana = (int) $this->provider->execute(QueryManager::get("player.bananas.select"), [
+			"player_id" => $this->playerId,
+		]);
+
+		return $this->banana;
 	}
 
-	public function getBananas() : int {
-		return;
+	public function addBananas(int $amount): void {
+		if ($amount <= 0) {
+			$this->sendMessage("BANANA_INVALID_AMOUNT");
+			return;
+		}
+
+		$this->provider->execute(QueryManager::get("player.bananas.increase"), [
+			"amount" => $amount,
+			"player_id" => $this->playerId,
+		]);
+		$this->banana += $amount;
+	}
+
+	public function removeBananas(int $amount): void {
+		if ($amount <= 0) {
+			$this->sendMessage("BANANA_INVALID_AMOUNT");
+			return;
+		}
+
+		if ($this->banana - $amount <= 0) {
+			$this->sendMessage("BANANA_CANT_BE_MINUS");
+			return;
+		}
+
+		if ($this->banana < $amount) {
+			$this->sendMessage("BANANA_NOT_ENOUGH");
+			return;
+		}
+
+		$this->provider->execute(QueryManager::get("player.bananas.decrease"), [
+			"amount" => $amount,
+			"player_id" => $this->playerId,
+		]);
+		$this->banana -= $amount;
+	}
+
+	public function getHosts(): int {
+		if ($this->host !== null) {
+			return $this->host;
+		}
+
+		$this->host = (int) $this->provider->execute(QueryManager::get("player.host.select"), [
+			"player_id" => $this->playerId,
+		]);
+
+		return $this->host;
+	}
+
+	public function addHost(): void {
+		$this->provider->execute(QueryManager::get("player.host.add"), [
+			"player_id" => $this->playerId,
+		]);
+		$this->host++;
+	}
+
+	public function useHost(): void {
+		if ($this->host <= 0) {
+			$this->sendMessage("HOST_CANT_BE_MINUS");
+			return;
+		}
+
+		$this->provider->execute(QueryManager::get("player.host.use"), [
+			"player_id" => $this->playerId,
+		]);
+		$this->host--;
 	}
 
 	public function warn(CustomPlayer $mod, string $reason) : void {
+		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+
 		$this->provider->execute(QueryManager::get("sanction.warn.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
@@ -256,6 +388,8 @@ final class CustomPlayer extends Player {
 	}
 
 	public function ban(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
+		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+
 		$this->provider->execute(QueryManager::get("sanction.ban.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
@@ -279,6 +413,8 @@ final class CustomPlayer extends Player {
 	}
 
 	public function mute(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
+		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+
 		$this->provider->execute(QueryManager::get("sanction.mute.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
