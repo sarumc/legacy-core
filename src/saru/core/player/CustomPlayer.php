@@ -43,8 +43,12 @@ use pocketmine\utils\TextFormat;
 use saru\core\api\Scoreboard;
 use saru\core\Core;
 use saru\core\database\models\ban\Ban;
+use saru\core\database\models\ban\EBanType;
+use saru\core\database\models\mute\EMuteType;
 use saru\core\database\models\mute\Mute;
+use saru\core\database\models\report\EReportType;
 use saru\core\database\models\report\Report;
+use saru\core\database\models\warn\EWarnType;
 use saru\core\database\models\warn\Warn;
 use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
@@ -393,7 +397,7 @@ final class CustomPlayer extends Player {
 				playerId: (int)$row["player_id"],
 				modId: (int)$row["staff_id"],
 				type: $row["type"],
-				issuedAt: $row["created_at"],
+				issuedAt: new \DateTime($row["created_at"]),
 				reason: $row["reason"],
 			);
 		}
@@ -401,14 +405,20 @@ final class CustomPlayer extends Player {
 		return $warns;
 	}
 
-	public function warn(CustomPlayer $mod, string $reason) : void {
-		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+	public function warn(CustomPlayer $mod, string $type, string $reason) : void {
+		if (!EWarnType::tryFrom($type)) {
+			throw new \InvalidArgumentException("Invalid warn type: $type");
+		}
+
+		if (!Utils::canApplySanction($mod, $this, "warn")) {
+			return;
+		}
 
 		$this->provider->execute(QueryManager::get("sanction.warn.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
-			"reason" => $reason,
-			"created_at" => new \DateTime(),
+			"type" => $type,
+			"reason" => $reason
 		]);
 	}
 
@@ -424,7 +434,7 @@ final class CustomPlayer extends Player {
 				playerId: (int)$row["player_id"],
 				victimId: (int)$row["victim_id"],
 				type: $row["type"],
-				createdAt: $row["created_at"],
+				createdAt: new \DateTime($row["created_at"]),
 				reason: $row["reason"],
 			);
 		}
@@ -432,12 +442,16 @@ final class CustomPlayer extends Player {
 		return $reports;
 	}
 
-	public function report(CustomPlayer $victim, string $reason) : void {
+	public function report(CustomPlayer $victim, string $type, string $reason) : void {
+		if (!EReportType::tryFrom($type)) {
+			throw new \InvalidArgumentException("Invalid report type: $type");
+		}
+
 		$this->provider->execute(QueryManager::get("sanction.report.apply"), [
 			"player_id" => $this->playerId,
 			"victim_id" => $victim->playerId,
-			"reason" => $reason,
-			"created_at" => new \DateTime(),
+			"type" => $type,
+			"reason" => $reason
 		]);
 	}
 
@@ -460,8 +474,8 @@ final class CustomPlayer extends Player {
 				playerId: (int)$row["player_id"],
 				modId: (int)$row["staff_id"],
 				type: $row["type"],
-				expirationDate: $row["expiration_date"],
-				createdAt: $row["created_at"],
+				expirationDate: new \DateTime($row["expiration_date"]),
+				createdAt: new \DateTime($row["created_at"]),
 				reason: $row["reason"],
 			);
 		}
@@ -470,23 +484,40 @@ final class CustomPlayer extends Player {
 	}
 
 	public function getActiveBan() : ?Ban {
-		foreach ($this->getBans() as $ban) {
-			if (!$ban->isExpired()) {
-				return $ban;
-			}
-		}
-		return null;
+		$row = $this->provider->execute(QueryManager::get("sanction.ban.check"), [
+			"player_id" => $this->playerId,
+		])[0] ?? null;
+
+		if ($row === null) return null;
+
+		return new Ban(
+			id: (int)$row['ban_id'],
+			playerId: (int)$row["player_id"],
+			modId: (int)$row["staff_id"],
+			type: $row["type"],
+			expirationDate: new \DateTime($row["expiration_date"]),
+			createdAt: new \DateTime($row["created_at"]),
+			reason: $row["reason"],
+		);
 	}
 
-	public function ban(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
-		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+	public function ban(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
+		if (!EBanType::tryFrom($type)) {
+			throw new \InvalidArgumentException("Invalid ban type: $type");
+		}
+
+		if (!Utils::canApplySanction($mod, $this, "ban")) {
+			return;
+		}
 
 		$this->provider->execute(QueryManager::get("sanction.ban.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
+			"type" => $type,
 			"reason" => $reason,
-			"expiration_date" => $expirationDate,
+			"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
 		]);
+
 		$this->kick();
 	}
 
@@ -524,16 +555,22 @@ final class CustomPlayer extends Player {
 		return $mutes;
 	}
 
-	public function mute(CustomPlayer $mod, string $reason, \DateTime $expirationDate) : void {
-		Utils::canApplySanction($mod, $this, Utils::retrieveFunctionName());
+	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
+		if (!EMuteType::tryFrom($type)) {
+			throw new \InvalidArgumentException("Invalid mute type: $type");
+		}
+
+		if (!Utils::canApplySanction($mod, $this, "mute")) {
+			return;
+		}
 
 		$this->provider->execute(QueryManager::get("sanction.mute.apply"), [
 			"player_id" => $this->playerId,
 			"staff_id" => $mod->playerId,
+			"type" => $type,
 			"reason" => $reason,
-			"expiration_date" => $expirationDate,
+			"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
 		]);
-		$this->kick();
 	}
 
 	public function unmute() : void {
