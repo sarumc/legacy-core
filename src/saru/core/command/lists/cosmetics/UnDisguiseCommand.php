@@ -40,7 +40,7 @@ class UnDisguiseCommand extends BaseCommand {
 		if ($sender instanceof CustomPlayer) {
 			if ($sender->hasPermission("disguise.command")) {
 				$sender->setDisplayName($sender->getName());
-				$sender->setNameTag(TextFormat::BLUE . "[" . $sender->getRank()->toString() . TextFormat::BLUE ."] " . $sender->getRank()->getColor() . "{$sender->getName()}" . TextFormat::RESET);
+				$sender->setNameTag(TextFormat::BLUE . "[" . $sender->getRank()->getDisplayName() . TextFormat::BLUE ."] " . $sender->getRank()->getColor() . "{$sender->getName()}" . TextFormat::RESET);
 
 				$sender->setSkin(EventListener::$skin[$sender->getUniqueId()->toString()]);
 				$sender->sendSkin(Server::getInstance()->getOnlinePlayers());

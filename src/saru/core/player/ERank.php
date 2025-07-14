@@ -72,6 +72,22 @@ enum ERank : string {
 		};
 	}
 
+	// Might be util for a priority queue system
+	public function getHierarchyLevel(): int {
+		return match ($this) {
+			self::RANK_BOOSTER => 0,
+			self::RANK_VIP => 1,
+			self::RANK_MVP => 2,
+			self::RANK_MONKEY => 3,
+			self::RANK_PARTNER => 4,
+
+			self::RANK_HELPER => 10,
+			self::RANK_MODERATOR => 11,
+			self::RANK_TEAM => 12,
+			self::RANK_ADMIN => 100,
+		};
+	}
+
 	public function isVip() : bool {
 		return match($this) {
 			self::RANK_BOOSTER, self::RANK_PARTNER, self::RANK_VIP, self::RANK_MVP, self::RANK_MONKEY => true,
@@ -79,7 +95,7 @@ enum ERank : string {
 		};
 	}
 
-	public function toString() : string {
-		return $this->getColor() .  $this->value . TextFormat::RESET;
+	public function getDisplayName() : string {
+		return ucfirst(strtolower($this->name));
 	}
 }
