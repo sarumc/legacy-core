@@ -14,10 +14,12 @@ class QueryManager
 					 SELECT
 						p.uuid,
 						p.name,
+						COUNT(DISTINCT w.warn_id) AS warn_count,
 						COUNT(DISTINCT r.report_id) AS report_count,
 						COUNT(DISTINCT m.mute_id) AS mute_count,
 						COUNT(DISTINCT b.ban_id) AS ban_count
 					FROM player p
+					LEFT JOIN warn w ON p.player_id = w.player_id
 					LEFT JOIN report r ON p.player_id = r.player_id
 					LEFT JOIN mute m ON p.player_id = m.player_id
 					LEFT JOIN ban b ON p.player_id = b.player_id
