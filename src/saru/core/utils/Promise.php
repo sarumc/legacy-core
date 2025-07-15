@@ -19,6 +19,18 @@ class Promise {
 		}
 	}
 
+	public static function staticResolve(mixed $value = null): self {
+		return new self(function (callable $resolve, callable $reject) use ($value) {
+			$resolve($value);
+		});
+	}
+
+	public static function staticReject(mixed $reason): self {
+		return new self(function (callable $resolve, callable $reject) use ($reason) {
+			$reject($reason);
+		});
+	}
+
 	public function then(callable $onFulfilled): self {
 		return new self(function ($resolve, $reject) use ($onFulfilled) {
 			$callback = function ($value) use ($onFulfilled, $resolve, $reject) {
