@@ -28,6 +28,7 @@ use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
+use saru\core\database\QueryManager;
 
 class Core extends PluginBase {
 	use SingletonTrait;
