@@ -436,7 +436,7 @@ final class CustomPlayer extends Player {
 		));
 	}
 
-	public function getActiveBan(): Promise {
+	public function getActiveBan(): Ban {
 		return $this->provider->execute(QueryManager::get("sanction.ban.check"), [
 			"player_id" => $this->playerId,
 		])->then(function(array $results): ?Ban {
