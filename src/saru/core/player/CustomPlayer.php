@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\player;
 
 use http\Exception\InvalidArgumentException;
+use pocketmine\command\CommandSender;
 use pocketmine\entity\Location;
 use pocketmine\lang\Translatable;
 use pocketmine\nbt\tag\CompoundTag;
@@ -38,6 +39,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
+use pocketmine\scheduler\ClosureTask;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\api\Scoreboard;
@@ -52,6 +54,7 @@ use saru\core\database\models\warn\EWarnType;
 use saru\core\database\models\warn\Warn;
 use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
+use saru\core\utils\Promise;
 use saru\core\utils\Utils;
 use function str_replace;
 
@@ -67,8 +70,9 @@ final class CustomPlayer extends Player {
 	private ?Scoreboard $scoreboard;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
-		$this->scoreboard = null;
+		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 
+		$this->scoreboard = null;
 		$this->provider = Core::getInstance()->getProvider();
 
 		$this->createPlayerInDatabase();
@@ -79,8 +83,6 @@ final class CustomPlayer extends Player {
 
 		$this->banana = $this->getBananas();
 		$this->host   = $this->getHosts();
-
-		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 	}
 
 	public function getName() : string {
@@ -213,263 +215,237 @@ final class CustomPlayer extends Player {
 			$rank->getColor() . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
 	}
 
-	private function createPlayerInDatabase(): void {
-		if ($this->hasPlayedBefore()) return;
+	private function createPlayerInDatabase(): Promise {
+		if ($this->hasPlayedBefore()) {
+			return Promise::staticResolve();
+		}
 
-		$this->provider->execute(QueryManager::get("player.create"), [
+		return $this->provider->execute(QueryManager::get("player.create"), [
 			"uuid" => $this->getUUID(),
 			"name" => $this->getName(),
 		]);
 	}
 
-	public function getSummary(): array {
-		$result = $this->provider->execute(QueryManager::get("player.select.summary"), [
-			"player_id" => $this->playerId,
-		]);
-
-		if (isset($result[0])) {
-			return $result[0];
+	private function getCachedValue(string $cacheProperty, string $queryKey, array $params, callable $transform = null): Promise {
+		if ($this->$cacheProperty !== null) {
+			return Promise::staticResolve($this->$cacheProperty);
 		}
+		return $this->provider->execute(QueryManager::get($queryKey), $params)->then(function ($result) use ($cacheProperty, $transform) {
+			$value = $result;
+			if (is_array($result) && isset($result[0])) {
+				$value = $transform ? $transform($result[0]) : $result[0];
+			}
+			$this->$cacheProperty = $value;
+			return $value;
+		});
+	}
 
-		return [
+	private function getCachedInt(string $cacheProperty, string $queryKey, array $params): Promise {
+		return $this->getCachedValue($cacheProperty, $queryKey, $params, fn($row) => (int)$row[array_key_first($row)]);
+	}
+
+	public function getSummary(): Promise {
+		return $this->provider->execute(QueryManager::get("player.select.summary"), [
+			"player_id" => $this->playerId,
+		])->then(fn($result) => $result[0] ?? [
 			"warn_count" => 0,
 			"report_count" => 0,
 			"mute_count" => 0,
 			"ban_count" => 0,
-		];
+		]);
 	}
 
-	private function getPlayerID(): string {
+	public function getPlayerID(): Promise {
 		if ($this->playerId !== null) {
-			return $this->playerId;
+			return Promise::staticResolve($this->playerId);
 		}
-
 		return $this->provider->execute(QueryManager::get("player.select.id"), [
 			"uuid" => $this->getUUID()
-		]);
+		])->then(function ($result) {
+			$this->playerId = is_array($result) && isset($result[0]['player_id']) ? $result[0]['player_id'] : $result;
+			return $this->playerId;
+		});
 	}
 
-	public function getLang(): string {
-		if ($this->lang !== null) {
-			return $this->lang;
-		}
-
-		$this->lang = $this->provider->execute(QueryManager::get("player.lang.select"), [
-			"player_id" => $this->playerId,
-		]);
-
-		return $this->lang;
+	public function getLang(): Promise {
+		return $this->getCachedValue("lang", "player.lang.select", ["player_id" => $this->playerId], fn($row) => $row["lang"]);
 	}
 
-	public function setLang(string $lang): void {
+	public function setLang(string $lang): Promise {
 		$core = Core::getInstance();
 		if (!isset($core->availableLanguages[$lang])) {
-			return;
+			return Promise::staticResolve();
 		}
-
 		$this->lang = $lang;
-		$this->provider->execute(QueryManager::get("player.lang.update"), [
+		return $this->provider->execute(QueryManager::get("player.lang.update"), [
 			"lang" => $lang,
 			"player_id" => $this->playerId,
 		]);
 	}
 
-	public function getRank(): ERank {
-		if ($this->rank !== null) {
-			return $this->rank;
-		}
-
-		$result = $this->provider->execute(QueryManager::get("player.role.select"), [
-			"player_id" => $this->playerId,
-		]);
-
-		$this->rank = ERank::from($result);
-		return $this->rank;
+	public function getRank(): Promise {
+		return $this->getCachedValue("rank", "player.role.select", ["player_id" => $this->playerId], fn($row) => ERank::from($row));
 	}
 
-	public function setRank(ERank $rank): void {
+	public function setRank(ERank $rank): Promise {
 		if ($this->rank === $rank) {
-			return; // Nothing to do if new rank is same as old one
+			return Promise::staticResolve();
 		}
-
-		// Optional check since Erank is typed in param but "Sait-on jamais" ;)
 		if (!in_array($rank, ERank::cases(), true)) {
-			throw new InvalidArgumentException("Invalid rank provided");
+			return Promise::staticReject(new InvalidArgumentException("Invalid rank provided"));
 		}
-
 		$this->rank = $rank;
-		$this->provider->execute(QueryManager::get("player.role.update"), [
+		return $this->provider->execute(QueryManager::get("player.role.update"), [
 			"role" => $rank->value,
 			"player_id" => $this->playerId,
-		]);
-
-		$this->recalculatePermissions();
+		])->then(fn() => $this->recalculatePermissions());
 	}
 
-	public function getBananas(): int {
-		if ($this->banana !== null) {
-			return $this->banana;
-		}
-
-		$this->banana = (int) $this->provider->execute(QueryManager::get("player.bananas.select"), [
-			"player_id" => $this->playerId,
-		]);
-
-		return $this->banana;
+	public function getBananas(): Promise {
+		return $this->getCachedInt("banana", "player.bananas.select", ["player_id" => $this->playerId]);
 	}
 
-	public function addBananas(int $amount): void {
+	private function modifyBananas(int $amount, string $queryKey, string $errorMessageKey): Promise {
 		if ($amount <= 0) {
 			$this->sendMessage("BANANA_INVALID_AMOUNT");
-			return;
+			return Promise::staticResolve();
 		}
-
-		$this->provider->execute(QueryManager::get("player.bananas.increase"), [
+		if ($queryKey === "player.bananas.decrease") {
+			if ($this->banana - $amount < 0) {
+				$this->sendMessage("BANANA_CANT_BE_MINUS");
+				return Promise::staticResolve();
+			}
+			if ($this->banana < $amount) {
+				$this->sendMessage("BANANA_NOT_ENOUGH");
+				return Promise::staticResolve();
+			}
+		}
+		return $this->provider->execute(QueryManager::get($queryKey), [
 			"amount" => $amount,
 			"player_id" => $this->playerId,
-		]);
-		$this->banana += $amount;
+		])->then(function () use ($amount, $queryKey) {
+			if ($queryKey === "player.bananas.increase") {
+				$this->banana += $amount;
+			} else {
+				$this->banana -= $amount;
+			}
+		});
 	}
 
-	public function removeBananas(int $amount): void {
-		if ($amount <= 0) {
-			$this->sendMessage("BANANA_INVALID_AMOUNT");
-			return;
-		}
-
-		if ($this->banana - $amount <= 0) {
-			$this->sendMessage("BANANA_CANT_BE_MINUS");
-			return;
-		}
-
-		if ($this->banana < $amount) {
-			$this->sendMessage("BANANA_NOT_ENOUGH");
-			return;
-		}
-
-		$this->provider->execute(QueryManager::get("player.bananas.decrease"), [
-			"amount" => $amount,
-			"player_id" => $this->playerId,
-		]);
-		$this->banana -= $amount;
+	public function addBananas(int $amount): Promise {
+		return $this->modifyBananas($amount, "player.bananas.increase", "BANANA_INVALID_AMOUNT");
 	}
 
-	public function getHosts(): int {
-		if ($this->host !== null) {
-			return $this->host;
-		}
-
-		$this->host = (int) $this->provider->execute(QueryManager::get("player.host.select"), [
-			"player_id" => $this->playerId,
-		]);
-
-		return $this->host;
+	public function removeBananas(int $amount): Promise {
+		return $this->modifyBananas($amount, "player.bananas.decrease", "BANANA_INVALID_AMOUNT");
 	}
 
-	public function addHost(): void {
-		$this->provider->execute(QueryManager::get("player.host.add"), [
-			"player_id" => $this->playerId,
-		]);
-		$this->host++;
+	public function getHosts(): Promise {
+		return $this->getCachedInt("host", "player.host.select", ["player_id" => $this->playerId]);
 	}
 
-	public function useHost(): void {
+	public function addHost(): Promise {
+		return $this->provider->execute(QueryManager::get("player.host.add"), ["player_id" => $this->playerId])
+			->then(fn() => $this->host++);
+	}
+
+	public function useHost(): Promise {
 		if ($this->host <= 0) {
 			$this->sendMessage("HOST_CANT_BE_MINUS");
-			return;
+			return Promise::staticResolve();
 		}
-
-		$this->provider->execute(QueryManager::get("player.host.use"), [
-			"player_id" => $this->playerId,
-		]);
-		$this->host--;
+		return $this->provider->execute(QueryManager::get("player.host.use"), ["player_id" => $this->playerId])
+			->then(fn() => $this->host--);
 	}
 
-	public function getWarns() : array {
-		$results = $this->provider->execute(QueryManager::get("sanction.warn.resume"), [
-			"player_id" => $this->playerId,
-		]);
-
-		$warns = [];
-		foreach ($results as $row) {
-			$warns[] = new Warn(
-				id: (int)$row['warn_id'],
-				playerId: (int)$row["player_id"],
-				modId: (int)$row["staff_id"],
-				type: $row["type"],
-				issuedAt: new \DateTime($row["created_at"]),
-				reason: $row["reason"],
-			);
-		}
-
-		return $warns;
+	private function getSanctions(string $queryKey, callable $mapFn): Promise {
+		return $this->provider->execute(QueryManager::get($queryKey), ["player_id" => $this->playerId])
+			->then(fn(array $results) => array_map($mapFn, $results));
 	}
 
-	public function warn(CustomPlayer $mod, string $type, string $reason) : void {
+	public function getWarns(): Promise {
+		return $this->getSanctions("sanction.warn.resume", fn($row) => new Warn(
+			id: (int)$row['warn_id'],
+			playerId: (int)$row["player_id"],
+			modId: (int)$row["staff_id"],
+			type: $row["type"],
+			issuedAt: new \DateTime($row["created_at"]),
+			reason: $row["reason"],
+		));
+	}
+
+	public function warn(CustomPlayer|CommandSender $mod, string $type, string $reason): Promise {
 		if (!EWarnType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid warn type: $type");
+			return Promise::staticReject(new \InvalidArgumentException("Invalid warn type: $type"));
 		}
-
 		if (!Utils::canApplySanction($mod, $this, "warn")) {
-			return;
+			return Promise::staticResolve();
 		}
-
-		$this->provider->execute(QueryManager::get("sanction.warn.apply"), [
+		return $this->provider->execute(QueryManager::get("sanction.warn.apply"), [
 			"player_id" => $this->playerId,
-			"staff_id" => $mod->playerId,
+			"staff_id" => $mod instanceof CustomPlayer ? $mod->playerId : -1,
 			"type" => $type,
 			"reason" => $reason
 		]);
 	}
 
-	public function getReports() : array {
-		$results = $this->provider->execute(QueryManager::get("sanction.report.resume"), [
-			"player_id" => $this->playerId,
-		]);
-
-		$reports = [];
-		foreach ($results as $row) {
-			$reports[] = new Report(
-				id: (int)$row['report_id'],
-				playerId: (int)$row["player_id"],
-				victimId: (int)$row["victim_id"],
-				type: $row["type"],
-				createdAt: new \DateTime($row["created_at"]),
-				reason: $row["reason"],
-			);
-		}
-
-		return $reports;
+	public function getReports(): Promise {
+		return $this->getSanctions("sanction.report.resume", fn($row) => new Report(
+			id: (int)$row['report_id'],
+			playerId: (int)$row["player_id"],
+			victimId: (int)$row["victim_id"],
+			type: $row["type"],
+			createdAt: new \DateTime($row["created_at"]),
+			reason: $row["reason"],
+		));
 	}
 
-	public function report(CustomPlayer $victim, string $type, string $reason) : void {
-		if (!EReportType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid report type: $type");
-		}
-
-		$this->provider->execute(QueryManager::get("sanction.report.apply"), [
-			"player_id" => $this->playerId,
-			"victim_id" => $victim->playerId,
-			"type" => $type,
-			"reason" => $reason
-		]);
+	public function report(CustomPlayer $victim, string $type, string $reason): Promise {
+		return new Promise(function($resolve, $reject) use ($victim, $type, $reason) {
+			if (!EReportType::tryFrom($type)) {
+				$reject(new \InvalidArgumentException("Invalid report type: $type"));
+				return;
+			}
+			$this->provider->execute(QueryManager::get("sanction.report.apply"), [
+				"player_id" => $this->playerId,
+				"victim_id" => $victim->playerId,
+				"type" => $type,
+				"reason" => $reason
+			])->then(fn() => $resolve(null))->catch($reject);
+		});
 	}
 
-	public function isBan() : bool {
-		$result = $this->provider->execute(QueryManager::get("sanction.ban.check"), [
-			"player_id" => $this->playerId,
-		]);
-		return !empty($result);
+	private function isSanctionActive(string $queryKey): Promise {
+		return $this->provider->execute(QueryManager::get($queryKey), ["player_id" => $this->playerId])
+			->then(fn($result) => !empty($result));
 	}
 
-	public function getBans() : array {
-		$results = $this->provider->execute(QueryManager::get("sanction.ban.resume"), [
-			"player_id" => $this->playerId,
-		]);
+	public function isBan(): Promise {
+		return $this->isSanctionActive("sanction.ban.check");
+	}
 
-		$bans = [];
-		foreach ($results as $row) {
-			$bans[] = new Ban(
+	public function getBans(): Promise {
+		return $this->getSanctions("sanction.ban.resume", fn($row) => new Ban(
+			id: (int)$row['ban_id'],
+			playerId: (int)$row["player_id"],
+			modId: (int)$row["staff_id"],
+			type: $row["type"],
+			expirationDate: new \DateTime($row["expiration_date"]),
+			createdAt: new \DateTime($row["created_at"]),
+			reason: $row["reason"],
+		));
+	}
+
+	public function getActiveBan(): Promise {
+		return $this->provider->execute(QueryManager::get("sanction.ban.check"), [
+			"player_id" => $this->playerId,
+		])->then(function(array $results): ?Ban {
+			$row = $results[0] ?? null;
+			if ($row === null) {
+				return null;
+			}
+
+			return new Ban(
 				id: (int)$row['ban_id'],
 				playerId: (int)$row["player_id"],
 				modId: (int)$row["staff_id"],
@@ -478,103 +454,83 @@ final class CustomPlayer extends Player {
 				createdAt: new \DateTime($row["created_at"]),
 				reason: $row["reason"],
 			);
-		}
-
-		return $bans;
+		});
 	}
 
-	public function getActiveBan() : ?Ban {
-		$row = $this->provider->execute(QueryManager::get("sanction.ban.check"), [
+	public function ban(CustomPlayer|CommandSender $mod, string $type, string $reason, \DateTime $expirationDate): Promise {
+		return new Promise(function($resolve, $reject) use ($mod, $type, $reason, $expirationDate) {
+			if (!EBanType::tryFrom($type)) {
+				$reject(new \InvalidArgumentException("Invalid ban type: $type"));
+				return;
+			}
+
+			if (!Utils::canApplySanction($mod, $this, "ban")) {
+				$resolve(null);
+				return;
+			}
+
+			$this->provider->execute(QueryManager::get("sanction.ban.apply"), [
+				"player_id" => $this->playerId,
+				"staff_id" => $mod instanceof CustomPlayer ? $mod->playerId : -1,
+				"type" => $type,
+				"reason" => $reason,
+				"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
+			])->then(function() use ($reason, $resolve) {
+				Core::getInstance()->getScheduler()->scheduleTask(new ClosureTask(fn() => $this->kick($reason)));
+				$resolve(null);
+			})->catch($reject);
+		});
+	}
+
+	public function unban(): Promise {
+		return $this->provider->execute(QueryManager::get("sanction.ban.remove"), [
 			"player_id" => $this->playerId,
-		])[0] ?? null;
+		]);
+	}
 
-		if ($row === null) return null;
+	public function isMute(): Promise {
+		return $this->isSanctionActive("sanction.mute.check");
+	}
 
-		return new Ban(
-			id: (int)$row['ban_id'],
+	public function getMutes(): Promise {
+		return $this->getSanctions("sanction.mute.resume", fn($row) => new Mute(
+			id: (int)$row['mute_id'],
 			playerId: (int)$row["player_id"],
 			modId: (int)$row["staff_id"],
 			type: $row["type"],
-			expirationDate: new \DateTime($row["expiration_date"]),
-			createdAt: new \DateTime($row["created_at"]),
+			expirationDate: $row["expiration_date"],
+			createdAt: $row["created_at"],
 			reason: $row["reason"],
-		);
+		));
 	}
 
-	public function ban(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
-		if (!EBanType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid ban type: $type");
-		}
+	public function mute(CustomPlayer|CommandSender $mod, string $type, string $reason, \DateTime $expirationDate): Promise {
+		return new Promise(function($resolve, $reject) use ($mod, $type, $reason, $expirationDate) {
+			if (!EMuteType::tryFrom($type)) {
+				$reject(new \InvalidArgumentException("Invalid mute type: $type"));
+				return;
+			}
 
-		if (!Utils::canApplySanction($mod, $this, "ban")) {
-			return;
-		}
+			if (!Utils::canApplySanction($mod, $this, "mute")) {
+				$resolve(null);
+				return;
+			}
 
-		$this->provider->execute(QueryManager::get("sanction.ban.apply"), [
-			"player_id" => $this->playerId,
-			"staff_id" => $mod->playerId,
-			"type" => $type,
-			"reason" => $reason,
-			"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
-		]);
-
-		$this->kick();
+			$this->provider->execute(QueryManager::get("sanction.mute.apply"), [
+				"player_id" => $this->playerId,
+				"staff_id" => $mod instanceof CustomPlayer ? $mod->playerId : -1,
+				"type" => $type,
+				"reason" => $reason,
+				"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
+			])->then(function() use ($resolve) {
+				$resolve(null);
+			})->catch($reject);
+		});
 	}
 
-	public function unban() : void {
-		$this->provider->execute(QueryManager::get("sanction.ban.remove"), [
-			"player_id" => $this->playerId,
-		]);
-	}
 
-	public function isMute() : bool {
-		$result = $this->provider->execute(QueryManager::get("sanction.mute.check"), [
-			"player_id" => $this->playerId,
-		]);
-		return !empty($result);
-	}
-
-	public function getMutes() : array {
-		$results = $this->provider->execute(QueryManager::get("sanction.mute.resume"), [
-			"player_id" => $this->playerId,
-		]);
-
-		$mutes = [];
-		foreach ($results as $row) {
-			$mutes[] = new Mute(
-				id: (int)$row['mute_id'],
-				playerId: (int)$row["player_id"],
-				modId: (int)$row["staff_id"],
-				type: $row["type"],
-				expirationDate: $row["expiration_date"],
-				createdAt: $row["created_at"],
-				reason: $row["reason"],
-			);
-		}
-
-		return $mutes;
-	}
-
-	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
-		if (!EMuteType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid mute type: $type");
-		}
-
-		if (!Utils::canApplySanction($mod, $this, "mute")) {
-			return;
-		}
-
-		$this->provider->execute(QueryManager::get("sanction.mute.apply"), [
-			"player_id" => $this->playerId,
-			"staff_id" => $mod->playerId,
-			"type" => $type,
-			"reason" => $reason,
-			"expiration_date" => $expirationDate->format("Y-m-d H:i:s"),
-		]);
-	}
-
-	public function unmute() : void {
-		$this->provider->execute(QueryManager::get("sanction.mute.remove"), [
+	public function unmute(): Promise {
+		return $this->provider->execute(QueryManager::get("sanction.mute.remove"), [
 			"player_id" => $this->playerId,
 		]);
 	}
