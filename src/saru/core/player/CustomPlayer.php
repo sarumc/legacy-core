@@ -56,6 +56,7 @@ use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
 use saru\core\utils\Promise;
 use saru\core\utils\Utils;
+use function React\Promise\all;
 use function str_replace;
 
 final class CustomPlayer extends Player {
@@ -74,16 +75,23 @@ final class CustomPlayer extends Player {
 
 		$this->scoreboard = null;
 		$this->provider = Core::getInstance()->getProvider();
-
-		$this->createPlayerInDatabase();
-		$this->playerId = $this->getPlayerID();
-
-		$this->rank = $this->getRank();
-		$this->lang = $this->getLang();
-
-		$this->banana = $this->getBananas();
-		$this->host   = $this->getHosts();
 	}
+
+	public function initializeAsync(): Promise {
+		return $this->createPlayerInDatabase()->then(function () {
+			return $this->getPlayerID();
+		})->then(function ($id) {
+			$this->playerId = $id;
+
+			return new Promise([
+				$this->getRank()->then(fn($rank) => $this->rank = $rank),
+				$this->getLang()->then(fn($lang) => $this->lang = $lang),
+				$this->getBananas()->then(fn($banana) => $this->banana = $banana),
+				$this->getHosts()->then(fn($host) => $this->host = $host),
+			]);
+		});
+	}
+
 
 	public function getName() : string {
 		return str_replace(" ", "_", parent::getName());

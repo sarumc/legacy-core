@@ -56,8 +56,9 @@ class EventListener implements  Listener {
 			self::$skin[$uuid] = $playerSkin;
 			self::$target[$uuid] = $name;
 
-			$name = $player->getName();
-			$this->provider->execute(QueryManager::get("player.create"), [$uuid, $name]);
+			$player->initializeAsync()->then(function () use ($player) {
+				Core::getInstance()->getServer()->getLogger()->info($player->getName() . "is connected");
+			});
 			$player->addPermissions();
 		}
 	}
