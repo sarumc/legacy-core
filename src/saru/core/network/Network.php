@@ -6,6 +6,7 @@ namespace saru\core\network;
 
 use raklib\server\Server;
 use saru\core\Core;
+use saru\core\database\QueryManager;
 use saru\core\player\CustomPlayer;
 
 class Network {
@@ -65,5 +66,23 @@ class Network {
 		return Core::getInstance()->getServer()->getOnlinePlayers();
 		// same here as getOnlinePlayerByPrefix()
 		// ToDO : have to wait for gameAPI
+	}
+
+	public static function getOfflinePlayerInformations(string $name) : array {
+		$row = Core::getInstance()->getProvider()->execute(QueryManager::get("player.offline"), [
+			"name" => $name
+		])[0] ?? null;
+
+		if ($row === null) return [];
+		return [
+			"player_id" => $row['player_id'],
+			"uuid" => $row['uuid'],
+			"name" => $name,
+			"role" => $row['role'],
+			"last_login" => $row['last_login'],
+			"lang" => $row['lang'],
+			"banana" => $row['banana'],
+			"host" => $row['host']
+		];
 	}
 }
