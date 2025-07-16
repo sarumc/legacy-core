@@ -23,10 +23,15 @@ declare(strict_types=1);
 
 namespace saru\core\database\provider\mysql;
 
-use mysqli;
+use http\Exception\InvalidArgumentException;
+use http\Exception\RuntimeException;
+
 use saru\core\database\provider\Provider;
+use saru\core\database\QueryManager;
 use saru\core\utils\Promise;
-use saru\core\utils\Utils;
+
+use mysqli;
+use mysqli_stmt;
 use function mysqli_report;
 use const MYSQLI_REPORT_ERROR;
 use const MYSQLI_REPORT_STRICT;
@@ -34,6 +39,7 @@ use const MYSQLI_REPORT_STRICT;
 final class MySQLProvider extends Provider {
 
 	private ?mysqli $connection = null;
+	private array $cache;
 
 	public function __construct(
 		private readonly string $host,
@@ -57,45 +63,104 @@ final class MySQLProvider extends Provider {
 		return $this->connection->connect_error === false;
 	}
 
+	public static function prepareNamedQuery(string $query, array $params): array
+	{
+		$paramValues = [];
+		$processedQuery = preg_replace_callback(
+			'/:(\w+)/',
+			function ($matches) use ($params, &$paramValues) {
+				$key = $matches[1];
+				if (!array_key_exists($key, $params)) {
+					throw new InvalidArgumentException("Missing parameter '$key'");
+				}
+
+				$paramValues[] = $params[$key];
+				return '?';
+			},
+			$query
+		);
+
+		return [$processedQuery, $paramValues];
+	}
+
 	public function execute(string $query, array $parameters = []): Promise
 	{
-		[$queryPrepared, $paramsIndexed] = Utils::prepareNamedQuery($query, $parameters);
-		return new Promise(function ($resolve, $reject) use ($queryPrepared, $paramsIndexed) {
+		[$preparedQuery, $paramValues] = self::prepareNamedQuery($query, $parameters);
+
+		return new Promise(function ($resolve, $reject) use ($preparedQuery, $paramValues) {
 			try {
-				$stmt = $this->connection->prepare($queryPrepared);
+				$stmt = $this->connection->prepare($preparedQuery);
 				if ($stmt === false) {
-					throw new \RuntimeException('Failed to prepare statement: ' . $this->connection->error);
+					throw new RuntimeException('Failed to prepare statement: ' . $this->connection->error);
 				}
 
-				if (!empty($paramsIndexed)) {
-					$types = implode('', array_map(fn($param) => match (true) {
-						is_int($param) => 'i',
-						is_float($param) => 'd',
-						is_string($param) => 's',
-						default => throw new \InvalidArgumentException("Unsupported parameter type")
-					}, $paramsIndexed));
+				try {
+					if (!empty($paramValues)) {
+						$this->bindParameters($stmt, $paramValues);
+					}
 
-					$stmt->bind_param($types, ...$paramsIndexed);
+					if (!$stmt->execute()) {
+						throw new RuntimeException('Failed to execute statement: ' . $stmt->error);
+					}
+
+					$result = $stmt->get_result();
+					if ($result === false) {
+						$resolve([]);
+						return;
+					}
+
+					$data = $result->fetch_all(MYSQLI_ASSOC);
+					$resolve($data);
+				} finally {
+					$stmt->close();
 				}
-
-				if (!$stmt->execute()) {
-					throw new \RuntimeException('Failed to execute statement: ' . $stmt->error);
-				}
-
-				$result = $stmt->get_result();
-				if ($result === false) {
-					throw new \RuntimeException('Failed to get result: ' . $stmt->error);
-				}
-
-				$data = $result->fetch_all(MYSQLI_ASSOC);
-				$stmt->close();
-
-				$resolve($data);
 			} catch (\Throwable $e) {
-				error_log("Database query error: " . $e->getMessage());
+				error_log(sprintf(
+					"Database query error: %s for query: %s",
+					$e->getMessage(),
+					$preparedQuery,
+				));
 				$reject($e);
 			}
 		});
+	}
+
+	private function bindParameters(mysqli_stmt $stmt, array $params): void
+	{
+		if (empty($params)) return;
+
+		$types = '';
+		foreach ($params as $param) {
+			$types .= $this->getParameterType($param);
+		}
+
+		$stmt->bind_param($types, ...$params);
+	}
+
+	private function getParameterType($param): string
+	{
+		return match (true) {
+			is_int($param) => 'i',
+			is_float($param) => 'd',
+			is_string($param), is_null($param) => 's', // NULL values are bound as strings
+			default => throw new InvalidArgumentException(
+				'Unsupported parameter type: ' . gettype($param)
+			)
+		};
+	}
+
+	public function executeCached(string $cacheKey, string $queryName, array $params, callable $transform): void {
+		$this->execute(QueryManager::get($queryName), $params)->then(function ($result) use ($cacheKey, $transform) {
+			$this->cache[$cacheKey] = $transform($result);
+
+		})->catch(function ($e) use ($cacheKey) {
+			var_dump("Query failed for $cacheKey:", $e);
+			$this->cache[$cacheKey] = null;
+		});
+	}
+
+	public function getCached(string $cacheKey) {
+		return $this->cache[$cacheKey] ?? null;
 	}
 
 	public function close() : bool {

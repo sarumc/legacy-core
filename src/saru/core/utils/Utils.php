@@ -25,14 +25,8 @@ namespace saru\core\utils;
 
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
-use saru\core\Core;
 use saru\core\player\CustomPlayer;
-use function array_map;
-use function error_log;
-use function explode;
-use function file_get_contents;
 use function in_array;
-use function strtolower;
 
 /**
  * Utility class containing helpful methods for various operations.
@@ -41,34 +35,12 @@ use function strtolower;
 final class Utils {
 
 	/**
-	 * Transforms a query with named parameters into a query with ? placeholders
-	 * and returns an indexed array of values in the correct order.
+	 * Checks whether a sanction can be applied by a moderator on a given target.
 	 *
-	 * @param string $query SQL query with named parameters (:name, :id, ...)
-	 * @param array $params Associative array [ "name" => "Player1", ... ]
-	 * @return array [ string $queryWithPlaceholders, array $indexedParams ]
-	 */
-	public static function prepareNamedQuery(string $query, array $params): array {
-		$paramsIndexed = [];
-		$queryPrepared = preg_replace_callback('/:(\w+)/', function($matches) use ($params, &$paramsIndexed) {
-			$key = $matches[1];
-			if (!array_key_exists($key, $params)) {
-				throw new \InvalidArgumentException("Missing parameter '$key'");
-			}
-			$paramsIndexed[] = $params[$key];
-			return '?';
-		}, $query);
-		return [$queryPrepared, $paramsIndexed];
-	}
-
-	/**
-	 * Checks whether a sanction can be applied from $mod to $target.
-	 *
-	 * @param CustomPlayer|CommandSender $mod     The player attempting to apply the sanction.
-	 * @param CustomPlayer $target  The target of the sanction.
-	 * @param string        $type   The type of sanction: 'ban-unban', 'mute-unmute', or 'warn'.
-	 *
-	 * @return bool  True if the sanction can be applied, false otherwise.
+	 * @param CustomPlayer|CommandSender $mod The moderator or console sender
+	 * @param CustomPlayer $target The target player of the sanction
+	 * @param string $type The type of sanction: 'ban', 'mute', or 'warn'
+	 * @return bool True if the sanction can be applied; false otherwise
 	 */
 	public static function canApplySanction(CustomPlayer|CommandSender $mod, CustomPlayer $target, string $type): bool {
 		if ($mod instanceof ConsoleCommandSender) {
@@ -85,18 +57,16 @@ final class Utils {
 			return false;
 		}
 
-		if ($target->getRank()->isStaff() ) {
-			if ($mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
-				$mod->sendMessage("SANCTION_BAN_STAFF");
-				return false;
-			}
+		if ($target->getRank()->isStaff() && $mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
+			$mod->sendMessage("SANCTION_BAN_STAFF");
+			return false;
 		}
 
 		$requiredCommand = match ($type) {
 			'ban' => 'ban.command',
 			'mute' => 'mute.command',
 			'warn' => 'warn.command',
-			default => null // same as 'unknown'
+			default => null,
 		};
 
 		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions())) {

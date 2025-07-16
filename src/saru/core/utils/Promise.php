@@ -31,6 +31,30 @@ class Promise {
 		});
 	}
 
+	public static function all(array $promises): Promise {
+		return new self(function($resolve, $reject) use ($promises) {
+			$results = [];
+			$remaining = count($promises);
+			if ($remaining === 0) {
+				$resolve($results);
+				return;
+			}
+
+			foreach ($promises as $key => $promise) {
+				$promise->then(function($value) use (&$results, &$remaining, $key, $resolve) {
+					$results[$key] = $value;
+					$remaining--;
+					if ($remaining === 0) {
+						ksort($results);
+						$resolve($results);
+					}
+				}, function($reason) use ($reject) {
+					$reject($reason);
+				});
+			}
+		});
+	}
+
 	public function then(callable $onFulfilled): self {
 		return new self(function ($resolve, $reject) use ($onFulfilled) {
 			$callback = function ($value) use ($onFulfilled, $resolve, $reject) {
