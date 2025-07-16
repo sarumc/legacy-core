@@ -9,13 +9,10 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\event\player\PlayerJoinEvent;
-use pocketmine\event\player\PlayerLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\item\EnderPearl;
-use pocketmine\player\chat\ChatFormatter;
 use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\player\Player;
-use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
@@ -27,18 +24,12 @@ class EventListener implements  Listener {
 	public static array $skin = [];
 	public static array $target = [];
 
+	private Core	   $plugin;
 	private ?IProvider $provider;
 
 	public function __construct() {
-		$this->provider = Core::getInstance()->getProvider();
-	}
-
-	public function onLogin(PlayerLoginEvent $event) : void {
-		$player = $event->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
-
-		if ($player->isBan())
-			$player->kick();
+		$this->plugin = Core::getInstance();
+		$this->provider = $this->plugin->getProvider();
 	}
 
 	public function onCreation(PlayerCreationEvent $event): void {
@@ -47,20 +38,22 @@ class EventListener implements  Listener {
 
 	public function onJoin(PlayerJoinEvent $event): void {
 		$player = $event->getPlayer();
-		$playerSkin = $player->getSkin();
-		$name = $player instanceof CustomPlayer ? $player->getDisplayName() : $player->getName();
+		if (!$player instanceof CustomPlayer)
+			$player->kick("An error occurred while registering/identifying your account", "If it occurs again, contact an admin.");
 
-		if($player instanceof CustomPlayer) {
-			$uuid = $player->getUUID();
+		$uuid = $player->getUUID();
+		self::$skin[$uuid] = $player->getSkin();
+		self::$target[$uuid] = $player->getDisplayName();
 
-			self::$skin[$uuid] = $playerSkin;
-			self::$target[$uuid] = $name;
+		$event->setJoinMessage("");
 
-			$player->initializeAsync()->then(function () use ($player) {
-				Core::getInstance()->getServer()->getLogger()->info($player->getName() . "is connected");
-			});
-			$player->addPermissions();
-		}
+		$player->createPlayerInDatabase()->then(function () use ($player) {
+			$name = $player->getName();
+			$this->plugin->getLogger()->debug("Created player {$name}");
+
+		})->catch(function (\Throwable $e) {
+			$this->plugin->getLogger()->error("Failed to insert player: " . $e->getMessage());
+		});
 	}
 
 	public function onProjectileHit(ProjectileHitEvent $event) : void {

@@ -8,6 +8,7 @@ class QueryManager
 {
 	private static array $queries = [
 		"player" => [
+			"check" => "SELECT COUNT(*) as count FROM player WHERE uuid = :uuid;",
 			"offline" => "SELECT * FROM player WHERE name = :name;",
 			"select" => [
 				"id" => "SELECT player_id FROM player WHERE uuid = :uuid;",
@@ -29,20 +30,11 @@ class QueryManager
 				",
 			],
 
-			"create" => "
-                START TRANSACTION;
-                INSERT INTO player (uuid, name) VALUES (:uuid, :name);
-                SET @player_id = LAST_INSERT_ID();
-                
-                INSERT INTO player_stats (player_id) VALUES (@player_id);
-                INSERT INTO player_link (player_id) VALUES (@player_id);
-                
-                -- Example default setting; adjust or repeat as needed
-				-- INSERT INTO player_settings (player_id, setting_key, setting_value)
-				-- VALUES (@player_id, 'chat_visibility', true);
-
-                COMMIT;
-            ",
+			"create" => [
+				"simple" => "INSERT INTO player (uuid, name) VALUES (:uuid, :name);",
+				"stats" => "INSERT INTO player_stats (player_id) VALUES (:player_id) ",
+				"link" => " INSERT INTO player_link (player_id) VALUES (:player_id)",
+			],
 
 			"lang" => [
 				"update" => "UPDATE player SET lang = :lang WHERE player_id = :player_id;",

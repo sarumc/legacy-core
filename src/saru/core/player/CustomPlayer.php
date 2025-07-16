@@ -56,7 +56,6 @@ use saru\core\database\provider\IProvider;
 use saru\core\database\QueryManager;
 use saru\core\utils\Promise;
 use saru\core\utils\Utils;
-use function React\Promise\all;
 use function str_replace;
 
 final class CustomPlayer extends Player {
@@ -73,25 +72,10 @@ final class CustomPlayer extends Player {
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 
+		$this->playerId = null;
 		$this->scoreboard = null;
 		$this->provider = Core::getInstance()->getProvider();
 	}
-
-	public function initializeAsync(): Promise {
-		return $this->createPlayerInDatabase()->then(function () {
-			return $this->getPlayerID();
-		})->then(function ($id) {
-			$this->playerId = $id;
-
-			return new Promise([
-				$this->getRank()->then(fn($rank) => $this->rank = $rank),
-				$this->getLang()->then(fn($lang) => $this->lang = $lang),
-				$this->getBananas()->then(fn($banana) => $this->banana = $banana),
-				$this->getHosts()->then(fn($host) => $this->host = $host),
-			]);
-		});
-	}
-
 
 	public function getName() : string {
 		return str_replace(" ", "_", parent::getName());
@@ -139,38 +123,40 @@ final class CustomPlayer extends Player {
 	}
 
 	public function addPermissions(array $supplements = []) : void {
-		$rank = $this->getRank();
-		$permissions = $rank->getPermissions();
+		$this->getRank()->then(function(ERank $rank) use ($supplements) {
+			$permissions = $rank->getPermissions();
 
-		if (count($supplements) > 0) {
-			$permissions = array_merge($permissions, $supplements);
-		}
+			if (!empty($supplements)) {
+				$permissions = array_merge($permissions, $supplements);
+			}
 
-		foreach ($permissions as $permission) {
-			$attachment = $this->addAttachment(Core::getInstance());
-			$attachment->setPermission($permission, true);
-			$this->addAttachment(Core::getInstance(), $permission);
-		}
+			foreach ($permissions as $permission) {
+				$attachment = $this->addAttachment(Core::getInstance());
+				$attachment->setPermission($permission, true);
+				$this->addAttachment(Core::getInstance(), $permission);
+			}
 
-		$this->recalculatePermissions();
+			$this->recalculatePermissions();
+		});
 	}
 
 	public function removePermissions(array $supplements = []) : void {
-		$rank = $this->getRank();
-		$permissions = $rank->getPermissions();
+		$this->getRank()->then(function(ERank $rank) use ($supplements) {
+			$permissions = $rank->getPermissions();
 
-		if (count($supplements) > 0) {
-			$permissions = array_merge($permissions, $supplements);
-		}
+			if (count($supplements) > 0) {
+				$permissions = array_merge($permissions, $supplements);
+			}
 
-		foreach ($permissions as $permission) {
-			$attachment = $this->addAttachment(Core::getInstance());
-			$attachment->unsetPermission($permission);
-			$attachment->clearPermissions();
-			$this->addAttachment(Core::getInstance(), $permission);
-		}
+			foreach ($permissions as $permission) {
+				$attachment = $this->addAttachment(Core::getInstance());
+				$attachment->unsetPermission($permission);
+				$attachment->clearPermissions();
+				$this->addAttachment(Core::getInstance(), $permission);
+			}
 
-		$this->recalculatePermissions();
+			$this->recalculatePermissions();
+		});
 	}
 
 	public function getScoreboard() : ?Scoreboard {
@@ -211,27 +197,45 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function getChatFormat(string $message): string {
-		$rank = $this->getRank();
-		$name = $this->getDisplayName();
-
-		if (is_null($rank)) { // Guest
-			return TextFormat::GRAY . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
-		}
-
-		return TextFormat::BLUE . "[" . $rank->getDisplayName() . "] " .
-			$rank->getColor() . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
+	public function getChatFormat(string $message): Promise {
+		return $this->getRank()->then(function(ERank $rank = null) use ($message) {
+			$name = $this->getDisplayName();
+			if (is_null($rank)) {
+				return TextFormat::GRAY . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
+			}
+			return TextFormat::BLUE . "[" . $rank->getDisplayName() . "] " .
+				$rank->getColor() . $name . TextFormat::RESET . TextFormat::AQUA . " » §f{$message}";
+		});
 	}
 
-	private function createPlayerInDatabase(): Promise {
-		if ($this->hasPlayedBefore()) {
-			return Promise::staticResolve();
-		}
+	public function createPlayerInDatabase(): Promise
+	{
+		$uuid = $this->getUUID();
+		return $this->provider->execute(QueryManager::get("player.check"), ["uuid" => $uuid])->then(function($result) use ($uuid) {
+			if ($result[0]['count'] > 0) {
+				return $this; // Player already exists
+			}
 
-		return $this->provider->execute(QueryManager::get("player.create"), [
-			"uuid" => $this->getUUID(),
-			"name" => $this->getName(),
-		]);
+			return $this->provider->execute(QueryManager::get("player.create.simple"), [
+				"uuid" => $uuid,
+				"name" => $this->getName()
+			])->then(function($result) {
+				return $this->getPlayerID(); // returns Promise<int>
+			})->then(function($playerId) {
+				$this->playerId = $playerId; // important!
+				return $this->provider->execute(QueryManager::get("player.create.stats"), [
+					"player_id" => $playerId
+				])->then(function() use ($playerId) {
+					return $this->provider->execute(QueryManager::get("player.create.link"), [
+						"player_id" => $playerId
+					]);
+				});
+			})->then(function() {
+				// return $this->setDefaultSettings();
+			})->then(function() {
+				return $this;
+			});
+		});
 	}
 
 	private function getCachedValue(string $cacheProperty, string $queryKey, array $params, callable $transform = null): Promise {
@@ -292,7 +296,8 @@ final class CustomPlayer extends Player {
 	}
 
 	public function getRank(): Promise {
-		return $this->getCachedValue("rank", "player.role.select", ["player_id" => $this->playerId], fn($row) => ERank::from($row));
+		return $this->getCachedValue("rank", "player.role.select", ["player_id" => $this->playerId], fn($row) => ERank::from($row))
+			->then(fn($rank) => $rank ?? "guest");
 	}
 
 	public function setRank(ERank $rank): Promise {
@@ -313,7 +318,7 @@ final class CustomPlayer extends Player {
 		return $this->getCachedInt("banana", "player.bananas.select", ["player_id" => $this->playerId]);
 	}
 
-	private function modifyBananas(int $amount, string $queryKey, string $errorMessageKey): Promise {
+	private function modifyBananas(int $amount, string $queryKey): Promise {
 		if ($amount <= 0) {
 			$this->sendMessage("BANANA_INVALID_AMOUNT");
 			return Promise::staticResolve();
@@ -341,11 +346,11 @@ final class CustomPlayer extends Player {
 	}
 
 	public function addBananas(int $amount): Promise {
-		return $this->modifyBananas($amount, "player.bananas.increase", "BANANA_INVALID_AMOUNT");
+		return $this->modifyBananas($amount, "player.bananas.increase");
 	}
 
 	public function removeBananas(int $amount): Promise {
-		return $this->modifyBananas($amount, "player.bananas.decrease", "BANANA_INVALID_AMOUNT");
+		return $this->modifyBananas($amount, "player.bananas.decrease");
 	}
 
 	public function getHosts(): Promise {
@@ -362,6 +367,7 @@ final class CustomPlayer extends Player {
 			$this->sendMessage("HOST_CANT_BE_MINUS");
 			return Promise::staticResolve();
 		}
+
 		return $this->provider->execute(QueryManager::get("player.host.use"), ["player_id" => $this->playerId])
 			->then(fn() => $this->host--);
 	}
@@ -452,7 +458,6 @@ final class CustomPlayer extends Player {
 			if ($row === null) {
 				return null;
 			}
-
 			return new Ban(
 				id: (int)$row['ban_id'],
 				playerId: (int)$row["player_id"],
@@ -471,12 +476,10 @@ final class CustomPlayer extends Player {
 				$reject(new \InvalidArgumentException("Invalid ban type: $type"));
 				return;
 			}
-
 			if (!Utils::canApplySanction($mod, $this, "ban")) {
 				$resolve(null);
 				return;
 			}
-
 			$this->provider->execute(QueryManager::get("sanction.ban.apply"), [
 				"player_id" => $this->playerId,
 				"staff_id" => $mod instanceof CustomPlayer ? $mod->playerId : -1,
@@ -518,12 +521,10 @@ final class CustomPlayer extends Player {
 				$reject(new \InvalidArgumentException("Invalid mute type: $type"));
 				return;
 			}
-
 			if (!Utils::canApplySanction($mod, $this, "mute")) {
 				$resolve(null);
 				return;
 			}
-
 			$this->provider->execute(QueryManager::get("sanction.mute.apply"), [
 				"player_id" => $this->playerId,
 				"staff_id" => $mod instanceof CustomPlayer ? $mod->playerId : -1,
