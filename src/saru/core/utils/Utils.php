@@ -30,21 +30,21 @@ use function in_array;
 
 /**
  * Utility class containing helpful methods for various operations.
- * Provides static methods for commonly-used functionalities.
+ * Provides static methods for commonly used functionalities.
  */
 final class Utils {
 
 	/**
 	 * Checks whether a sanction can be applied by a moderator on a given target.
 	 *
-	 * @param CustomPlayer|CommandSender $mod The moderator or console sender
+	 * @param ?CustomPlayer $mod The moderator or console sender
 	 * @param CustomPlayer $target The target player of the sanction
 	 * @param string $type The type of sanction: 'ban', 'mute', or 'warn'
 	 * @return bool True if the sanction can be applied; false otherwise
 	 */
-	public static function canApplySanction(CustomPlayer|CommandSender $mod, CustomPlayer $target, string $type): bool {
-		if ($mod instanceof ConsoleCommandSender) {
-			return true;
+	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type): bool {
+		if ($mod === null) {
+			return true; // Horus
 		}
 
 		if ($mod->getUUID() === $target->getUUID()) {
@@ -62,12 +62,7 @@ final class Utils {
 			return false;
 		}
 
-		$requiredCommand = match ($type) {
-			'ban' => 'ban.command',
-			'mute' => 'mute.command',
-			'warn' => 'warn.command',
-			default => null,
-		};
+		$requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
 
 		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions())) {
 			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");

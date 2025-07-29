@@ -39,6 +39,7 @@ use saru\core\api\Scoreboard;
 use saru\core\Core;
 use saru\core\database\models\ban\Ban;
 use saru\core\database\provider\IProvider;
+use saru\core\utils\Utils;
 use function str_replace;
 use function preg_replace;
 
@@ -451,17 +452,18 @@ final class CustomPlayer extends Player {
 		return $this->getSanctions("sanction.warn.resume");
 	}
 
-	public function warn(CustomPlayer|CommandSender $mod, string $type, string $reason): void {
+	public function warn(?CustomPlayer $mod, string $type, string $reason): void {
 		$playerId = $this->getPlayerID();
-		$staffId = ($mod instanceof CustomPlayer) ? $mod->getPlayerID() : null;
+		$staffId = $mod->getPlayerID() ?? -1;
 
 		if ($playerId === null) {
 			return;
 		}
 
+		Utils::canApplySanction($mod, $this, "warn");
 		$this->provider->executeInsert("sanction.warn.apply", [
 			"player_id" => (int)$playerId,
-			"staff_id" => $staffId ? (int)$staffId : null,
+			"staff_id" => (int)$staffId,
 			"type" => $type,
 			"reason" => $reason
 		]);
@@ -522,28 +524,25 @@ final class CustomPlayer extends Player {
 			return null;
 		}
 
-		// You'll need to create a Ban object from the row data
-		// This assumes you have a Ban::fromArray method or similar
 		return Ban::fromArray($rows[0]);
 	}
 
-	public function ban(CustomPlayer|CommandSender $mod, string $type, string $reason, \DateTime $expirationDate): void {
+	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
 		$playerId = $this->getPlayerID();
-		$staffId = ($mod instanceof CustomPlayer) ? $mod->getPlayerID() : null;
+		$staffId = $mod->getPlayerID() ?? -1;
 
 		if ($playerId === null) {
 			return;
 		}
 
+		Utils::canApplySanction($mod, $this, "ban");
 		$this->provider->executeInsert("sanction.ban.apply", [
 			"player_id" => (int)$playerId,
-			"staff_id" => $staffId ? (int)$staffId : null,
+			"staff_id" => (int)$staffId,
 			"type" => $type,
 			"reason" => $reason,
 			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
 		]);
-
-		$this->kick("You have been banned", $reason);
 	}
 
 	public function unban(): void {
@@ -565,17 +564,18 @@ final class CustomPlayer extends Player {
 		return $this->getSanctions("sanction.mute.resume");
 	}
 
-	public function mute(CustomPlayer|CommandSender $mod, string $type, string $reason, \DateTime $expirationDate): void {
+	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
 		$playerId = $this->getPlayerID();
-		$staffId = ($mod instanceof CustomPlayer) ? $mod->getPlayerID() : null;
+		$staffId = $mod->getPlayerID() ?? -1;
 
 		if ($playerId === null) {
 			return;
 		}
 
+		Utils::canApplySanction($mod, $this, "mute");
 		$this->provider->executeInsert("sanction.mute.apply", [
 			"player_id" => (int)$playerId,
-			"staff_id" => $staffId ? (int)$staffId : null,
+			"staff_id" => (int)$staffId,
 			"type" => $type,
 			"reason" => $reason,
 			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
