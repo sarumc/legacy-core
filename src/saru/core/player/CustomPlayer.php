@@ -35,6 +35,7 @@ use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
+use pocketmine\world\Position;
 use saru\core\api\Scoreboard;
 use saru\core\Core;
 use saru\core\database\models\ban\Ban;
@@ -182,6 +183,12 @@ final class CustomPlayer extends Player {
 
 			$this->getNetworkSession()->sendDataPacket($scorePacket);
 		}
+	}
+
+	public function sendToDefaultWorld() : void {
+		$world = Core::getInstance()->getServer()->getWorldManager()->getDefaultWorld();
+		$position = $world->getSafeSpawn();
+		$this->teleport(new Position($position->getX(), $position->getY(), $position->getZ(), $world), 0, 0);
 	}
 
 	public function getChatFormat(string $message): string {
