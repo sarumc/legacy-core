@@ -27,7 +27,9 @@ use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use saru\core\Core;
+use saru\core\game\GameAPI;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\Internet;
 
 class LobbyCommand extends BaseCommand {
 
@@ -36,20 +38,48 @@ class LobbyCommand extends BaseCommand {
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		$server = $this->plugin->getServer();
-
-		if($sender instanceof CustomPlayer) {
-			if($server->getPort() == 19132) { // default lobby port
-				$world = $server->getWorldManager()->getDefaultWorld();
-				$pos = $world->getSafeSpawn();
-				$sender->teleport($pos, 0, 0);
-				$sender->sendMessage("CMD_LOBBY_TP");
-			} else {
-				$sender->transfer("saru.fr"); // need to be in a conf or something else
-				$sender->sendMessage("CMD_LOBBY_TRANSFER");
-			}
-		} else {
+		if (!($sender instanceof CustomPlayer)) {
 			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
+			return;
 		}
+
+		$gameApi = GameAPI::class;
+		$lobbyServers = $gameApi->getLobbyServers();
+
+		if (empty($lobbyServers)) {
+			$sender->sendMessage("CMD_LOBBY_NO_SERVERS");
+			return;
+		}
+
+		$playerLang = $sender->getLang();
+		$playerIp = $sender->getNetworkSession()->getIp();
+		$playerGeo = Internet::getGeolocalisation($playerIp);
+
+		$bestServer = null;
+		$bestPing = PHP_INT_MAX;
+
+		foreach ($lobbyServers as $server) {
+			if (isset($server->region) && $server->region !== $playerGeo['country']) {
+				continue;
+			}
+
+			// ToDo : ça n'existe pas encore mais ça pourrait etre une bonne idée ce truc.
+			$ping = $gameApi->getPingToServer($playerIp, $server->address);
+
+			if ($ping < $bestPing) {
+				$bestPing = $ping;
+				$bestServer = $server;
+			}
+		}
+
+		if ($bestServer === null) {
+			$sender->sendMessage("CMD_LOBBY_NO_BEST_SERVER");
+			$sender->transfer("0.0.0.0"); // 19132 is set by default as port in transfer function
+
+			return;
+		}
+
+		$sender->transfer($bestServer->address);
+		$sender->sendMessage("CMD_LOBBY_TRANSFER_TO " . $bestServer->name);
 	}
 }

@@ -60,6 +60,18 @@ final class Ban {
 		return $type;
 	}
 
+	public static function fromArray(array $row): Ban {
+		return new self(
+			(int) 	 $row['id'],
+			(int)	 $row['player_id'],
+			(int)    $row['mod_id'],
+			(string) $row['type'],
+			new DateTime($row['expiration_date']),
+			new DateTime($row['created_at']),
+			$data['reason'] ?? 'No reason provided'
+		);
+	}
+
 	public function getId() : int {
 		return $this->id;
 	}

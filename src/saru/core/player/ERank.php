@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\player;
 
+use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\utils\TextFormat;
 
 enum ERank : string {
