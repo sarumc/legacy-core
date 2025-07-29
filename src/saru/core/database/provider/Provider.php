@@ -43,7 +43,7 @@ abstract class Provider implements IProvider {
 	abstract public function execute(string $query, array $parameters = []) : mixed;
 
 	abstract public function reconnect() : bool;
-	abstract public function close() : bool;
+	abstract public function close() : void;
 
 	public function __toString() : string
 	{

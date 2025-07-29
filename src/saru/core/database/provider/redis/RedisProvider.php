@@ -61,8 +61,8 @@ class RedisProvider extends Provider {
 		return $this->connection->connect($this->host, $this->port);
 	}
 
-	public function close() : bool {
-		return $this->connection?->close();
+	public function close() : void {
+		$this->connection?->close();
 	}
 
 	public function __destruct() {

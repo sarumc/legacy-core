@@ -25,7 +25,7 @@ class Database {
 		$providers = [
 			'rest' => fn() => $this->initRestProvider($config),
 			'mysql' => fn() => $this->initMySQLProvider($config),
-			'redis' => fn() => $this->initRedis($config),
+			'redis' => fn() => $this->initRedisProvider($config),
 		];
 
 		if (!isset($providers[$type])) {
@@ -54,17 +54,16 @@ class Database {
 			'host'     => (string) $config->getNested("database.mysql.host"),
 			'username' => (string) $config->getNested("database.mysql.username"),
 			'password' => (string) $config->getNested("database.mysql.password"),
-			'database' => (string) $config->getNested("database.mysql.schema"),
-			'port'     => (int)    $config->getNested("database.mysql.port"),
+			'schema' => (string) $config->getNested("database.mysql.schema")
 		];
 
 		return new MySQLProvider(
-			$mysqlConfig["host"], $mysqlConfig["username"], $mysqlConfig["password"],
-			$mysqlConfig["database"], $mysqlConfig["port"]
+			$mysqlConfig["host"], $mysqlConfig["username"],
+			$mysqlConfig["password"], $mysqlConfig["schema"]
 		);
 	}
 
-	private function initRedis(Config $config): IProvider {
+	private function initRedisProvider(Config $config): IProvider {
 		$redisConfig = [
 			'host' => (string) $config->getNested("database.redis.host"),
 			'port' => (int)    $config->getNested("database.redis.port")

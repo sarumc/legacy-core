@@ -28,7 +28,6 @@ use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
-use saru\core\database\QueryManager;
 
 class Core extends PluginBase {
 	use SingletonTrait;
@@ -36,7 +35,7 @@ class Core extends PluginBase {
     public array $translations = [];
 	public array $availableLanguages = [];
 
-	private ?IProvider $provider;
+	private ?IProvider $provider = null;
 
 	public function onLoad() : void {
 		self::setInstance($this);

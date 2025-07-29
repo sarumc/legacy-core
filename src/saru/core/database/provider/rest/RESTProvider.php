@@ -48,10 +48,21 @@ class RESTProvider extends Provider {
 		return $this->connection !== null;
 	}
 
-	public function execute(string $query, array $parameters = []) : mixed {
+	public function execute(string $query, array $parameters = [], string $method = 'POST') : mixed {
 		$url = $this->host . ':' . $this->port . $query;
+
 		curl_setopt($this->connection, CURLOPT_URL, $url);
-		curl_setopt($this->connection, CURLOPT_POSTFIELDS, json_encode($parameters));
+
+		if (strtoupper($method) === 'GET') {
+			curl_setopt($this->connection, CURLOPT_HTTPGET, true);
+			if (!empty($parameters)) {
+				$url .= '?' . http_build_query($parameters);
+				curl_setopt($this->connection, CURLOPT_URL, $url);
+			}
+		} else {
+			curl_setopt($this->connection, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+			curl_setopt($this->connection, CURLOPT_POSTFIELDS, json_encode($parameters));
+		}
 
 		$response = curl_exec($this->connection);
 		if (curl_errno($this->connection)) {
@@ -72,12 +83,10 @@ class RESTProvider extends Provider {
 		return $this->connection !== false;
 	}
 
-	public function close() : bool {
+	public function close() : void {
 		if ($this->connection !== null) {
 			curl_close($this->connection);
-			return true;
 		}
-		return false;
 	}
 
 	public function __destruct() {

@@ -28,5 +28,5 @@ interface IProvider {
 	public function execute(string $query, array $parameters) : mixed;
 
 	public function reconnect() : bool;
-	public function close() : bool;
+	public function close() : void;
 }
