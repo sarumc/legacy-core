@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace saru\core\utils;
+namespace saru\core\database;
 
 class Promise {
 	private string $state = 'pending';

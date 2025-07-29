@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace saru\core\database\provider\mysql;
 
+use http\Exception\InvalidArgumentException;
 use poggit\libasynql\DataConnector;
 use poggit\libasynql\libasynql;
 use saru\core\Core;
+use saru\core\database\Promise;
 use saru\core\database\provider\Provider;
-use saru\core\utils\Promise;
 
 final class MySQLProvider extends Provider {
 
@@ -38,73 +39,139 @@ final class MySQLProvider extends Provider {
 		return $this->connector;
 	}
 
-	public function execute(string $query, array $params = [], string $mode = 'select'): Promise {
-		return match (strtolower($mode)) {
-			'select' => $this->executeSelect($query, $params),
-			'insert' => $this->executeInsert($query, $params),
-			'change' => $this->executeChange($query, $params),
-			'generic' => $this->executeGeneric($query, $params),
-			'multi' => $this->executeMulti($query, $params),
-			'raw' => $this->executeRaw($query, $params),
-			default => throw new \InvalidArgumentException("Unknown execution mode: $mode"),
-		};
-	}
-
-	private function executeSelect(string $query, array $params = []): Promise {
-		return $this->runQuery('executeSelect', $query, $params);
-	}
-
-	private function executeInsert(string $query, array $params = []): Promise {
-		return $this->runQuery('executeInsert', $query, $params);
-	}
-
-	private function executeChange(string $query, array $params = []): Promise {
-		return $this->runQuery('executeChange', $query, $params);
-	}
-
-	private function executeGeneric(string $query, array $params = []): Promise {
-		return $this->runQuery('executeGeneric', $query, $params);
-	}
-
-	private function executeMulti(string $query, array $params = []): Promise {
-		return $this->runQuery('executeMulti', $query, $params);
-	}
-
-	private function executeRaw(string $query, array $params = []): Promise {
-		return $this->runQuery('executeImplRaw', $query, $params);
-	}
-
-	private function runQuery(string $method, string $query, array $params): Promise {
-		return new Promise(function ($resolve, $reject) use ($method, $query, $params) {
-			try {
-				$this->connector->{$method}($query, $params,
-					function ($result) use ($resolve) {
-						$resolve($result);
-					},
-					function (\Throwable $e) use ($query, $reject, $method) {
-						error_log("[$method] Query failed: $query - " . $e->getMessage());
-						$reject($e);
-					}
-				);
-			} catch (\Throwable $e) {
-				error_log("[$method] Exception caught during query: $query - " . $e->getMessage());
-				$reject($e);
-			}
-		});
-	}
-
-	public function executeCached(string $cacheKey, string $query, array $params, callable $transform): void {
-		$this->executeSelect($query, $params)->then(
-			fn($result) => $this->cache[$cacheKey] = $transform($result),
-			fn($e) => [
-				error_log("Cache query failed for $cacheKey: " . $e->getMessage()),
-				$this->cache[$cacheKey] = null
-			]
+	public function execute(string $query, array $parameters = []): mixed {
+		throw new InvalidArgumentException(
+			"The execute() method is deprecated in the MySQLProvider class and should not be used. " .
+			"Please use one of the specific query methods instead:\n" .
+			"- executeSelect(\$queryName, \$parameters) for SELECT queries - returns array of rows\n" .
+			"- executeInsert(\$queryName, \$parameters) for INSERT queries - returns [insertId, affectedRows]\n" .
+			"- executeChange(\$queryName, \$parameters) for UPDATE/DELETE queries - returns affected rows count\n" .
+			"- executeGeneric(\$queryName, \$parameters) for other queries (CREATE TABLE, etc.) - returns boolean\n" .
+			"Query attempted: " . substr($query, 0, 100) . (strlen($query) > 100 ? "..." : "")
 		);
 	}
 
-	public function getCached(string $cacheKey) {
-		return $this->cache[$cacheKey] ?? null;
+	public function executeSelect(string $queryName, array $parameters = []): array {
+		$result = null;
+		$error = null;
+		$completed = false;
+
+		$this->connector->executeSelect(
+			$queryName,
+			$parameters,
+			function(array $resultRows) use (&$result, &$completed) {
+				$result = $resultRows;
+				$completed = true;
+			},
+			function($sqlError) use (&$error, &$completed, $queryName) {
+				$error = "SELECT query '$queryName' failed: " . $sqlError->getMessage();
+				$completed = true;
+			}
+		);
+
+		// Wait for the async operation to complete
+		while (!$completed) {
+			// This allows other async operations to continue while we wait
+			\pocketmine\Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 0.001);
+		}
+
+		if ($error !== null) {
+			throw new \RuntimeException($error);
+		}
+
+		return $result ?? [];
+	}
+
+	public function executeInsert(string $queryName, array $parameters = []): array {
+		$insertId = null;
+		$affectedRows = null;
+		$error = null;
+		$completed = false;
+
+		$this->connector->executeInsert(
+			$queryName,
+			$parameters,
+			function(int $id, int $affected) use (&$insertId, &$affectedRows, &$completed) {
+				$insertId = $id;
+				$affectedRows = $affected;
+				$completed = true;
+			},
+			function($sqlError) use (&$error, &$completed, $queryName) {
+				$error = "INSERT query '$queryName' failed: " . $sqlError->getMessage();
+				$completed = true;
+			}
+		);
+
+		// Wait for the async operation to complete
+		while (!$completed) {
+			\pocketmine\Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 0.001);
+		}
+
+		if ($error !== null) {
+			throw new \RuntimeException($error);
+		}
+
+		return [$insertId, $affectedRows];
+	}
+
+	public function executeChange(string $queryName, array $parameters = []): int {
+		$affectedRows = null;
+		$error = null;
+		$completed = false;
+
+		$this->connector->executeChange(
+			$queryName,
+			$parameters,
+			function(int $affected) use (&$affectedRows, &$completed) {
+				$affectedRows = $affected;
+				$completed = true;
+			},
+			function($sqlError) use (&$error, &$completed, $queryName) {
+				$error = "CHANGE query '$queryName' failed: " . $sqlError->getMessage();
+				$completed = true;
+			}
+		);
+
+		// Wait for the async operation to complete
+		while (!$completed) {
+			\pocketmine\Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 0.001);
+		}
+
+		if ($error !== null) {
+			throw new \RuntimeException($error);
+		}
+
+		return $affectedRows ?? 0;
+	}
+
+	public function executeGeneric(string $queryName, array $parameters = []): bool {
+		$success = false;
+		$error = null;
+		$completed = false;
+
+		$this->connector->executeGeneric(
+			$queryName,
+			$parameters,
+			function() use (&$success, &$completed) {
+				$success = true;
+				$completed = true;
+			},
+			function($sqlError) use (&$error, &$completed, $queryName) {
+				$error = "GENERIC query '$queryName' failed: " . $sqlError->getMessage();
+				$completed = true;
+			}
+		);
+
+		// Wait for the async operation to complete
+		while (!$completed) {
+			\pocketmine\Server::getInstance()->getTickSleeper()->sleepUntil(microtime(true) + 0.001);
+		}
+
+		if ($error !== null) {
+			throw new \RuntimeException($error);
+		}
+
+		return $success;
 	}
 
 	public function close(): void {

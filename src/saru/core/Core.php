@@ -35,7 +35,7 @@ class Core extends PluginBase {
     public array $translations = [];
 	public array $availableLanguages = [];
 
-	private ?IProvider $provider = null;
+	private ?IProvider $provider;
 
 	public function onLoad() : void {
 		self::setInstance($this);
