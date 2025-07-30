@@ -45,10 +45,7 @@ class EventListener implements  Listener {
 		self::$target[$uuid] = $player->getDisplayName();
 
 		$event->setJoinMessage("");
-		$player->createPlayerInDatabase();
-
-		// Adding permissions to player, because at this point, even if he's new, a rank will be assigned
-		$player->addPermissions();
+		$player->initPlayer();
 	}
 
 	public function onProjectileHit(ProjectileHitEvent $event) : void {
@@ -112,7 +109,7 @@ class EventListener implements  Listener {
 		}
 
 		// Format de chat normal
-		$event->setFormatter($player->getChatFormat($message));
+		$event->setFormatter($player->getChatFormat());
 	}
 
 	public function onQuit(PlayerQuitEvent $event) : void {
