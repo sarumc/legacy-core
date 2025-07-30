@@ -14,7 +14,7 @@
 	"CMD_LOBBY_TRANSFER": "§bHoku§b » §fVous avez été transféré au lobby avec succès !",
 
 	"CMD_PING_USAGE": "/ping",
-	"CMD_PING_YOURS": "\"Votre latence s'élève à % ms\"",
+	"CMD_PING_YOURS": "Votre latence s'élève à % ms",
 	"CMD_PING_THEIR": "La latence de % est actuellement de % ms",
 
 	"CMD_PM_USAGE": "/msg <destinataire> (message)",
