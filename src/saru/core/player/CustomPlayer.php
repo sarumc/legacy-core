@@ -79,7 +79,7 @@ final class CustomPlayer extends Player {
 
 	public function sendMessage(Translatable|string $message, array $params = []): void {
 		if (is_string($message) && $message === strtoupper($message)) {
-			$message = Core::getInstance()->getTranslations()[$this->lang][$message] ?? $message;
+			$message = Core::getInstance()->getTranslations()[$this->getLang()][$message] ?? $message;
 			if (is_array($params)) {
 				foreach ($params as $key => $value) {
 					$message = preg_replace("/%/", $value, $message, 1);
