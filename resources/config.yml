@@ -7,7 +7,7 @@ database:
   mysql:
     host: "0.0.0.0"
     username: "saru"
-    password: "pass"
+    password: "root"
     schema: "saru_db_mc"
     port: 3306
 
