@@ -46,6 +46,9 @@ class EventListener implements  Listener {
 
 		$event->setJoinMessage("");
 		$player->createPlayerInDatabase();
+
+		// Adding permissions to player, because at this point, even if he's new, a rank will be assigned
+		$player->addPermissions();
 	}
 
 	public function onProjectileHit(ProjectileHitEvent $event) : void {

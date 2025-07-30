@@ -30,6 +30,8 @@ use pocketmine\network\mcpe\protocol\SetScorePacket;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
+use pocketmine\player\chat\ChatFormatter;
+use pocketmine\player\chat\LegacyRawChatFormatter;
 use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
@@ -114,6 +116,7 @@ final class CustomPlayer extends Player {
 
 	public function addPermissions(array $supplements = []) : void {
 		$rank = $this->getRank();
+		var_dump($rank);
 		$permissions = $rank->getPermissions();
 
 		if (!empty($supplements)) {
@@ -191,11 +194,16 @@ final class CustomPlayer extends Player {
 		$this->teleport(new Position($position->getX(), $position->getY(), $position->getZ(), $world), 0, 0);
 	}
 
-	public function getChatFormat(string $message): string {
+	public function getChatFormat(): ChatFormatter {
 		$rank = $this->getRank();
-		$color = $rank !== null ? $rank->getColor() : TextFormat::GRAY;
 
-		return "{$color}[{$this->getName()}]" . TextFormat::RESET . " » {$message}";
+		if ($rank === ERank::RANK_GUEST) {
+			$format = "[{%0}] » {%1}";
+		} else {
+			$format = "{$rank->getColor()}[{$rank->getDisplayName()}] [{%0}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{%1}";
+		}
+
+		return new LegacyRawChatFormatter($format);
 	}
 
 	public function createPlayerInDatabase(): void {
@@ -209,7 +217,7 @@ final class CustomPlayer extends Player {
 		}
 
 		// Create the player record
-		[$insertId, $affectedRows] = $this->provider->executeInsert("player.create.simple", [
+		$this->provider->executeInsert("player.create.simple", [
 			"uuid" => $this->getUUID(),
 			"name" => $this->getName(),
 		]);
@@ -290,26 +298,22 @@ final class CustomPlayer extends Player {
 		$this->lang = $lang;
 	}
 
-	public function getRank(): ?ERank {
+	public function getRank(): ERank {
 		if ($this->rank !== null) {
 			return $this->rank;
 		}
 
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
-			return null; // Default rank
+			return ERank::RANK_GUEST; // Default rank
 		}
 
 		$rows = $this->provider->executeSelect("player.role.select", [
 			"player_id" => (int)$playerId
 		]);
 
-		$rawRank = $data['rank'] ?? null;
-		if ($rawRank !== null) {
-			$this->rank = ERank::from($rawRank);
-		} else {
-			$this->rank = null;
-		}
+		$rawRank = $rows[0]['role'] ?? ERank::RANK_GUEST->value;
+		$this->rank = ERank::from($rawRank);
 
 		return $this->rank;
 	}

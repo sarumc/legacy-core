@@ -23,10 +23,10 @@ declare(strict_types=1);
 
 namespace saru\core\player;
 
-use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\utils\TextFormat;
 
 enum ERank : string {
+	case RANK_GUEST = 'Guest';
 	case RANK_BOOSTER = 'Booster';
 	case RANK_PARTNER = 'Partner';
 	case RANK_VIP = 'VIP';
@@ -40,6 +40,7 @@ enum ERank : string {
 	public function getPermissions() : array
 	{
 		return match ($this) {
+			self::RANK_GUEST => [],
 			self::RANK_BOOSTER, self::RANK_MVP, self::RANK_VIP => ["cape.command"],
 			self::RANK_PARTNER, self::RANK_MONKEY => ["disguise.command", "cape.command"],
 			self::RANK_HELPER => ["warn.command", "kick.command", "mute.command", "disguise.command", "cape.command", "bypass.chat"],
@@ -51,6 +52,8 @@ enum ERank : string {
 
 	public function getColor() : string {
 		return match($this) {
+			self::RANK_GUEST => TextFormat::GRAY,
+
 			self::RANK_BOOSTER => TextFormat::LIGHT_PURPLE,
 			self::RANK_PARTNER => TextFormat::DARK_PURPLE,
 
@@ -76,6 +79,8 @@ enum ERank : string {
 	// Might be util for a priority queue system
 	public function getHierarchyLevel(): int {
 		return match ($this) {
+			self::RANK_GUEST => -1,
+
 			self::RANK_BOOSTER => 0,
 			self::RANK_VIP => 1,
 			self::RANK_MVP => 2,
@@ -97,6 +102,6 @@ enum ERank : string {
 	}
 
 	public function getDisplayName() : string {
-		return ucfirst(strtolower($this->name));
+		return $this->value;
 	}
 }
