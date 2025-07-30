@@ -26,6 +26,7 @@ namespace saru\core\command\lists\player;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
+use pocketmine\Server;
 use saru\core\Core;
 use saru\core\game\GameAPI;
 use saru\core\player\CustomPlayer;
@@ -51,15 +52,14 @@ class LobbyCommand extends BaseCommand {
 			return;
 		}
 
-		$playerLang = $sender->getLang();
 		$playerIp = $sender->getNetworkSession()->getIp();
-		$playerGeo = Internet::getGeolocalisation($playerIp);
+		$playerGeo = Internet::getGeolocation($playerIp);
 
 		$bestServer = null;
 		$bestPing = PHP_INT_MAX;
 
 		foreach ($lobbyServers as $server) {
-			if (isset($server->region) && $server->region !== $playerGeo['country']) {
+			if (isset($server->region) && $server->region !== $playerGeo) {
 				continue;
 			}
 
@@ -74,7 +74,7 @@ class LobbyCommand extends BaseCommand {
 
 		if ($bestServer === null) {
 			$sender->sendMessage("CMD_LOBBY_NO_BEST_SERVER");
-			$sender->transfer("0.0.0.0"); // 19132 is set by default as port in transfer function
+			$sender->transfer(Server::getInstance()->getIp()); // 19132 is set by default as port in transfer function
 
 			return;
 		}
