@@ -242,8 +242,13 @@ final class CustomPlayer extends Player {
 				"player_id" => $insertId
 			]);
 		} else {
+			$playerId = $this->getPlayerId();
+			if ($playerId === null) {
+				return;
+			}
+
 			$this->provider->executeChange("player.last_login.update", [
-				"player_id" => $this->getPlayerID(),
+				"player_id" => (int)$playerId,
 			]);
 
 			$this->addPermissions();
@@ -340,12 +345,16 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
+		$this->removePermissions();
+
+		// Administrate new rank
 		$this->provider->executeChange("player.role.update", [
 			"player_id" => (int)$playerId,
 			"role" => $rank->value
 		]);
 
 		$this->rank = $rank;
+		$this->addPermissions();
 	}
 
 	public function getBananas(): int {
