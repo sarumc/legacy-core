@@ -72,4 +72,19 @@ final class Internet {
 			return false;
 		}
 	}
+
+	public static function getGeolocation(string $ip) : string {
+		$query = @unserialize(file_get_contents("http://ip-api.com/php/". $ip));
+		if ($query["status"] === "success") {
+			$cc = strtolower($query["countryCode"]);
+			if (in_array($cc, ["en", "us"])) {
+				return "en";
+
+			} else if (in_array($cc, ["fr", "be", "lu", "ca"])) {
+				return "fr";
+			}
+		}
+
+		return "fr";
+	}
 }
