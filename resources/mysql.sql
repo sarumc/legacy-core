@@ -73,6 +73,11 @@ UPDATE player SET role = :role WHERE player_id = :player_id;
 SELECT role FROM player WHERE player_id = :player_id;
 -- #}
 
+-- #{ player.last_login.update
+-- # :player_id int
+UPDATE player SET last_login = CURRENT_TIMESTAMP WHERE player_id = :player_id
+-- #}
+
 -- #{ player.bananas.select
 -- # :player_id int
 SELECT banana FROM player WHERE player_id = :player_id;
