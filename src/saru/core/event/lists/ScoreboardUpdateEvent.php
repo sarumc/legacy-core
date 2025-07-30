@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace hoku\core\events\misc;
+namespace saru\core\event\lists;
 
-use hoku\core\events\Event;
+use saru\core\Event;
 use saru\core\player\CustomPlayer;
 
 class ScoreboardUpdateEvent extends Event{

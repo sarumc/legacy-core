@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace hoku\core\events;
+namespace saru\core\event;
 
 abstract class Event extends \pocketmine\event\Event {
 
