@@ -6,10 +6,21 @@ namespace saru\core\network;
 
 use raklib\server\Server;
 use saru\core\Core;
-use saru\core\database\QueryManager;
 use saru\core\player\CustomPlayer;
 
 class Network {
+
+	public static function getAveragePingForServer(string $server) : int {
+		$players = Network::getOnlinePlayers();
+		if (count($players) === 0) return 0;
+
+		$totalPing = 0;
+		foreach ($players as $player) {
+			$totalPing += $player->getNetworkSession()->getPing();
+		}
+
+		return (int) ($totalPing / count($players));
+	}
 
     /**
      * Searches for an online player by prefix across all servers (lobby and docker servers).
@@ -63,26 +74,13 @@ class Network {
 
 	public static function getOnlinePlayers(): array
 	{
+		// ToDo : wait to have gameAPI
 		return Core::getInstance()->getServer()->getOnlinePlayers();
-		// same here as getOnlinePlayerByPrefix()
-		// ToDO : have to wait for gameAPI
 	}
 
 	public static function getOfflinePlayerInformations(string $name) : array {
-		$row = Core::getInstance()->getProvider()->execute(QueryManager::get("player.offline"), [
+		return Core::getInstance()->getProvider()->execute("player.offline", [
 			"name" => $name
-		])[0] ?? null;
-
-		if ($row === null) return [];
-		return [
-			"player_id" => $row['player_id'],
-			"uuid" => $row['uuid'],
-			"name" => $name,
-			"role" => $row['role'],
-			"last_login" => $row['last_login'],
-			"lang" => $row['lang'],
-			"banana" => $row['banana'],
-			"host" => $row['host']
-		];
+		])[0] ?? [];
 	}
 }

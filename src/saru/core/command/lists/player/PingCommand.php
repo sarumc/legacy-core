@@ -26,7 +26,9 @@ namespace saru\core\command\lists\player;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
+use pocketmine\Server;
 use pocketmine\utils\TextFormat;
+use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 
 class PingCommand extends BaseCommand {
@@ -38,7 +40,7 @@ class PingCommand extends BaseCommand {
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
 	{
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
+			$sender->sendMessage(["ERROR", "CMD_DEFAULT_NOT_PLAYER"]);
 			return;
 		}
 
@@ -61,19 +63,23 @@ class PingCommand extends BaseCommand {
 
 		$player = $this->plugin->getServer()->getPlayerByPrefix($args[0]);
 		if (!($player instanceof CustomPlayer)) {
-			$sender->sendMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
+			$sender->sendMessage(["ERROR", "CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS"]);
 			return null;
 		}
 
 		return $player;
 	}
 
-	// maybe need a conf or some maths, calculating ping
-	private function formatPing(int $ping) : string {
-		return match(true) {
-			$ping < 100 => TextFormat::GREEN . $ping,
-			$ping < 300 => TextFormat::GOLD . $ping,
-			default => TextFormat::RED . $ping
+	private function formatPing(int $ping): string {
+		$averagePing = Network::getAveragePingForServer(Server::getInstance()->getIp());
+
+		$goodThreshold = (int) ($averagePing * 0.75);  // 75% de la moyenne = vert
+		$warnThreshold = (int) ($averagePing * 1.25);  // 125% = rouge au-delà
+
+		return match (true) {
+			$ping <= $goodThreshold => TextFormat::GREEN . $ping,
+			$ping <= $warnThreshold => TextFormat::GOLD . $ping,
+			default => TextFormat::RED . $ping,
 		};
 	}
 }
