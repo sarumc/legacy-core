@@ -38,7 +38,8 @@ GROUP BY p.player_id;
 -- #{ player.create.simple
 -- # :uuid string
 -- # :name string
-INSERT INTO player (uuid, name) VALUES (:uuid, :name);
+-- # :lang string
+INSERT INTO player (uuid, name, lang) VALUES (:uuid, :name, :lang);
 -- #}
 
 -- #{ player.create.stats
