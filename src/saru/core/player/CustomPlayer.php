@@ -77,17 +77,32 @@ final class CustomPlayer extends Player {
 		return $this->getUniqueId()->toString();
 	}
 
-	public function sendMessage(Translatable|string $message, array $params = []): void {
-		if (is_string($message) && $message === strtoupper($message)) {
-			$message = Core::getInstance()->getTranslations()[$this->getLang()][$message] ?? $message;
-			if (is_array($params)) {
-				foreach ($params as $key => $value) {
-					$message = preg_replace("/%/", $value, $message, 1);
-				}
+	public function sendMessage(Translatable|array|string $message, array $params = []): void {
+		$lang = $this->getLang();
+		$translations = Core::getInstance()->getTranslations()[$lang] ?? [];
+
+		if ($message instanceof Translatable) {
+			parent::sendMessage($message);
+			return;
+		}
+
+		$messageParts = is_array($message) ? $message : [$message];
+		$text = "";
+
+		foreach ($messageParts as $key) {
+			if (is_string($key) && strtoupper($key) === $key) {
+				$text .= ($translations[$key] ?? $key) . " ";
+			} else {
+				$text .= $key . " ";
 			}
 		}
 
-		parent::sendMessage($message);
+		$text = trim($text);
+		foreach ($params as $value) {
+			$text = preg_replace("/%/", (string) $value, $text, 1);
+		}
+
+		parent::sendMessage($text);
 	}
 
 	public function sendSound(string $name, float $volume = 0.5) : void {
@@ -116,7 +131,6 @@ final class CustomPlayer extends Player {
 
 	public function addPermissions(array $supplements = []) : void {
 		$rank = $this->getRank();
-		var_dump($rank);
 		$permissions = $rank->getPermissions();
 
 		if (!empty($supplements)) {
@@ -206,32 +220,32 @@ final class CustomPlayer extends Player {
 		return new LegacyRawChatFormatter($format);
 	}
 
-	public function createPlayerInDatabase(): void {
-		// Check if player already exists
+	public function initPlayer(): void {
 		$rows = $this->provider->executeSelect("player.check", [
 			"uuid" => $this->getUUID()
 		]);
 
-		if (!empty($rows) && $rows[0]["count"] > 0) {
-			return; // Player already exists
+		if (empty($rows)) {
+			[$insertId, $affectedRows] = $this->provider->executeInsert("player.create.simple", [
+				"uuid" => $this->getUUID(),
+				"name" => $this->getName(),
+			]);
+
+			$this->playerId = (string)$insertId;
+			$this->provider->executeInsert("player.create.stats", [
+				"player_id" => $insertId
+			]);
+
+			$this->provider->executeInsert("player.create.link", [
+				"player_id" => $insertId
+			]);
+		} else {
+			$this->provider->executeChange("player.last_login.update", [
+				"player_id" => $this->getPlayerID(),
+			]);
+
+			$this->addPermissions();
 		}
-
-		// Create the player record
-		$this->provider->executeInsert("player.create.simple", [
-			"uuid" => $this->getUUID(),
-			"name" => $this->getName(),
-		]);
-
-		$this->playerId = (string)$insertId;
-
-		// Create associated records
-		$this->provider->executeInsert("player.create.stats", [
-			"player_id" => $insertId
-		]);
-
-		$this->provider->executeInsert("player.create.link", [
-			"player_id" => $insertId
-		]);
 	}
 
 	public function getSummary(): ?array {
