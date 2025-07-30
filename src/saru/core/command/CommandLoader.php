@@ -31,8 +31,6 @@ final class CommandLoader {
 
             new DisguiseCommand($plugin, "disguise", "Disguise yourself as another player."),
             new UnDisguiseCommand($plugin, "undisguise", "Remove your disguise."),
-
-			// new RulesCommand($plugin, "rules", "Retrieve the rules of the server in a written book.")
         ]);
     }
 
