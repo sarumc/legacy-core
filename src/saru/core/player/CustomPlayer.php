@@ -42,6 +42,7 @@ use saru\core\api\Scoreboard;
 use saru\core\Core;
 use saru\core\database\models\ban\Ban;
 use saru\core\database\provider\IProvider;
+use saru\core\utils\Internet;
 use saru\core\utils\Utils;
 use function str_replace;
 use function preg_replace;
@@ -229,6 +230,7 @@ final class CustomPlayer extends Player {
 			[$insertId, $affectedRows] = $this->provider->executeInsert("player.create.simple", [
 				"uuid" => $this->getUUID(),
 				"name" => $this->getName(),
+				"lang" => Internet::getGeolocation($this->getNetworkSession()->getIp())
 			]);
 
 			$this->playerId = (string)$insertId;
