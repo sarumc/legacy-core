@@ -304,10 +304,11 @@ final class CustomPlayer extends Player {
 			"player_id" => (int)$playerId
 		]);
 
-		if (!empty($rows)) {
-			$this->rank = ERank::from($rows[0]["role"]);
+		$rawRank = $data['rank'] ?? null;
+		if ($rawRank !== null) {
+			$this->rank = ERank::from($rawRank);
 		} else {
-			$this->rank = null; // Default rank
+			$this->rank = null;
 		}
 
 		return $this->rank;

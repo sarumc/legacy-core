@@ -62,9 +62,9 @@ final class Ban {
 
 	public static function fromArray(array $row): Ban {
 		return new self(
-			(int) 	 $row['id'],
+			(int) 	 $row['ban_id'],
 			(int)	 $row['player_id'],
-			(int)    $row['mod_id'],
+			(int)    $row['staff_id'],
 			(string) $row['type'],
 			new DateTime($row['expiration_date']),
 			new DateTime($row['created_at']),
