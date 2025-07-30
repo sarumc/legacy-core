@@ -24,12 +24,13 @@ declare(strict_types=1);
 namespace saru\core\command\lists\cosmetics;
 
 use CortexPE\Commando\args\RawStringArgument;
+use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
 use horus\utils\ChatUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
-use saru\core\command\args\TargetEnumArgument;
+use saru\core\command\args\RankArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 
@@ -38,7 +39,7 @@ class DisguiseCommand extends BaseCommand {
 	protected function prepare() : void
 	{
 		$this->registerArgument(0, new RawStringArgument("nickame", true));
-		$this->registerArgument(1, new TargetEnumArgument("target-skin", true));
+		$this->registerArgument(1, new TargetPlayerArgument(true));
 
 		$this->setPermission("disguise.command");
 	}
