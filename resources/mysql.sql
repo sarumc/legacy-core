@@ -14,7 +14,7 @@ SELECT * FROM player WHERE name = :name;
 
 -- #{ player.select.staffs
 -- # :nickname string
-SELECT * FROM player WHERE role >= 'Helper' AND name = :nickame
+SELECT 1 FROM player WHERE role >= 'Helper' AND name = :nickame
 -- #}
 
 -- #{ player.select.id
