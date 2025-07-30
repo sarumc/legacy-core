@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace saru\core\event\lists;
 
-use saru\core\Event;
+use saru\core\event\Event;
 use saru\core\player\CustomPlayer;
 
 class ScoreboardUpdateEvent extends Event{
