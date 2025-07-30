@@ -42,7 +42,7 @@ class PrivateMessageCommand extends BaseCommand {
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
+			$sender->sendMessage(["ERROR", "CMD_DEFAULT_NOT_PLAYER"]);
 			return;
 		}
 
@@ -55,12 +55,12 @@ class PrivateMessageCommand extends BaseCommand {
 		$target = $this->plugin->getServer()->getPlayerExact($targetName);
 
 		if (!$target instanceof CustomPlayer) {
-			$sender->sendMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
+			$sender->sendMessage(["ERROR", "CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS"]);
 			return;
 		}
 
 		if ($sender->getName() === $target->getName()) {
-			$sender->sendMessage("CMD_PM_SELF_MESSAGE");
+			$sender->sendMessage(["ERROR", "CMD_PM_SELF_MESSAGE"]);
 			return;
 		}
 
