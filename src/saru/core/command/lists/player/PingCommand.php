@@ -49,11 +49,11 @@ class PingCommand extends BaseCommand {
 		$pingFormatted = $this->formatPing($ping);
 
 		if ($player === $sender) {
-			$sender->sendMessage("CMD_PING_YOURS", [$pingFormatted]);
+			$sender->sendMessage(["INFO", "CMD_PING_YOURS"], [$pingFormatted]);
 			return;
 		}
 
-		$sender->sendMessage("CMD_PING_THEIR", [$player->getDisplayName(), $pingFormatted]);
+		$sender->sendMessage(["INFO", "CMD_PING_THEIR"], [$player->getDisplayName(), $pingFormatted]);
 	}
 
 	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
