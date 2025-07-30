@@ -98,10 +98,8 @@ class EventListener implements  Listener {
 				}
 				$targetRank = $p->getRank();
 				if ($targetRank?->isStaff()) {
-					$p->sendMessage("§9[§cStaffChat§9] §b: " .
-						TextFormat::BLUE . "[" . ($rank?->getDisplayName() ?? "Guest") . "] " .
-						($rank?->getColor() ?? TextFormat::GRAY) . $name .
-						TextFormat::RESET . TextFormat::AQUA . " » §f{$message}"
+					$p->sendMessage("§9[StaffChat] §7: " .
+						"{$rank->getColor()}[{$rank->getDisplayName()}] [{$name}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{$message}"
 					);
 				}
 			}
