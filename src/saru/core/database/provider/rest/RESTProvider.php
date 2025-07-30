@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\database\provider\rest;
 
 use CurlHandle;
+use saru\core\database\Promise;
 use saru\core\database\provider\Provider;
 
 class RESTProvider extends Provider {
@@ -48,28 +49,43 @@ class RESTProvider extends Provider {
 		return $this->connection !== null;
 	}
 
-	public function execute(string $query, array $parameters = [], string $method = 'POST') : mixed {
-		$url = $this->host . ':' . $this->port . $query;
+	public function execute(string $query, array $parameters = [], string $method = 'POST'): Promise {
+		return new Promise(function (callable $resolve, callable $reject) use ($query, $parameters, $method) {
+			try {
+				$url = $this->host . ':' . $this->port . $query;
 
-		curl_setopt($this->connection, CURLOPT_URL, $url);
+				$ch = curl_init();
+				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+				curl_setopt($ch, CURLOPT_HTTPHEADER, [
+					'Content-Type: application/json',
+					'Authorization: Bearer ' . $this->apiKey
+				]);
 
-		if (strtoupper($method) === 'GET') {
-			curl_setopt($this->connection, CURLOPT_HTTPGET, true);
-			if (!empty($parameters)) {
-				$url .= '?' . http_build_query($parameters);
-				curl_setopt($this->connection, CURLOPT_URL, $url);
+				if (strtoupper($method) === 'GET') {
+					if (!empty($parameters)) {
+						$url .= '?' . http_build_query($parameters);
+					}
+					curl_setopt($ch, CURLOPT_URL, $url);
+					curl_setopt($ch, CURLOPT_HTTPGET, true);
+				} else {
+					curl_setopt($ch, CURLOPT_URL, $url);
+					curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
+					curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($parameters));
+				}
+
+				$response = curl_exec($ch);
+				if (curl_errno($ch)) {
+					throw new \RuntimeException('cURL error: ' . curl_error($ch));
+				}
+
+				curl_close($ch);
+
+				$data = json_decode($response, true);
+				$resolve($data);
+			} catch (\Throwable $e) {
+				$reject($e);
 			}
-		} else {
-			curl_setopt($this->connection, CURLOPT_CUSTOMREQUEST, strtoupper($method));
-			curl_setopt($this->connection, CURLOPT_POSTFIELDS, json_encode($parameters));
-		}
-
-		$response = curl_exec($this->connection);
-		if (curl_errno($this->connection)) {
-			throw new \RuntimeException('cURL error: ' . curl_error($this->connection));
-		}
-
-		return json_decode($response, true);
+		});
 	}
 
 	public function reconnect() : bool {
