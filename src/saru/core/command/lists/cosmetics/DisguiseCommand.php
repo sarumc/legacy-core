@@ -13,6 +13,7 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\Utils;
 
 class DisguiseCommand extends BaseCommand {
 
@@ -33,13 +34,8 @@ class DisguiseCommand extends BaseCommand {
 			return;
 		}
 
-		if (!isset($args[0], $args[1])) {
-			$this->sendError(BaseCommand::ERR_INSUFFICIENT_ARGUMENTS);
-			return;
-		}
-
-		$nickname = $args[0];
-		$targetName = $args[1];
+		$nickname = $args["nickname"] ?? $sender->getName();
+		$targetName = $args["player"] ?? $sender->getName();
 
 		if (ChatUtils::isBanword($nickname)) {
 			$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
@@ -52,7 +48,9 @@ class DisguiseCommand extends BaseCommand {
 			return;
 		}
 
-		if ($target->getRank()->isStaff()) {
+
+
+		if (Utils::isNameOwnedByAnyStaff($nickname)) {
 			$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
 			return;
 		}

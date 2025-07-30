@@ -12,6 +12,11 @@ SELECT COUNT(*) as count FROM player WHERE uuid = :uuid;
 SELECT * FROM player WHERE name = :name;
 -- #}
 
+-- #{ player.select.staffs
+-- # :nickname string
+SELECT * FROM player WHERE role >= 'Helper' AND name = :nickame
+-- #}
+
 -- #{ player.select.id
 -- # :uuid string
 SELECT player_id FROM player WHERE uuid = :uuid;

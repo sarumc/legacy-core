@@ -25,6 +25,7 @@ namespace saru\core\utils;
 
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
+use saru\core\Core;
 use saru\core\player\CustomPlayer;
 use function in_array;
 
@@ -70,5 +71,13 @@ final class Utils {
 		}
 
 		return true;
+	}
+
+	public static function isNameOwnedByAnyStaff(string $name) : bool {
+		$results = Core::getInstance()->getProvider()->executeSelect("player.select.staffs", [
+			"nickname" => $name,
+		]);
+
+		return !empty($results);
 	}
 }
