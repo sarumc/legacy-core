@@ -33,7 +33,7 @@ use function in_array;
  * Utility class containing helpful methods for various operations.
  * Provides static methods for commonly used functionalities.
  */
-final class Utils {
+final class PlayerUtils {
 
 	/**
 	 * Checks whether a sanction can be applied by a moderator on a given target.
