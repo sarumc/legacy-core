@@ -23,9 +23,9 @@
 	"CMD_PM_RECEIVED": "§b[% -> ME] §f%",
 
 	"CMD_DIGUISE_INVALID_NICKNAME": "§cErreur§b » §cVous ne pouvez pas vous renommer ainsi.",
-	"CMD_DISGUISE_SUCCESS": "§9(!) §b» §fVous êtes maintenant sous couverture !",
+	"CMD_DISGUISE_SUCCESS": "Vous êtes maintenant sous couverture !",
 
-	"CMD_UNDISGUISE_SUCCESS": "§9(!) §b» §fVotre couverture prend fin...",
+	"CMD_UNDISGUISE_SUCCESS": "Votre couverture prend fin...",
 
 	"LANG_FRENCH": "Français",
 	"LANG_ENGLISH": "Anglais",
