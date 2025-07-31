@@ -19,12 +19,11 @@ class UnDisguiseCommand extends BaseCommand {
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_NOT_PLAYER"]);
 			return;
 		}
 
 		if (!$sender->hasPermission("disguise.command")) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_MISSING_PERMISSION"]);
+			$sender->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
 
@@ -40,6 +39,6 @@ class UnDisguiseCommand extends BaseCommand {
 			$sender->sendSkin(Server::getInstance()->getOnlinePlayers());
 		}
 
-		$sender->sendMessage(["INFO", "CMD_UNDIGUISE_SUCCESS"]);
+		$sender->sendLocalizedMessage("CMD_UNDISGUISE_SUCCESS");
 	}
 }

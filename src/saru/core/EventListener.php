@@ -77,14 +77,13 @@ class EventListener implements  Listener {
 
 		if (!$player instanceof CustomPlayer )return;
 
-		$name = $player->getDisplayName();
+		$nickname = $player->getDisplayName();
 		$rank = $player->getRank();
 
 		// Nickname case
-		if ($name !== $player->getName()) {
-			$formatter = new StandardChatFormatter();
-			$formatter->format(TextFormat::DARK_GRAY . $name, TextFormat::AQUA . " » §f{$message}");
-			$event->setFormatter($formatter);
+		if ($nickname !== $player->getName()) {
+			$event->setFormatter($player->getDisguiseChatFormat());
+			return;
 		}
 
 		// Staff chat
@@ -99,7 +98,7 @@ class EventListener implements  Listener {
 				$targetRank = $p->getRank();
 				if ($targetRank?->isStaff()) {
 					$p->sendMessage("§9[StaffChat] §7: " .
-						"{$rank->getColor()}[{$rank->getDisplayName()}] [{$name}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{$message}"
+						"{$rank->getColor()}[{$rank->getDisplayName()}] [{$player->getName()}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{$message}"
 					);
 				}
 			}

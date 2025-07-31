@@ -42,12 +42,11 @@ class PrivateMessageCommand extends BaseCommand {
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_NOT_PLAYER"]);
 			return;
 		}
 
 		if (!isset($args[0]) || count($args) < 2) {
-			$sender->sendMessage("CMD_PM_USAGE");
+			$sender->sendErrorMessage("CMD_PM_USAGE");
 			return;
 		}
 
@@ -55,12 +54,12 @@ class PrivateMessageCommand extends BaseCommand {
 		$target = $this->plugin->getServer()->getPlayerExact($targetName);
 
 		if (!$target instanceof CustomPlayer) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS"]);
+			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 			return;
 		}
 
 		if ($sender->getName() === $target->getName()) {
-			$sender->sendMessage(["ERROR", "CMD_PM_SELF_MESSAGE"]);
+			$sender->sendErrorMessage("CMD_PM_SELF_MESSAGE");
 			return;
 		}
 
@@ -68,9 +67,9 @@ class PrivateMessageCommand extends BaseCommand {
 		self::$last[$sender->getName()] = $target->getName();
 		self::$last[$target->getName()] = $sender->getName();
 
-		$target->sendMessage("CM_PM_RECEIVED", [$sender->getName(), $message]);
+		$target->sendLocalizedMessage("CM_PM_RECEIVED", params: [$sender->getName(), $message]);
 		$target->sendSound("note.bell", 100); // ToDo : check settings before sending
 
-		$sender->sendMessage("CM_PM_RECEIVED", [$sender->getName(), $message]);
+		$sender->sendLocalizedMessage("CM_PM_RECEIVED", params: [$sender->getName(), $message]);
 	}
 }

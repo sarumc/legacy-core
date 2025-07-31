@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
 
+use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
@@ -35,12 +36,12 @@ class PingCommand extends BaseCommand {
 
 	protected function prepare() : void {
 		$this->setPermission(DefaultPermissions::ROOT_USER);
+		$this->registerArgument(0, new TargetPlayerArgument(true));
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
 	{
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_NOT_PLAYER"]);
 			return;
 		}
 
@@ -51,19 +52,19 @@ class PingCommand extends BaseCommand {
 		$pingFormatted = $this->formatPing($ping);
 
 		if ($player === $sender) {
-			$sender->sendMessage(["INFO", "CMD_PING_YOURS"], [$pingFormatted]);
+			$sender->sendLocalizedMessage("CMD_PING_YOURS", params: [$pingFormatted]);
 			return;
 		}
 
-		$sender->sendMessage(["INFO", "CMD_PING_THEIR"], [$player->getDisplayName(), $pingFormatted]);
+		$sender->sendLocalizedMessage("CMD_PING_THEIR", params: [$player->getDisplayName(), $pingFormatted]);
 	}
 
 	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
 		if (empty($args)) return $sender;
 
-		$player = $this->plugin->getServer()->getPlayerByPrefix($args[0]);
+		$player = $this->plugin->getServer()->getPlayerByPrefix($args["player"]);
 		if (!($player instanceof CustomPlayer)) {
-			$sender->sendMessage(["ERROR", "CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS"]);
+			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 			return null;
 		}
 

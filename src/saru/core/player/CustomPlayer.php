@@ -43,7 +43,7 @@ use saru\core\Core;
 use saru\core\database\models\ban\Ban;
 use saru\core\database\provider\IProvider;
 use saru\core\utils\Internet;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 use function str_replace;
 use function preg_replace;
 
@@ -78,32 +78,27 @@ final class CustomPlayer extends Player {
 		return $this->getUniqueId()->toString();
 	}
 
-	public function sendMessage(Translatable|array|string $message, array $params = []): void {
+	public function sendErrorMessage(string $message, array $params = []) : void {
+		$this->sendLocalizedMessage($message, PlayerMessageType::ERROR, $params);
+	}
+
+	public function sendLocalizedMessage(string $message, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []): void {
 		$lang = $this->getLang();
 		$translations = Core::getInstance()->getTranslations()[$lang] ?? [];
 
-		if ($message instanceof Translatable) {
-			parent::sendMessage($message);
-			return;
+		// Get the translated type prefix and message
+		$typePrefix = $translations[$type->value] ?? $type->value;
+		$messageContent = $translations[$message] ?? $message;
+
+		// Combine type prefix with a message
+		$text = $typePrefix . " " . $messageContent;
+
+		// Parameter replacement
+		if (!empty($params)) {
+			$text = vsprintf(str_replace('%', '%s', $text), $params);
 		}
 
-		$messageParts = is_array($message) ? $message : [$message];
-		$text = "";
-
-		foreach ($messageParts as $key) {
-			if (is_string($key) && strtoupper($key) === $key) {
-				$text .= ($translations[$key] ?? $key) . " ";
-			} else {
-				$text .= $key . " ";
-			}
-		}
-
-		$text = trim($text);
-		foreach ($params as $value) {
-			$text = preg_replace("/%/", (string) $value, $text, 1);
-		}
-
-		parent::sendMessage($text);
+		parent::sendMessage(trim($text));
 	}
 
 	public function sendSound(string $name, float $volume = 0.5) : void {
@@ -219,6 +214,11 @@ final class CustomPlayer extends Player {
 		}
 
 		return new LegacyRawChatFormatter($format);
+	}
+
+	public function getDisguiseChatFormat(): ChatFormatter {
+		$rank = ERank::RANK_GUEST;
+		return new LegacyRawChatFormatter("{$rank->getColor()}[{$rank->getDisplayName()}] [{$this->getDisplayName()}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{%1}");
 	}
 
 	public function initPlayer(): void {
@@ -354,7 +354,6 @@ final class CustomPlayer extends Player {
 		]);
 
 		$this->rank = $rank;
-		$this->addPermissions();
 	}
 
 	public function getBananas(): int {
@@ -497,7 +496,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		Utils::canApplySanction($mod, $this, "warn");
+		PlayerUtils::canApplySanction($mod, $this, "warn");
 		$this->provider->executeInsert("sanction.warn.apply", [
 			"player_id" => (int)$playerId,
 			"staff_id" => (int)$staffId,
@@ -572,7 +571,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		Utils::canApplySanction($mod, $this, "ban");
+		PlayerUtils::canApplySanction($mod, $this, "ban");
 		$this->provider->executeInsert("sanction.ban.apply", [
 			"player_id" => (int)$playerId,
 			"staff_id" => (int)$staffId,
@@ -609,7 +608,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		Utils::canApplySanction($mod, $this, "mute");
+		PlayerUtils::canApplySanction($mod, $this, "mute");
 		$this->provider->executeInsert("sanction.mute.apply", [
 			"player_id" => (int)$playerId,
 			"staff_id" => (int)$staffId,

@@ -13,7 +13,8 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\player\PlayerMessageType;
+use saru\core\utils\PlayerUtils;
 
 class DisguiseCommand extends BaseCommand {
 
@@ -25,12 +26,11 @@ class DisguiseCommand extends BaseCommand {
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
 		if (!$sender instanceof CustomPlayer) {
-			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
 			return;
 		}
 
 		if (!$sender->hasPermission("disguise.command")) {
-			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			$sender->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
 
@@ -38,20 +38,18 @@ class DisguiseCommand extends BaseCommand {
 		$targetName = $args["player"] ?? $sender->getName();
 
 		if (ChatUtils::isBanword($nickname)) {
-			$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
+			$sender->sendErrorMessage("CMD_DIGUISE_INVALID_NICKNAME");
 			return;
 		}
 
 		$target = Network::getOnlinePlayerByPrefix($targetName);
 		if (!$target instanceof CustomPlayer) {
-			$sender->sendMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
+			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 			return;
 		}
 
-
-
-		if (Utils::isNameOwnedByAnyStaff($nickname)) {
-			$sender->sendMessage("CMD_DIGUISE_INVALID_NICKNAME");
+		if ($nickname !== $sender->getName() && PlayerUtils::isNameOwnedByAnyStaff($nickname)) {
+			$sender->sendErrorMessage("CMD_DIGUISE_INVALID_NICKNAME");
 			return;
 		}
 
@@ -60,6 +58,6 @@ class DisguiseCommand extends BaseCommand {
 		$sender->setSkin($target->getSkin());
 		$sender->sendSkin(Server::getInstance()->getOnlinePlayers());
 
-		$sender->sendMessage("CMD_DISGUISE_SUCCESS");
+		$sender->sendLocalizedMessage("CMD_DISGUISE_SUCCESS");
 	}
 }

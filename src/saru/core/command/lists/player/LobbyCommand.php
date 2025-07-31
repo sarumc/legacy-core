@@ -40,7 +40,6 @@ class LobbyCommand extends BaseCommand {
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
 		if (!($sender instanceof CustomPlayer)) {
-			$sender->sendMessage("CMD_DEFAULT_NOT_PLAYER");
 			return;
 		}
 
@@ -48,7 +47,7 @@ class LobbyCommand extends BaseCommand {
 		$lobbyServers = $gameApi->getLobbyServers();
 
 		if (empty($lobbyServers)) {
-			$sender->sendMessage("CMD_LOBBY_NO_SERVERS");
+			$sender->sendErrorMessage("CMD_LOBBY_NO_SERVERS");
 			return;
 		}
 
@@ -73,13 +72,13 @@ class LobbyCommand extends BaseCommand {
 		}
 
 		if ($bestServer === null) {
-			$sender->sendMessage("CMD_LOBBY_NO_BEST_SERVER");
+			$sender->sendLocalizedMessage("CMD_LOBBY_NO_BEST_SERVER");
 			$sender->transfer(Server::getInstance()->getIp()); // 19132 is set by default as port in transfer function
 
 			return;
 		}
 
 		$sender->transfer($bestServer->address);
-		$sender->sendMessage("CMD_LOBBY_TRANSFER_TO " . $bestServer->name);
+		$sender->sendLocalizedMessage("CMD_LOBBY_TRANSFER_TO", params: $bestServer->name);
 	}
 }
