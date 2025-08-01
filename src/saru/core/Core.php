@@ -28,6 +28,7 @@ use pocketmine\utils\SingletonTrait;
 use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
+use saru\core\database\provider\rest\RESTProvider;
 
 class Core extends PluginBase {
 	use SingletonTrait;
@@ -36,20 +37,21 @@ class Core extends PluginBase {
 	public array $availableLanguages = [];
 
 	private ?IProvider $provider;
+	private ?IProvider $orchestrator;
 
 	public function onLoad() : void {
 		self::setInstance($this);
 	}
 
 	public function onEnable() : void {
-        $this->initDatabase();
+        $this->initProviders();
         $this->loadTranslations();
 
         CommandLoader::loadCommands($this);
 		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
     }
 
-	private function initDatabase() : void {
+	private function initProviders() : void {
 		$this->saveDefaultConfig();
 
 		try {
@@ -58,10 +60,20 @@ class Core extends PluginBase {
 		} catch (\Exception $e) {
 			$this->getLogger()->error($e->getMessage());
 		}
+
+		try {
+			$this->orchestrator = new RestProvider("127.0.0.01", "", 8080);
+		} catch (\Exception $e) {
+			$this->getLogger()->error($e->getMessage());
+		}
 	}
 
 	public function getProvider() : ?IProvider {
 		return $this->provider;
+	}
+
+	public function getOrchestrator() : ?IProvider {
+		return $this->orchestrator;
 	}
 
     private function loadTranslations(): void {

@@ -35,78 +35,183 @@ class RESTProvider extends Provider {
 		private readonly string $host,
 		private readonly string $apiKey,
 		private readonly int $port = 80,
+		private readonly int $timeout = 30,
+		private readonly bool $useHttps = false
 	) {
 		parent::__construct();
+		$this->initConnection();
+	}
+
+	private function initConnection(): void {
 		$this->connection = curl_init();
-		curl_setopt($this->connection, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($this->connection, CURLOPT_HTTPHEADER, [
-			'Content-Type: application/json',
-			'Authorization: Bearer ' . $this->apiKey
+		if ($this->connection === false) {
+			throw new \RuntimeException('Failed to initialize cURL');
+		}
+
+		curl_setopt_array($this->connection, [
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_TIMEOUT => $this->timeout,
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_MAXREDIRS => 3,
+			CURLOPT_SSL_VERIFYPEER => $this->useHttps,
+			CURLOPT_SSL_VERIFYHOST => $this->useHttps ? 2 : 0,
+			CURLOPT_USERAGENT => 'SaruCore/1.0 REST Provider',
+			CURLOPT_HTTPHEADER => [
+				'Content-Type: application/json',
+				'Authorization: Bearer ' . $this->apiKey,
+				'Accept: application/json'
+			]
 		]);
 	}
 
-	public function getConnectionState() : bool {
+	public function getConnectionState(): bool {
 		return $this->connection !== null;
 	}
 
 	public function execute(string $query, array $parameters = [], string $method = 'POST'): Promise {
 		return new Promise(function (callable $resolve, callable $reject) use ($query, $parameters, $method) {
 			try {
-				$url = $this->host . ':' . $this->port . $query;
-
-				$ch = curl_init();
-				curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-				curl_setopt($ch, CURLOPT_HTTPHEADER, [
-					'Content-Type: application/json',
-					'Authorization: Bearer ' . $this->apiKey
-				]);
-
-				if (strtoupper($method) === 'GET') {
-					if (!empty($parameters)) {
-						$url .= '?' . http_build_query($parameters);
-					}
-					curl_setopt($ch, CURLOPT_URL, $url);
-					curl_setopt($ch, CURLOPT_HTTPGET, true);
-				} else {
-					curl_setopt($ch, CURLOPT_URL, $url);
-					curl_setopt($ch, CURLOPT_CUSTOMREQUEST, strtoupper($method));
-					curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($parameters));
-				}
-
-				$response = curl_exec($ch);
-				if (curl_errno($ch)) {
-					throw new \RuntimeException('cURL error: ' . curl_error($ch));
-				}
-
-				curl_close($ch);
-
-				$data = json_decode($response, true);
-				$resolve($data);
+				$result = $this->executeSync($query, $parameters, $method);
+				$resolve($result);
 			} catch (\Throwable $e) {
 				$reject($e);
 			}
 		});
 	}
 
-	public function reconnect() : bool {
-		$this->close();
-		$this->connection = curl_init();
-		curl_setopt($this->connection, CURLOPT_RETURNTRANSFER, true);
-		curl_setopt($this->connection, CURLOPT_HTTPHEADER, [
-			'Content-Type: application/json',
-			'Authorization: Bearer ' . $this->apiKey
-		]);
-		return $this->connection !== false;
+	public function executeSync(string $endpoint, array $parameters = [], string $method = 'POST'): mixed {
+		if (!$this->getConnectionState()) {
+			throw new \RuntimeException('REST provider connection not available');
+		}
+
+		$url = $this->buildUrl($endpoint);
+		$method = strtoupper($method);
+
+		// Create a new cURL handle for this request to avoid conflicts
+		$ch = curl_init();
+		if ($ch === false) {
+			throw new \RuntimeException('Failed to create cURL handle');
+		}
+
+		try {
+			$this->configureCurlHandle($ch, $url, $parameters, $method);
+
+			$response = curl_exec($ch);
+			if ($response === false) {
+				throw new \RuntimeException('cURL error: ' . curl_error($ch));
+			}
+
+			$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+			$this->validateHttpResponse($httpCode, $response, $endpoint);
+
+			return $this->parseResponse($response);
+		} finally {
+			curl_close($ch);
+		}
 	}
 
-	public function close() : void {
+	private function buildUrl(string $endpoint): string {
+		$protocol = $this->useHttps ? 'https' : 'http';
+		$endpoint = ltrim($endpoint, '/');
+		return "{$protocol}://{$this->host}:{$this->port}/{$endpoint}";
+	}
+
+	private function configureCurlHandle(CurlHandle $ch, string $url, array $parameters, string $method): void {
+		curl_setopt_array($ch, [
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_TIMEOUT => $this->timeout,
+			CURLOPT_CONNECTTIMEOUT => 10,
+			CURLOPT_FOLLOWLOCATION => true,
+			CURLOPT_MAXREDIRS => 3,
+			CURLOPT_SSL_VERIFYPEER => $this->useHttps,
+			CURLOPT_SSL_VERIFYHOST => $this->useHttps ? 2 : 0,
+			CURLOPT_USERAGENT => 'SaruCore/1.0 REST Provider',
+			CURLOPT_HTTPHEADER => [
+				'Content-Type: application/json',
+				'Authorization: Bearer ' . $this->apiKey,
+				'Accept: application/json'
+			]
+		]);
+
+		switch ($method) {
+			case 'GET':
+				if (!empty($parameters)) {
+					$url .= '?' . http_build_query($parameters);
+				}
+				curl_setopt($ch, CURLOPT_URL, $url);
+				curl_setopt($ch, CURLOPT_HTTPGET, true);
+				break;
+
+			case 'POST':
+				curl_setopt($ch, CURLOPT_URL, $url);
+				curl_setopt($ch, CURLOPT_POST, true);
+				if (!empty($parameters)) {
+					curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($parameters));
+				}
+				break;
+
+			case 'PUT':
+			case 'PATCH':
+			case 'DELETE':
+				curl_setopt($ch, CURLOPT_URL, $url);
+				curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+				if (!empty($parameters)) {
+					curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($parameters));
+				}
+				break;
+
+			default:
+				throw new \InvalidArgumentException("Unsupported HTTP method: {$method}");
+		}
+	}
+
+	private function validateHttpResponse(int $httpCode, string $response, string $endpoint): void {
+		if ($httpCode >= 400) {
+			$errorMessage = "HTTP {$httpCode} error for endpoint '{$endpoint}'";
+
+			$decoded = json_decode($response, true);
+			if (is_array($decoded) && isset($decoded['error'])) {
+				$errorMessage .= ": " . $decoded['error'];
+			} elseif (is_array($decoded) && isset($decoded['message'])) {
+				$errorMessage .= ": " . $decoded['message'];
+			}
+
+			throw new \RuntimeException($errorMessage);
+		}
+	}
+
+	private function parseResponse(string $response): mixed {
+		if (empty($response)) {
+			return null;
+		}
+
+		$decoded = json_decode($response, true);
+		if (json_last_error() !== JSON_ERROR_NONE) {
+			throw new \RuntimeException('Invalid JSON response: ' . json_last_error_msg());
+		}
+
+		return $decoded;
+	}
+
+	public function reconnect(): bool {
+		$this->close();
+		try {
+			$this->initConnection();
+			return $this->getConnectionState();
+		} catch (\Throwable) {
+			return false;
+		}
+	}
+
+	public function close(): void {
 		if ($this->connection !== null) {
 			curl_close($this->connection);
+			$this->connection = null;
 		}
 	}
 
 	public function __destruct() {
 		$this->close();
-		$this->connection = null;
 	}
 }

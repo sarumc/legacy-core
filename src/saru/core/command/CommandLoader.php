@@ -13,7 +13,7 @@ use saru\core\command\lists\player\PingCommand;
 use saru\core\command\lists\player\PrivateMessageCommand;
 use saru\core\command\lists\cosmetics\DisguiseCommand;
 use saru\core\command\lists\cosmetics\UnDisguiseCommand;
-use saru\core\command\lists\RulesCommand;
+use saru\core\command\lists\TestGameAPICommand;
 use saru\core\Core;
 use saru\core\player\ERank;
 
@@ -31,6 +31,8 @@ final class CommandLoader {
 
             new DisguiseCommand($plugin, "disguise", "Disguise yourself as another player."),
             new UnDisguiseCommand($plugin, "undisguise", "Remove your disguise."),
+
+			new TestGameAPICommand($plugin, "testgameapi", "Test your game api."),
         ]);
     }
 
