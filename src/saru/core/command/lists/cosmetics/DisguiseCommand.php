@@ -37,7 +37,7 @@ class DisguiseCommand extends BaseCommand {
 		$nickname = $args["nickname"] ?? $sender->getName();
 		$targetName = $args["player"] ?? $sender->getName();
 
-		if (ChatUtils::isBanword($nickname)) {
+		if (ChatUtils::isBannedWord($nickname)) {
 			$sender->sendErrorMessage("CMD_DIGUISE_INVALID_NICKNAME");
 			return;
 		}
