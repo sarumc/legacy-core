@@ -10,11 +10,12 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\EventListener;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\gamedata\CustomPermissions;
 
 class UnDisguiseCommand extends BaseCommand {
 
 	protected function prepare() : void {
-		$this->setPermission("disguise.command");
+		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
@@ -22,7 +23,7 @@ class UnDisguiseCommand extends BaseCommand {
 			return;
 		}
 
-		if (!$sender->hasPermission("disguise.command")) {
+		if (!$sender->hasPermission(CustomPermissions::DISGUISE_COMMAND->value)) {
 			$sender->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}

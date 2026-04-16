@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\player;
 
 use pocketmine\utils\TextFormat;
+use saru\core\utils\gamedata\CustomPermissions;
 
 enum ERank : string {
 	case RANK_GUEST = 'Guest';
@@ -37,17 +38,64 @@ enum ERank : string {
 	case RANK_TEAM = 'Team';
 	case RANK_ADMIN = 'Admin';
 
-	public function getPermissions() : array
-	{
-		return match ($this) {
+	public function getPermissions() : array {
+		$permissions = match ($this) {
 			self::RANK_GUEST => [],
-			self::RANK_BOOSTER, self::RANK_MVP, self::RANK_VIP => ["cape.command"],
-			self::RANK_PARTNER, self::RANK_MONKEY => ["disguise.command", "cape.command"],
-			self::RANK_HELPER => ["warn.command", "kick.command", "mute.command", "disguise.command", "cape.command", "bypass.chat"],
-			self::RANK_MODERATOR => ["warn.command", "kick.command", "mute.command", "ban.command", "disguise.command", "cape.command", "bypass.chat", "spy.command", "horus.alert", "alert.command"],
-			self::RANK_TEAM => ["disguise.command", "cape.command", "kick.command", "mute.command", "warn.command", "bypass.chat", "alert.command"],
-			self::RANK_ADMIN => ["rank.command", "user-info.command", "debug.command", "redem.command", "kick.command", "mute.command", "ban.command", "disguise.command", "cape.command", "bypass.chat", "spy.command", "chat.command", "horus.alert", "alert.command"],
+			self::RANK_BOOSTER, self::RANK_MVP, self::RANK_VIP => [
+				CustomPermissions::CAPE_COMMAND
+			],
+			self::RANK_PARTNER, self::RANK_MONKEY => [
+				CustomPermissions::DISGUISE_COMMAND,
+				CustomPermissions::CAPE_COMMAND
+			],
+			self::RANK_HELPER => [
+				CustomPermissions::WARN_COMMAND,
+				CustomPermissions::KICK_COMMAND,
+				CustomPermissions::MUTE_COMMAND,
+				CustomPermissions::DISGUISE_COMMAND,
+				CustomPermissions::CAPE_COMMAND,
+				CustomPermissions::BYPASS_CHAT
+			],
+			self::RANK_MODERATOR => [
+				CustomPermissions::WARN_COMMAND,
+				CustomPermissions::KICK_COMMAND,
+				CustomPermissions::MUTE_COMMAND,
+				CustomPermissions::BAN_COMMAND,
+				CustomPermissions::DISGUISE_COMMAND,
+				CustomPermissions::CAPE_COMMAND,
+				CustomPermissions::BYPASS_CHAT,
+				CustomPermissions::SPY_COMMAND,
+				CustomPermissions::HORUS_ALERT,
+				CustomPermissions::ALERT_COMMAND
+			],
+			self::RANK_TEAM => [
+				CustomPermissions::DISGUISE_COMMAND,
+				CustomPermissions::CAPE_COMMAND,
+				CustomPermissions::KICK_COMMAND,
+				CustomPermissions::MUTE_COMMAND,
+				CustomPermissions::WARN_COMMAND,
+				CustomPermissions::BYPASS_CHAT,
+				CustomPermissions::ALERT_COMMAND
+			],
+			self::RANK_ADMIN => [
+				CustomPermissions::RANK_COMMAND,
+				CustomPermissions::USER_INFO_COMMAND,
+				CustomPermissions::DEBUG_COMMAND,
+				CustomPermissions::REDEM_COMMAND,
+				CustomPermissions::KICK_COMMAND,
+				CustomPermissions::MUTE_COMMAND,
+				CustomPermissions::BAN_COMMAND,
+				CustomPermissions::DISGUISE_COMMAND,
+				CustomPermissions::CAPE_COMMAND,
+				CustomPermissions::BYPASS_CHAT,
+				CustomPermissions::SPY_COMMAND,
+				CustomPermissions::CHAT_COMMAND,
+				CustomPermissions::HORUS_ALERT,
+				CustomPermissions::ALERT_COMMAND
+			],
 		};
+
+		return array_map(fn(CustomPermissions $permission) : string => $permission->value, $permissions);
 	}
 
 	public function getColor() : string {

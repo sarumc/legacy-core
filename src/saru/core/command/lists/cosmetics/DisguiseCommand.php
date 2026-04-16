@@ -13,7 +13,7 @@ use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\player\PlayerMessageType;
+use saru\core\utils\gamedata\CustomPermissions;
 use saru\core\utils\PlayerUtils;
 
 class DisguiseCommand extends BaseCommand {
@@ -21,7 +21,7 @@ class DisguiseCommand extends BaseCommand {
 	protected function prepare(): void {
 		$this->registerArgument(0, new RawStringArgument("nickname", true));
 		$this->registerArgument(1, new TargetPlayerArgument(true));
-		$this->setPermission("disguise.command");
+		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
@@ -29,7 +29,7 @@ class DisguiseCommand extends BaseCommand {
 			return;
 		}
 
-		if (!$sender->hasPermission("disguise.command")) {
+		if (!$sender->hasPermission(CustomPermissions::DISGUISE_COMMAND->value)) {
 			$sender->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
