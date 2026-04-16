@@ -78,7 +78,7 @@ class Network {
 		return Core::getInstance()->getServer()->getOnlinePlayers();
 	}
 
-	public static function getOfflinePlayerInformations(string $name) : array {
+	public static function getOfflinePlayerInformation(string $name) : array {
 		return Core::getInstance()->getProvider()->execute("player.offline", [
 			"name" => $name
 		])[0] ?? [];

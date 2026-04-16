@@ -6,7 +6,11 @@
         {
             "name": "aldauge",
             "email": "alexis.dauge2004@gmail.com"
-        }
+        },
+		{
+			"name": "nathanpasdutout",
+			"email": "nathanbaudrier@gmail.com"
+		}
     ],
 	"autoload": {
 		"psr-4": {
@@ -22,6 +26,7 @@
         "ext-zlib": "*",
         "ext-curl": "*",
 		"ext-redis": "*",
-		"friendsofphp/php-cs-fixer": "^3.64"
+		"friendsofphp/php-cs-fixer": "^3.64",
+        "cortexpe/commando": "dev-master"
 	}
 }
