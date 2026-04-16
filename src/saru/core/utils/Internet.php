@@ -64,11 +64,9 @@ final class Internet {
 
 		if ($response !== false) {
 			$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-			curl_close($ch);
 
 			return $httpCode >= 200 && $httpCode < 400;
 		} else {
-			curl_close($ch);
 			return false;
 		}
 	}
