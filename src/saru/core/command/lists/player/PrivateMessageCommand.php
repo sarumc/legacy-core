@@ -26,8 +26,7 @@ namespace saru\core\command\lists\player;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
-use pocketmine\player\Player;
-use pocketmine\utils\TextFormat;
+use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 use function array_slice;
 use function count;
@@ -51,7 +50,7 @@ class PrivateMessageCommand extends BaseCommand {
 		}
 
 		$targetName = $args[0];
-		$target = $this->plugin->getServer()->getPlayerExact($targetName);
+		$target = Network::getOnlinePlayerByPrefix($targetName);
 
 		if (!$target instanceof CustomPlayer) {
 			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");

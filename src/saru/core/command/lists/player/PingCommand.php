@@ -62,7 +62,7 @@ class PingCommand extends BaseCommand {
 	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
 		if (empty($args)) return $sender;
 
-		$player = $this->plugin->getServer()->getPlayerByPrefix($args["player"]);
+		$player = Network::getOnlinePlayerByPrefix($args["player"]);
 		if (!($player instanceof CustomPlayer)) {
 			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
 			return null;
