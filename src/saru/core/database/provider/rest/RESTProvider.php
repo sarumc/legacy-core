@@ -94,21 +94,17 @@ class RESTProvider extends Provider {
 			throw new \RuntimeException('Failed to create cURL handle');
 		}
 
-		try {
-			$this->configureCurlHandle($ch, $url, $parameters, $method);
+		$this->configureCurlHandle($ch, $url, $parameters, $method);
 
-			$response = curl_exec($ch);
-			if ($response === false) {
-				throw new \RuntimeException('cURL error: ' . curl_error($ch));
-			}
-
-			$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-			$this->validateHttpResponse($httpCode, $response, $endpoint);
-
-			return $this->parseResponse($response);
-		} finally {
-			curl_close($ch);
+		$response = curl_exec($ch);
+		if ($response === false) {
+			throw new \RuntimeException('cURL error: ' . curl_error($ch));
 		}
+
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$this->validateHttpResponse($httpCode, $response, $endpoint);
+
+		return $this->parseResponse($response);
 	}
 
 	private function buildUrl(string $endpoint): string {
@@ -206,7 +202,6 @@ class RESTProvider extends Provider {
 
 	public function close(): void {
 		if ($this->connection !== null) {
-			curl_close($this->connection);
 			$this->connection = null;
 		}
 	}

@@ -8,7 +8,6 @@ use http\Exception\InvalidArgumentException;
 use poggit\libasynql\DataConnector;
 use poggit\libasynql\libasynql;
 use saru\core\Core;
-use saru\core\database\Promise;
 use saru\core\database\provider\Provider;
 
 final class MySQLProvider extends Provider {
