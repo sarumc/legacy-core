@@ -17,9 +17,7 @@ declare(strict_types=1);
 
 namespace saru\core\player;
 
-use pocketmine\command\CommandSender;
 use pocketmine\entity\Location;
-use pocketmine\lang\Translatable;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\OnScreenTextureAnimationPacket;
@@ -32,7 +30,6 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\chat\ChatFormatter;
 use pocketmine\player\chat\LegacyRawChatFormatter;
-use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
@@ -45,7 +42,6 @@ use saru\core\database\provider\IProvider;
 use saru\core\utils\Internet;
 use saru\core\utils\PlayerUtils;
 use function str_replace;
-use function preg_replace;
 
 final class CustomPlayer extends Player {
 
@@ -172,20 +168,20 @@ final class CustomPlayer extends Player {
 		if(!is_null($this->scoreboard)) {
 			$scoreboard = new SetDisplayObjectivePacket();
 
-			$scoreboard->displayName = $this->scoreboard->getDisplayName();
-			$scoreboard->objectiveName = $this->scoreboard->getObjectiveName();
-			$scoreboard->displaySlot = $this->scoreboard->getDisplaySlot();
-			$scoreboard->sortOrder = $this->scoreboard->getSortOrder();
-			$scoreboard->criteriaName = $this->scoreboard->getCriteriaName();
+			$scoreboard->displayName = $this->scoreboard->displayName;
+			$scoreboard->objectiveName = $this->scoreboard->objectiveName;
+			$scoreboard->displaySlot = $this->scoreboard->displaySlot;
+			$scoreboard->sortOrder = $this->scoreboard->sortOrder;
+			$scoreboard->criteriaName = $this->scoreboard->criteriaName;
 
 			$this->getNetworkSession()->sendDataPacket($scoreboard);
 
 			$scorePacket = new SetScorePacket();
 			$scorePacket->type = SetScorePacket::TYPE_CHANGE;
 
-			foreach ($this->scoreboard->getLines() as $index => $line) {
+			foreach ($this->scoreboard->lines as $index => $line) {
 				$entry = new ScorePacketEntry();
-				$entry->objectiveName = $this->scoreboard->getObjectiveName();
+				$entry->objectiveName = $this->scoreboard->objectiveName;
 				$entry->customName = $line;
 				$entry->score = $index + 1;
 				$entry->scoreboardId = $index + 1;

@@ -57,11 +57,10 @@ use function php_uname;
 class NetworkListener implements Listener {
 
 	private array $callbacks = [];
-	private Core $plugin;
 
-	public function __construct(Core $plugin) {
-		$this->plugin = $plugin;
-	}
+	public function __construct(
+		private readonly Core $plugin
+	) {}
 
 	/**
 	 * Handles the pre-login event for a player. Ensures that only whitelisted players are allowed

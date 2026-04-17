@@ -1,13 +1,13 @@
 <?php
 
 /*
- *      _______  _______  ______    __   __
- *     |       ||   _   ||    _ |  |  | |  |
- *     |  _____||  |_|  ||   | ||  |  | |  |
- *     | |_____ |       ||   |_||_ |  |_|  |
- *     |_____  ||       ||    __  ||       |
- *      _____| ||   _   ||   |  | ||       |
- *     |_______||__| |__||___|  |_||_______|
+ * _______  _______  ______    __   __
+ * |       ||   _   ||    _ |  |  | |  |
+ * |  _____||  |_|  ||   | ||  |  | |  |
+ * | |_____ |       ||   |_||_ |  |_|  |
+ * |_____  ||       ||    __  ||       |
+ * _____| ||   _   ||   |  | ||       |
+ * |_______||__| |__||___|  |_||_______|
  *
  * Project made by SaruTeam for PocketMine-MP servers
  * License: GNU Lesser General Public License v3.0 or later
@@ -25,59 +25,14 @@ namespace saru\core\database\models\warn;
 
 use DateTime;
 
-final class Warn {
-
-	private int $id;
-	private int $playerId;
-	private int $modId;
-	private string $reason;
-	private string $type;
-	private DateTime $issuedAt;
+final readonly class Warn {
 
 	public function __construct(
-		int $id,
-		int $playerId,
-		int $modId,
-		string $type,
-		DateTime $issuedAt,
-		?string $reason = 'No reason provided'
-	) {
-		$this->id = $id;
-		$this->playerId = $playerId;
-		$this->modId = $modId;
-		$this->type = $this->validateType($type);
-		$this->issuedAt = $issuedAt;
-		$this->reason = $reason;
-	}
-
-	private function validateType(string $type) : string {
-		if (!EWarnType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid warn type: $type");
-		}
-		return $type;
-	}
-
-	public function getId() : int {
-		return $this->id;
-	}
-
-	public function getPlayerId() : int {
-		return $this->playerId;
-	}
-
-	public function getModId() : int {
-		return $this->modId;
-	}
-
-	public function getType() : string {
-		return $this->type;
-	}
-
-	public function getReason() : string {
-		return $this->reason;
-	}
-
-	public function getIssuedAt() : DateTime {
-		return $this->issuedAt;
-	}
+		private(set) int $id,
+		private(set) int $playerId,
+		private(set) int $modId,
+		private(set) EWarnType $type,
+		private(set) DateTime $issuedAt,
+		private(set) string $reason = 'No reason provided'
+	) {}
 }

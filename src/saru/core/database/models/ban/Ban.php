@@ -19,85 +19,35 @@
  *
  */
 
+
 declare(strict_types=1);
 
 namespace saru\core\database\models\ban;
 
 use DateTime;
 
-final class Ban {
-
-	private int $id;
-	private int $playerId;
-	private int $modId;
-	private string $type;
-	private string $reason;
-	private DateTime $expirationDate;
-	private DateTime $createdAt;
+final readonly class Ban {
 
 	public function __construct(
-		int $id,
-		int $playerId,
-		int $modId,
-		string $type,
-		DateTime $expirationDate,
-		DateTime $createdAt,
-		?string $reason = 'No reason provided'
-	) {
-		$this->id = $id;
-		$this->playerId = $playerId;
-		$this->modId = $modId;
-		$this->type = $this->validateType($type);
-		$this->expirationDate = $expirationDate;
-		$this->createdAt = $createdAt;
-		$this->reason = $reason;
-	}
+		private(set) int      $id,
+		private(set) int      $playerId,
+		private(set) int      $modId,
+		private(set) EBanType $type,
+		private(set) DateTime $expirationDate,
+		private(set) DateTime $createdAt,
+		private(set) string   $reason = 'No reason provided'
+	) {}
 
-	private function validateType(string $type) : string {
-		if (!EBanType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid ban type: $type");
-		}
-		return $type;
-	}
-
-	public static function fromArray(array $row): Ban {
+	public static function fromArray(array $row) : self {
 		return new self(
-			(int) 	 $row['ban_id'],
-			(int)	 $row['player_id'],
-			(int)    $row['staff_id'],
-			(string) $row['type'],
+			(int) $row['ban_id'],
+			(int) $row['player_id'],
+			(int) $row['staff_id'],
+			EBanType::from((string) $row['type']),
 			new DateTime($row['expiration_date']),
 			new DateTime($row['created_at']),
-			$data['reason'] ?? 'No reason provided'
+			(string) ($row['reason'] ?? 'No reason provided')
 		);
-	}
-
-	public function getId() : int {
-		return $this->id;
-	}
-
-	public function getPlayerId() : int {
-		return $this->playerId;
-	}
-
-	public function getModId() : int {
-		return $this->modId;
-	}
-
-	public function getType() : string {
-		return $this->type;
-	}
-
-	public function getReason() : string {
-		return $this->reason;
-	}
-
-	public function getExpirationDate() : DateTime {
-		return $this->expirationDate;
-	}
-
-	public function getCreatedAt() : DateTime {
-		return $this->createdAt;
 	}
 
 	public function isExpired() : bool {

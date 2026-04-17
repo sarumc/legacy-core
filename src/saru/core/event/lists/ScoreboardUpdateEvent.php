@@ -9,13 +9,7 @@ use saru\core\player\CustomPlayer;
 
 class ScoreboardUpdateEvent extends Event{
 
-	private CustomPlayer $player;
-
-	public function __construct(CustomPlayer $player) {
-		$this->player = $player;
-	}
-
-	public function getPlayer() : CustomPlayer {
-		return $this->player;
-	}
+	public function __construct(
+		private(set) readonly CustomPlayer $player
+	) {}
 }

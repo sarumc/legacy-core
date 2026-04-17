@@ -8,13 +8,12 @@ use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
 
 abstract class Scoreboard {
 
-	private string $displayName;
-	private string $objectiveName;
-	private string $displaySlot;
-	private int $sortOrder;
-	private string $criteriaName;
-
-	private array $lines = [];
+	private(set) string $displayName;
+	private(set) string $objectiveName;
+	private(set) string $displaySlot;
+	private(set) int $sortOrder;
+	private(set) string $criteriaName;
+	private(set) array $lines = [];
 
 	public function __construct(
 		string $displayName,
@@ -30,30 +29,6 @@ abstract class Scoreboard {
 		$this->criteriaName = $criteriaName;
 	}
 
-	public function getDisplayName() : string {
-		return $this->displayName;
-	}
-
-	public function getObjectiveName() : string {
-		return $this->objectiveName;
-	}
-
-	public function getDisplaySlot() : string {
-		return $this->displaySlot;
-	}
-
-	public function getSortOrder() : int {
-		return $this->sortOrder;
-	}
-
-	public function getCriteriaName() : string {
-		return $this->criteriaName;
-	}
-
-	public function getLines() : array {
-		return $this->lines;
-	}
-
 	public function addLine(int $index, string $text) : void {
 		if($index >= 0 && $index < 15) {
 			$this->lines[$index] = $text;
@@ -64,6 +39,5 @@ abstract class Scoreboard {
 		unset($this->lines[$index]);
 	}
 
-	//when we extend a class
 	abstract public function update() : void;
 }

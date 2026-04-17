@@ -19,74 +19,24 @@
  *
  */
 
+
 declare(strict_types=1);
 
 namespace saru\core\database\models\mute;
 
 use DateTime;
 
-final class Mute {
-
-	private int $id;
-	private int $playerId;
-	private int $modId;
-	private string $type;
-	private string $reason;
-	private DateTime $expirationDate;
-	private DateTime $createdAt;
+final readonly class Mute {
 
 	public function __construct(
-		int $id,
-		int $playerId,
-		int $modId,
-		string $type,
-		DateTime $expirationDate,
-		DateTime $createdAt,
-		?string $reason = 'No reason provided'
-	) {
-		$this->id = $id;
-		$this->playerId = $playerId;
-		$this->modId = $modId;
-		$this->type = $this->validateType($type);
-		$this->expirationDate = $expirationDate;
-		$this->createdAt = $createdAt;
-		$this->reason = $reason;
-	}
-
-	private function validateType(string $type) : string {
-		if (!EMuteType::tryFrom($type)) {
-			throw new \InvalidArgumentException("Invalid mute type: $type");
-		}
-		return $type;
-	}
-
-	public function getId() : int {
-		return $this->id;
-	}
-
-	public function getPlayerId() : int {
-		return $this->playerId;
-	}
-
-	public function getModId() : int {
-		return $this->modId;
-	}
-
-	public function getType() : string {
-		return $this->type;
-	}
-
-	public function getReason() : string {
-		return $this->reason;
-	}
-
-	public function getExpirationDate() : DateTime {
-		return $this->expirationDate;
-	}
-
-	public function getCreatedAt() : DateTime {
-		return $this->createdAt;
-	}
+		private(set) int $id,
+		private(set) int $playerId,
+		private(set) int $modId,
+		private(set) EMuteType $type,
+		private(set) DateTime $expirationDate,
+		private(set) DateTime $createdAt,
+		private(set) string $reason = 'No reason provided'
+	) {}
 
 	public function isExpired() : bool {
 		return new DateTime() > $this->expirationDate;
