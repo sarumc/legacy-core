@@ -11,8 +11,8 @@ use saru\core\player\ERank;
 
 class RankArgument extends RawStringArgument {
 
-	public function __construct(string $name = "rank", bool $optional = false) {
-		parent::__construct($name, $optional);
+	public function __construct(bool $optional = false) {
+		parent::__construct($this->getTypeName(), $optional);
 	}
 
 	public function parse(string $argument, CommandSender $sender): string {

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace saru\core\command\lists\cosmetics;
 
 use CortexPE\Commando\args\RawStringArgument;
-use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
+use CortexPE\Commando\exception\ArgumentOrderException;
 use horus\utils\ChatUtils;
+use pocketmine\command\args\TargetPlayerArgument;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
@@ -19,8 +20,13 @@ use saru\core\utils\PlayerUtils;
 class DisguiseCommand extends BaseCommand {
 
 	protected function prepare(): void {
-		$this->registerArgument(0, new RawStringArgument("nickname", true));
-		$this->registerArgument(1, new TargetPlayerArgument(true));
+		try {
+			$this->registerArgument(0, new RawStringArgument("nickname", true));
+			$this->registerArgument(1, new TargetPlayerArgument(true));
+		} catch (ArgumentOrderException $exception) {
+			Server::getInstance()->getLogger()->error($exception->getMessage());
+		}
+
 		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
 	}
 
