@@ -24,8 +24,10 @@ declare(strict_types=1);
 namespace saru\core\command\lists\player;
 
 use CortexPE\Commando\BaseCommand;
+use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
+use pocketmine\Server;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
@@ -37,7 +39,12 @@ class PrivateMessageCommand extends BaseCommand {
 	public static array $last = [];
 
 	protected function prepare() : void {
-		$this->registerArgument(0, new TargetPlayerArgument(true));
+		try {
+			$this->registerArgument(0, new TargetPlayerArgument(true));
+		} catch (ArgumentOrderException $exception) {
+			Server::getInstance()->getLogger()->error($exception->getMessage());
+		}
+
 		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
