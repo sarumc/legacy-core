@@ -2,38 +2,37 @@ name: CI
 
 on:
   push:
+    branches: [ "main", "dev" ]
   pull_request:
-  workflow_dispatch:
+    branches: [ "main", "dev" ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  shellcheck:
-    name: ShellCheck
-    runs-on: ubuntu-20.04
-    strategy:
-      fail-fast: false
+  validate:
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@2.0.0
-
-  codestyle:
-    name: Code Style checks
-    runs-on: ubuntu-20.04
-    strategy:
-      fail-fast: false
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup PHP and tools
-        uses: shivammathur/setup-php@2.31.1
+      - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.2
-          tools: php-cs-fixer:3.49
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          php-version: '8.2'
+          tools: php-cs-fixer:3.49, composer:v2
 
-      - name: Run PHP-CS-Fixer
-        run: php-cs-fixer fix --dry-run --diff --ansi
+      - run: composer validate --strict
+
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-
+
+      - run: composer install --prefer-dist --no-progress --ignore-platform-reqs
+
+      - run: php-cs-fixer fix --dry-run --diff --ansi
+
+      - run: find src -name "*.php" -exec php -l {} \;

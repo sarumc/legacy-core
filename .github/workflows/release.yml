@@ -6,54 +6,41 @@ on:
 
 jobs:
   draft:
-    name: Create GitHub draft release
     if: "startsWith(github.event.head_commit.message, 'release: ')"
-    runs-on: ubuntu-20.04
-    strategy:
-      fail-fast: false
-      matrix:
-        php-version: [8.2]
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: true
 
-      - name: Restore Composer package cache
-        uses: actions/cache@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          path: |
-            ~/.cache/composer/files
-            ~/.cache/composer/vcs
-          key: "composer-v2-cache-${{ hashFiles('./composer.lock') }}"
+          php-version: '8.2'
+          tools: composer:v2
+
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-v2-cache-${{ hashFiles('./composer.lock') }}
           restore-keys: |
             composer-v2-cache-
 
-      - name: Install Composer dependencies
-        run: composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs
+      - run: composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs
 
-      - name: Get Repository Name
-        id: get-repo-name
-        run: |
-          echo "APP_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
+      - id: get-repo-name
+        run: echo "APP_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
 
-      - name: Build PHAR
-        run: php -dphar.readonly=0 build/make-phar.php --git ${{ github.sha }}
+      - run: php -dphar.readonly=0 build/make-phar.php --git ${{ github.sha }}
 
-      - name: Get tag versions
-        id: get-versions
-        run: |
-          VERSION=$(echo "${GITHUB_REF#refs/tags/}" | sed 's/-.*//')
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+      - id: get-versions
+        run: echo "VERSION=$(echo "${GITHUB_REF#refs/tags/}" | sed 's/-.*//')" >> $GITHUB_OUTPUT
 
-      - name: Install Doxygen
-        run: sudo apt-get update && sudo apt-get install -y doxygen
+      - run: sudo apt-get update && sudo apt-get install -y doxygen
 
-      - name: Generate Doxygen documentation
-        run: doxygen doxygen/doxygen.conf
+      - run: doxygen doxygen/doxygen.conf
 
-      - name: Generate build info
-        run: |
+      - run: |
           php build/generate-build-info-json.php \
             ${{ github.sha }} \
             ${{ steps.get-versions.outputs.VERSION }} \
@@ -62,21 +49,18 @@ jobs:
             ${{ github.run_id }} \
             > build_info.json    
 
-      - name: Upload release artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: release_artifacts
           path: |
             ${{ github.workspace }}/${{ env.APP_NAME }}.phar
             ${{ github.workspace }}/build_info.json
 
-      - name: Create draft release
-        uses: ncipollo/release-action@v1.14.0
+      - uses: ncipollo/release-action@v1.14.0
         with:
           artifacts: ${{ github.workspace }}/${{ env.APP_NAME }}.phar,${{ github.workspace }}/build_info.json
           commit: ${{ github.sha }}
           draft: true
-
           name: ${{ env.APP_NAME }} ${{ steps.get-versions.outputs.VERSION }}
           tag: ${{ steps.get-versions.outputs.VERSION }}
           token: ${{ secrets.GITHUB_TOKEN }}
