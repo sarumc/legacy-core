@@ -77,7 +77,7 @@ class PingCommand extends BaseCommand {
 		return $player;
 	}
 
-	private function formatPing(int $ping): string {
+	private function formatPing(int $ping) : string {
 		$averagePing = Network::getAveragePingForServer(Server::getInstance()->getIp());
 
 		$goodThreshold = (int) ($averagePing * 0.75);  // 75% de la moyenne = vert

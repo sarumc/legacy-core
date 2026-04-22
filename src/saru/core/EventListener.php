@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core;
@@ -11,12 +30,13 @@ use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\item\EnderPearl;
-use pocketmine\player\chat\StandardChatFormatter;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 use saru\core\database\provider\IProvider;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use function str_starts_with;
+use function substr;
 
 class EventListener implements  Listener {
 
@@ -31,11 +51,11 @@ class EventListener implements  Listener {
 		$this->provider = $this->plugin->getProvider();
 	}
 
-	public function onCreation(PlayerCreationEvent $event): void {
+	public function onCreation(PlayerCreationEvent $event) : void {
 		$event->setPlayerClass(CustomPlayer::class);
 	}
 
-	public function onJoin(PlayerJoinEvent $event): void {
+	public function onJoin(PlayerJoinEvent $event) : void {
 		$player = $event->getPlayer();
 		if (!$player instanceof CustomPlayer)
 			$player->kick("An error occurred while registering/identifying your account", "If it occurs again, contact an admin.");
@@ -71,7 +91,7 @@ class EventListener implements  Listener {
 		}
 	}
 
-	public function onPlayerChat(PlayerChatEvent $event): void {
+	public function onPlayerChat(PlayerChatEvent $event) : void {
 		$player = $event->getPlayer();
 		$message = $event->getMessage();
 

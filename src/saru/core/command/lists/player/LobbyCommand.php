@@ -27,10 +27,10 @@ use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\Server;
-use saru\core\Core;
 use saru\core\game\GameAPI;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\Internet;
+use const PHP_INT_MAX;
 
 class LobbyCommand extends BaseCommand {
 

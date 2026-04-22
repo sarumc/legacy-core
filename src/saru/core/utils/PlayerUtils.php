@@ -23,8 +23,6 @@ declare(strict_types=1);
 
 namespace saru\core\utils;
 
-use pocketmine\command\CommandSender;
-use pocketmine\console\ConsoleCommandSender;
 use saru\core\Core;
 use saru\core\player\CustomPlayer;
 use function in_array;
@@ -38,12 +36,12 @@ final class PlayerUtils {
 	/**
 	 * Checks whether a sanction can be applied by a moderator on a given target.
 	 *
-	 * @param ?CustomPlayer $mod The moderator or console sender
-	 * @param CustomPlayer $target The target player of the sanction
-	 * @param string $type The type of sanction: 'ban', 'mute', or 'warn'
+	 * @param ?CustomPlayer $mod    The moderator or console sender
+	 * @param CustomPlayer  $target The target player of the sanction
+	 * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'
 	 * @return bool True if the sanction can be applied; false otherwise
 	 */
-	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type): bool {
+	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type) : bool {
 		if ($mod === null) {
 			return true; // Horus
 		}
@@ -65,7 +63,7 @@ final class PlayerUtils {
 
 		$requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
 
-		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions())) {
+		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions(), true)) {
 			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return false;
 		}

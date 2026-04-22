@@ -36,7 +36,7 @@ abstract class Provider implements IProvider {
 	}
 
 	public function __destruct()  {
-		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this .  TextFormat::RESET . " stopped");
+		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " stopped");
 	}
 
 	abstract public function getConnectionState() : bool;

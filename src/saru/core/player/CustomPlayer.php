@@ -11,6 +11,12 @@
  *
  * Project made by SaruTeam for PocketMine-MP servers
  * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
  */
 
 declare(strict_types=1);
@@ -41,7 +47,13 @@ use saru\core\database\models\ban\Ban;
 use saru\core\database\provider\IProvider;
 use saru\core\utils\Internet;
 use saru\core\utils\PlayerUtils;
+use function abs;
+use function array_merge;
+use function count;
+use function is_null;
 use function str_replace;
+use function trim;
+use function vsprintf;
 
 final class CustomPlayer extends Player {
 
@@ -78,7 +90,7 @@ final class CustomPlayer extends Player {
 		$this->sendLocalizedMessage($message, PlayerMessageType::ERROR, $params);
 	}
 
-	public function sendLocalizedMessage(string $message, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []): void {
+	public function sendLocalizedMessage(string $message, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []) : void {
 		$lang = $this->getLang();
 		$translations = Core::getInstance()->getTranslations()[$lang] ?? [];
 
@@ -200,7 +212,7 @@ final class CustomPlayer extends Player {
 		$this->teleport(new Position($position->getX(), $position->getY(), $position->getZ(), $world), 0, 0);
 	}
 
-	public function getChatFormat(): ChatFormatter {
+	public function getChatFormat() : ChatFormatter {
 		$rank = $this->getRank();
 
 		if ($rank === ERank::RANK_GUEST) {
@@ -212,12 +224,12 @@ final class CustomPlayer extends Player {
 		return new LegacyRawChatFormatter($format);
 	}
 
-	public function getDisguiseChatFormat(): ChatFormatter {
+	public function getDisguiseChatFormat() : ChatFormatter {
 		$rank = ERank::RANK_GUEST;
 		return new LegacyRawChatFormatter("{$rank->getColor()}[{$rank->getDisplayName()}] [{$this->getDisplayName()}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{%1}");
 	}
 
-	public function initPlayer(): void {
+	public function initPlayer() : void {
 		$rows = $this->provider->executeSelect("player.check", [
 			"uuid" => $this->getUUID()
 		]);
@@ -229,7 +241,7 @@ final class CustomPlayer extends Player {
 				"lang" => Internet::getGeolocation($this->getNetworkSession()->getIp())
 			]);
 
-			$this->playerId = (string)$insertId;
+			$this->playerId = (string) $insertId;
 			$this->provider->executeInsert("player.create.stats", [
 				"player_id" => $insertId
 			]);
@@ -244,27 +256,27 @@ final class CustomPlayer extends Player {
 			}
 
 			$this->provider->executeChange("player.last_login.update", [
-				"player_id" => (int)$playerId,
+				"player_id" => (int) $playerId,
 			]);
 
 			$this->addPermissions();
 		}
 	}
 
-	public function getSummary(): ?array {
+	public function getSummary() : ?array {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return null;
 		}
 
 		$rows = $this->provider->executeSelect("player.select.summary", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		return $rows[0] ?? null;
 	}
 
-	public function getPlayerID(): ?string {
+	public function getPlayerID() : ?string {
 		if ($this->playerId !== null) {
 			return $this->playerId;
 		}
@@ -274,13 +286,13 @@ final class CustomPlayer extends Player {
 		]);
 
 		if (!empty($rows)) {
-			$this->playerId = (string)$rows[0]["player_id"];
+			$this->playerId = (string) $rows[0]["player_id"];
 		}
 
 		return $this->playerId;
 	}
 
-	public function getLang(): ?string {
+	public function getLang() : ?string {
 		if ($this->lang !== null) {
 			return $this->lang;
 		}
@@ -291,7 +303,7 @@ final class CustomPlayer extends Player {
 		}
 
 		$rows = $this->provider->executeSelect("player.lang.select", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		if (!empty($rows)) {
@@ -301,21 +313,21 @@ final class CustomPlayer extends Player {
 		return $this->lang;
 	}
 
-	public function setLang(string $lang): void {
+	public function setLang(string $lang) : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
 		}
 
 		$this->provider->executeChange("player.lang.update", [
-			"player_id" => (int)$playerId,
+			"player_id" => (int) $playerId,
 			"lang" => $lang
 		]);
 
 		$this->lang = $lang;
 	}
 
-	public function getRank(): ERank {
+	public function getRank() : ERank {
 		if ($this->rank !== null) {
 			return $this->rank;
 		}
@@ -326,7 +338,7 @@ final class CustomPlayer extends Player {
 		}
 
 		$rows = $this->provider->executeSelect("player.role.select", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		$rawRank = $rows[0]['role'] ?? ERank::RANK_GUEST->value;
@@ -335,7 +347,7 @@ final class CustomPlayer extends Player {
 		return $this->rank;
 	}
 
-	public function setRank(ERank $rank): void {
+	public function setRank(ERank $rank) : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -345,14 +357,14 @@ final class CustomPlayer extends Player {
 
 		// Administrate new rank
 		$this->provider->executeChange("player.role.update", [
-			"player_id" => (int)$playerId,
+			"player_id" => (int) $playerId,
 			"role" => $rank->value
 		]);
 
 		$this->rank = $rank;
 	}
 
-	public function getBananas(): int {
+	public function getBananas() : int {
 		if ($this->banana !== null) {
 			return $this->banana;
 		}
@@ -363,11 +375,11 @@ final class CustomPlayer extends Player {
 		}
 
 		$rows = $this->provider->executeSelect("player.bananas.select", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		if (!empty($rows)) {
-			$this->banana = (int)$rows[0]["banana"];
+			$this->banana = (int) $rows[0]["banana"];
 		} else {
 			$this->banana = 0;
 		}
@@ -375,14 +387,14 @@ final class CustomPlayer extends Player {
 		return $this->banana;
 	}
 
-	private function modifyBananas(int $amount, string $queryKey): void {
+	private function modifyBananas(int $amount, string $queryKey) : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
 		}
 
 		$this->provider->executeChange($queryKey, [
-			"player_id" => (int)$playerId,
+			"player_id" => (int) $playerId,
 			"amount" => abs($amount)
 		]);
 
@@ -392,7 +404,7 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function addBananas(int $amount): void {
+	public function addBananas(int $amount) : void {
 		if ($amount <= 0) {
 			return;
 		}
@@ -400,7 +412,7 @@ final class CustomPlayer extends Player {
 		$this->modifyBananas($amount, "player.bananas.increase");
 	}
 
-	public function removeBananas(int $amount): void {
+	public function removeBananas(int $amount) : void {
 		if ($amount <= 0) {
 			return;
 		}
@@ -408,7 +420,7 @@ final class CustomPlayer extends Player {
 		$this->modifyBananas($amount, "player.bananas.decrease");
 	}
 
-	public function getHosts(): int {
+	public function getHosts() : int {
 		if ($this->host !== null) {
 			return $this->host;
 		}
@@ -419,11 +431,11 @@ final class CustomPlayer extends Player {
 		}
 
 		$rows = $this->provider->executeSelect("player.host.select", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		if (!empty($rows)) {
-			$this->host = (int)$rows[0]["host"];
+			$this->host = (int) $rows[0]["host"];
 		} else {
 			$this->host = 0;
 		}
@@ -431,14 +443,14 @@ final class CustomPlayer extends Player {
 		return $this->host;
 	}
 
-	public function addHost(): void {
+	public function addHost() : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
 		}
 
 		$this->provider->executeChange("player.host.add", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		// Update cached value
@@ -447,7 +459,7 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function useHost(): bool {
+	public function useHost() : bool {
 		if ($this->getHosts() <= 0) {
 			return false;
 		}
@@ -458,7 +470,7 @@ final class CustomPlayer extends Player {
 		}
 
 		$this->provider->executeChange("player.host.use", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		// Update cached value
@@ -469,22 +481,22 @@ final class CustomPlayer extends Player {
 		return true;
 	}
 
-	private function getSanctions(string $queryName): array {
+	private function getSanctions(string $queryName) : array {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return [];
 		}
 
 		return $this->provider->executeSelect($queryName, [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 	}
 
-	public function getWarns(): array {
+	public function getWarns() : array {
 		return $this->getSanctions("sanction.warn.resume");
 	}
 
-	public function warn(?CustomPlayer $mod, string $type, string $reason): void {
+	public function warn(?CustomPlayer $mod, string $type, string $reason) : void {
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -494,18 +506,18 @@ final class CustomPlayer extends Player {
 
 		PlayerUtils::canApplySanction($mod, $this, "warn");
 		$this->provider->executeInsert("sanction.warn.apply", [
-			"player_id" => (int)$playerId,
-			"staff_id" => (int)$staffId,
+			"player_id" => (int) $playerId,
+			"staff_id" => (int) $staffId,
 			"type" => $type,
 			"reason" => $reason
 		]);
 	}
 
-	public function getReports(): array {
+	public function getReports() : array {
 		return $this->getSanctions("sanction.report.resume");
 	}
 
-	public function report(CustomPlayer $victim, string $type, string $reason): void {
+	public function report(CustomPlayer $victim, string $type, string $reason) : void {
 		$playerId = $this->getPlayerID();
 		$victimId = $victim->getPlayerID();
 
@@ -514,42 +526,42 @@ final class CustomPlayer extends Player {
 		}
 
 		$this->provider->executeInsert("sanction.report.apply", [
-			"player_id" => (int)$playerId,
-			"victim_id" => (int)$victimId,
+			"player_id" => (int) $playerId,
+			"victim_id" => (int) $victimId,
 			"type" => $type,
 			"reason" => $reason
 		]);
 	}
 
-	private function isSanctionActive(string $checkQuery): bool {
+	private function isSanctionActive(string $checkQuery) : bool {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return false;
 		}
 
 		$rows = $this->provider->executeSelect($checkQuery, [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		return !empty($rows);
 	}
 
-	public function isBan(): bool {
+	public function isBan() : bool {
 		return $this->isSanctionActive("sanction.ban.check");
 	}
 
-	public function getBans(): array {
+	public function getBans() : array {
 		return $this->getSanctions("sanction.ban.resume");
 	}
 
-	public function getActiveBan(): ?Ban {
+	public function getActiveBan() : ?Ban {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return null;
 		}
 
 		$rows = $this->provider->executeSelect("sanction.ban.check", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 
 		if (empty($rows)) {
@@ -559,7 +571,7 @@ final class CustomPlayer extends Player {
 		return Ban::fromArray($rows[0]);
 	}
 
-	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
+	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -569,34 +581,34 @@ final class CustomPlayer extends Player {
 
 		PlayerUtils::canApplySanction($mod, $this, "ban");
 		$this->provider->executeInsert("sanction.ban.apply", [
-			"player_id" => (int)$playerId,
-			"staff_id" => (int)$staffId,
+			"player_id" => (int) $playerId,
+			"staff_id" => (int) $staffId,
 			"type" => $type,
 			"reason" => $reason,
 			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
 		]);
 	}
 
-	public function unban(): void {
+	public function unban() : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
 		}
 
 		$this->provider->executeChange("sanction.ban.remove", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 	}
 
-	public function isMute(): bool {
+	public function isMute() : bool {
 		return $this->isSanctionActive("sanction.mute.check");
 	}
 
-	public function getMutes(): array {
+	public function getMutes() : array {
 		return $this->getSanctions("sanction.mute.resume");
 	}
 
-	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate): void {
+	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -606,22 +618,22 @@ final class CustomPlayer extends Player {
 
 		PlayerUtils::canApplySanction($mod, $this, "mute");
 		$this->provider->executeInsert("sanction.mute.apply", [
-			"player_id" => (int)$playerId,
-			"staff_id" => (int)$staffId,
+			"player_id" => (int) $playerId,
+			"staff_id" => (int) $staffId,
 			"type" => $type,
 			"reason" => $reason,
 			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
 		]);
 	}
 
-	public function unmute(): void {
+	public function unmute() : void {
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
 		}
 
 		$this->provider->executeChange("sanction.mute.remove", [
-			"player_id" => (int)$playerId
+			"player_id" => (int) $playerId
 		]);
 	}
 }

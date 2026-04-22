@@ -1,10 +1,29 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\utils\gamedata;
 
-enum Unicode: string {
+enum Unicode : string {
 
 	#XBOX
 	case XBOX_A_BUTTON = "\u{E000}";
@@ -37,10 +56,10 @@ enum Unicode: string {
 	case PS_START_BUTTON = "\u{E029}";
 	case PS_LEFT_STICK_BUTTON = "\u{E02A}";
 	case PS_RIGHT_STICK_BUTTON = "\u{E02B}";
-	case PS_RIGHT_D_PAD_UP  = "\u{E02C}";
+	case PS_RIGHT_D_PAD_UP = "\u{E02C}";
 	case PS_RIGHT_D_PAD_LEFT = "\u{E02D}";
-	case PS_RIGHT_D_PAD_DOWN  = "\u{E02E}";
-	case PS_RIGHT_D_PAD_RIGHT  = "\u{E02F}";
+	case PS_RIGHT_D_PAD_DOWN = "\u{E02E}";
+	case PS_RIGHT_D_PAD_RIGHT = "\u{E02F}";
 
 	#NINTENDO
 	case NINTENDO_A_BUTTON = "\u{E040}";

@@ -25,6 +25,7 @@ namespace saru\core\database\provider\redis;
 
 use Redis;
 use saru\core\database\provider\Provider;
+use function method_exists;
 
 class RedisProvider extends Provider {
 

@@ -1,5 +1,26 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
+declare(strict_types=1);
+
 namespace saru\core\command\args;
 
 use CortexPE\Commando\args\RawStringArgument;
@@ -13,7 +34,7 @@ class TargetPlayerArgument extends RawStringArgument {
 		parent::__construct($this->getTypeName(), $optional);
 	}
 
-	public function parse(string $argument, CommandSender $sender): string {
+	public function parse(string $argument, CommandSender $sender) : string {
 		if(($player = Network::getOnlinePlayerByPrefix($argument)) !== null) {
 			return $player->getName();
 		}
@@ -21,15 +42,15 @@ class TargetPlayerArgument extends RawStringArgument {
 		return $argument;
 	}
 
-	public function canParse(string $testString, CommandSender $sender): bool {
+	public function canParse(string $testString, CommandSender $sender) : bool {
 		return Network::getOnlinePlayerByPrefix($testString) != null;
 	}
 
-	public function getTypeName(): string {
+	public function getTypeName() : string {
 		return "player";
 	}
 
-	public function getNetworkType(): int {
+	public function getNetworkType() : int {
 		return AvailableCommandsPacket::ARG_FLAG_ENUM;
 	}
 }

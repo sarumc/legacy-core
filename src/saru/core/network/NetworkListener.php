@@ -165,10 +165,9 @@ class NetworkListener implements Listener {
 	 * Handles the sending of a network stack latency packet to the specified player.
 	 *
 	 * @param CustomPlayer $player   The player to whom the packet will be sent.
-	 * @param Closure     $callback A callback function to be executed upon receiving a response for the sent packet.
-	 * @return void
+	 * @param Closure      $callback A callback function to be executed upon receiving a response for the sent packet.
 	 */
-	private function onPacketSend(CustomPlayer $player, Closure $callback): void {
+	private function onPacketSend(CustomPlayer $player, Closure $callback) : void {
 		$ts = mt_rand() * 1000;
 		$pk = new NetworkStackLatencyPacket();
 		$pk->timestamp = $ts;

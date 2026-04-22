@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\database\models\ban;
 
-enum EBanType: string {
+enum EBanType : string {
 	case CHEAT = "CHEAT";
 	case GLITCH = "GLITCH";
 	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";

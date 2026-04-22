@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\database\provider\mysql;
@@ -9,6 +28,9 @@ use poggit\libasynql\DataConnector;
 use poggit\libasynql\libasynql;
 use saru\core\Core;
 use saru\core\database\provider\Provider;
+use function microtime;
+use function strlen;
+use function substr;
 
 final class MySQLProvider extends Provider {
 
@@ -34,11 +56,11 @@ final class MySQLProvider extends Provider {
 		], ["mysql" => "mysql.sql"], true);
 	}
 
-	public function getConnector(): DataConnector {
+	public function getConnector() : DataConnector {
 		return $this->connector;
 	}
 
-	public function execute(string $query, array $parameters = []): mixed {
+	public function execute(string $query, array $parameters = []) : mixed {
 		throw new InvalidArgumentException(
 			"The execute() method is deprecated in the MySQLProvider class and should not be used. " .
 			"Please use one of the specific query methods instead:\n" .
@@ -50,7 +72,7 @@ final class MySQLProvider extends Provider {
 		);
 	}
 
-	public function executeSelect(string $queryName, array $parameters = []): array {
+	public function executeSelect(string $queryName, array $parameters = []) : array {
 		$result = null;
 		$error = null;
 		$completed = false;
@@ -81,7 +103,7 @@ final class MySQLProvider extends Provider {
 		return $result ?? [];
 	}
 
-	public function executeInsert(string $queryName, array $parameters = []): array {
+	public function executeInsert(string $queryName, array $parameters = []) : array {
 		$insertId = null;
 		$affectedRows = null;
 		$error = null;
@@ -113,7 +135,7 @@ final class MySQLProvider extends Provider {
 		return [$insertId, $affectedRows];
 	}
 
-	public function executeChange(string $queryName, array $parameters = []): int {
+	public function executeChange(string $queryName, array $parameters = []) : int {
 		$affectedRows = null;
 		$error = null;
 		$completed = false;
@@ -143,7 +165,7 @@ final class MySQLProvider extends Provider {
 		return $affectedRows ?? 0;
 	}
 
-	public function executeGeneric(string $queryName, array $parameters = []): bool {
+	public function executeGeneric(string $queryName, array $parameters = []) : bool {
 		$success = false;
 		$error = null;
 		$completed = false;
@@ -173,7 +195,7 @@ final class MySQLProvider extends Provider {
 		return $success;
 	}
 
-	public function close(): void {
+	public function close() : void {
 		$this->connector->close();
 	}
 
@@ -181,14 +203,14 @@ final class MySQLProvider extends Provider {
 		$this->close();
 	}
 
-	public function getConnectionState(): bool
+	public function getConnectionState() : bool
 	{
 		// libasynql does not provide explicit connection indicators,
 		// we return true if the object is present.
 		return isset($this->connector);
 	}
 
-	public function reconnect(): bool
+	public function reconnect() : bool
 	{
 		// In libasynql, there is no official mechanism for reconnecting
 		// on the fly without restarting or relaunching an instance of the connector.

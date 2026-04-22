@@ -1,8 +1,30 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\database;
+
+use function count;
+use function ksort;
 
 class Promise {
 	private string $state = 'pending';
@@ -19,19 +41,19 @@ class Promise {
 		}
 	}
 
-	public static function staticResolve(mixed $value = null): self {
+	public static function staticResolve(mixed $value = null) : self {
 		return new self(function (callable $resolve, callable $reject) use ($value) {
 			$resolve($value);
 		});
 	}
 
-	public static function staticReject(mixed $reason): self {
+	public static function staticReject(mixed $reason) : self {
 		return new self(function (callable $resolve, callable $reject) use ($reason) {
 			$reject($reason);
 		});
 	}
 
-	public static function all(array $promises): Promise {
+	public static function all(array $promises) : Promise {
 		return new self(function($resolve, $reject) use ($promises) {
 			$results = [];
 			$remaining = count($promises);
@@ -55,7 +77,7 @@ class Promise {
 		});
 	}
 
-	public function then(callable $onFulfilled): self {
+	public function then(callable $onFulfilled) : self {
 		return new self(function ($resolve, $reject) use ($onFulfilled) {
 			$callback = function ($value) use ($onFulfilled, $resolve, $reject) {
 				try {
@@ -78,7 +100,7 @@ class Promise {
 		});
 	}
 
-	public function catch(callable $onRejected): self {
+	public function catch(callable $onRejected) : self {
 		return new self(function ($resolve, $reject) use ($onRejected) {
 			$callback = function ($reason) use ($onRejected, $resolve, $reject) {
 				try {
@@ -101,7 +123,7 @@ class Promise {
 		});
 	}
 
-	public function resolve($value): void {
+	public function resolve($value) : void {
 		if ($this->state !== 'pending') {
 			return;
 		}
@@ -114,7 +136,7 @@ class Promise {
 		$this->onFulfilledCallbacks = [];
 	}
 
-	public function reject($reason): void {
+	public function reject($reason) : void {
 		if ($this->state !== 'pending') {
 			return;
 		}

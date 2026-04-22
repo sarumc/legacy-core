@@ -25,6 +25,7 @@ namespace saru\core\player;
 
 use pocketmine\utils\TextFormat;
 use saru\core\utils\gamedata\CustomPermissions;
+use function array_map;
 
 enum ERank : string {
 	case RANK_GUEST = 'Guest';
@@ -125,7 +126,7 @@ enum ERank : string {
 	}
 
 	// Might be util for a priority queue system
-	public function getHierarchyLevel(): int {
+	public function getHierarchyLevel() : int {
 		return match ($this) {
 			self::RANK_GUEST => -1,
 

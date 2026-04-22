@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace saru\core\utils;
 
-use function curl_close;
 use function curl_exec;
 use function curl_getinfo;
 use function curl_init;
 use function curl_setopt;
+use function file_get_contents;
+use function in_array;
+use function strtolower;
+use function unserialize;
 use const CURLINFO_HTTP_CODE;
 use const CURLOPT_FOLLOWLOCATION;
 use const CURLOPT_NOBODY;
@@ -72,13 +75,13 @@ final class Internet {
 	}
 
 	public static function getGeolocation(string $ip) : string {
-		$query = @unserialize(file_get_contents("http://ip-api.com/php/". $ip));
+		$query = @unserialize(file_get_contents("http://ip-api.com/php/" . $ip));
 		if ($query["status"] === "success") {
 			$cc = strtolower($query["countryCode"]);
-			if (in_array($cc, ["en", "us"])) {
+			if (in_array($cc, ["en", "us"], true)) {
 				return "en";
 
-			} else if (in_array($cc, ["fr", "be", "lu", "ca"])) {
+			} elseif (in_array($cc, ["fr", "be", "lu", "ca"], true)) {
 				return "fr";
 			}
 		}

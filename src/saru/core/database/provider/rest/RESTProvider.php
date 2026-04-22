@@ -26,6 +26,36 @@ namespace saru\core\database\provider\rest;
 use CurlHandle;
 use saru\core\database\Promise;
 use saru\core\database\provider\Provider;
+use function curl_error;
+use function curl_exec;
+use function curl_getinfo;
+use function curl_init;
+use function curl_setopt;
+use function curl_setopt_array;
+use function http_build_query;
+use function is_array;
+use function json_decode;
+use function json_encode;
+use function json_last_error;
+use function json_last_error_msg;
+use function ltrim;
+use function strtoupper;
+use const CURLINFO_HTTP_CODE;
+use const CURLOPT_CONNECTTIMEOUT;
+use const CURLOPT_CUSTOMREQUEST;
+use const CURLOPT_FOLLOWLOCATION;
+use const CURLOPT_HTTPGET;
+use const CURLOPT_HTTPHEADER;
+use const CURLOPT_MAXREDIRS;
+use const CURLOPT_POST;
+use const CURLOPT_POSTFIELDS;
+use const CURLOPT_RETURNTRANSFER;
+use const CURLOPT_SSL_VERIFYHOST;
+use const CURLOPT_SSL_VERIFYPEER;
+use const CURLOPT_TIMEOUT;
+use const CURLOPT_URL;
+use const CURLOPT_USERAGENT;
+use const JSON_ERROR_NONE;
 
 class RESTProvider extends Provider {
 
@@ -42,7 +72,7 @@ class RESTProvider extends Provider {
 		$this->initConnection();
 	}
 
-	private function initConnection(): void {
+	private function initConnection() : void {
 		$this->connection = curl_init();
 		if ($this->connection === false) {
 			throw new \RuntimeException('Failed to initialize cURL');
@@ -65,11 +95,11 @@ class RESTProvider extends Provider {
 		]);
 	}
 
-	public function getConnectionState(): bool {
+	public function getConnectionState() : bool {
 		return $this->connection !== null;
 	}
 
-	public function execute(string $query, array $parameters = [], string $method = 'POST'): Promise {
+	public function execute(string $query, array $parameters = [], string $method = 'POST') : Promise {
 		return new Promise(function (callable $resolve, callable $reject) use ($query, $parameters, $method) {
 			try {
 				$result = $this->executeSync($query, $parameters, $method);
@@ -80,7 +110,7 @@ class RESTProvider extends Provider {
 		});
 	}
 
-	public function executeSync(string $endpoint, array $parameters = [], string $method = 'POST'): mixed {
+	public function executeSync(string $endpoint, array $parameters = [], string $method = 'POST') : mixed {
 		if (!$this->getConnectionState()) {
 			throw new \RuntimeException('REST provider connection not available');
 		}
@@ -107,13 +137,13 @@ class RESTProvider extends Provider {
 		return $this->parseResponse($response);
 	}
 
-	private function buildUrl(string $endpoint): string {
+	private function buildUrl(string $endpoint) : string {
 		$protocol = $this->useHttps ? 'https' : 'http';
 		$endpoint = ltrim($endpoint, '/');
 		return "{$protocol}://{$this->host}:{$this->port}/{$endpoint}";
 	}
 
-	private function configureCurlHandle(CurlHandle $ch, string $url, array $parameters, string $method): void {
+	private function configureCurlHandle(CurlHandle $ch, string $url, array $parameters, string $method) : void {
 		curl_setopt_array($ch, [
 			CURLOPT_RETURNTRANSFER => true,
 			CURLOPT_TIMEOUT => $this->timeout,
@@ -162,7 +192,7 @@ class RESTProvider extends Provider {
 		}
 	}
 
-	private function validateHttpResponse(int $httpCode, string $response, string $endpoint): void {
+	private function validateHttpResponse(int $httpCode, string $response, string $endpoint) : void {
 		if ($httpCode >= 400) {
 			$errorMessage = "HTTP {$httpCode} error for endpoint '{$endpoint}'";
 
@@ -177,7 +207,7 @@ class RESTProvider extends Provider {
 		}
 	}
 
-	private function parseResponse(string $response): mixed {
+	private function parseResponse(string $response) : mixed {
 		if (empty($response)) {
 			return null;
 		}
@@ -190,7 +220,7 @@ class RESTProvider extends Provider {
 		return $decoded;
 	}
 
-	public function reconnect(): bool {
+	public function reconnect() : bool {
 		$this->close();
 		try {
 			$this->initConnection();
@@ -200,7 +230,7 @@ class RESTProvider extends Provider {
 		}
 	}
 
-	public function close(): void {
+	public function close() : void {
 		if ($this->connection !== null) {
 			$this->connection = null;
 		}

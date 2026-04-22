@@ -29,11 +29,19 @@ use saru\core\command\CommandLoader;
 use saru\core\database\Database;
 use saru\core\database\provider\IProvider;
 use saru\core\database\provider\rest\RESTProvider;
+use function basename;
+use function file_get_contents;
+use function glob;
+use function is_array;
+use function is_dir;
+use function json_decode;
+use function json_last_error;
+use const JSON_ERROR_NONE;
 
 class Core extends PluginBase {
 	use SingletonTrait;
 
-    public array $translations = [];
+	public array $translations = [];
 	public array $availableLanguages = [];
 
 	private ?IProvider $provider;
@@ -44,12 +52,12 @@ class Core extends PluginBase {
 	}
 
 	public function onEnable() : void {
-        $this->initProviders();
-        $this->loadTranslations();
+		$this->initProviders();
+		$this->loadTranslations();
 
-        CommandLoader::loadCommands($this);
+		CommandLoader::loadCommands($this);
 		$this->getServer()->getPluginManager()->registerEvents(new EventListener(), $this);
-    }
+	}
 
 	private function initProviders() : void {
 		$this->saveDefaultConfig();
@@ -62,7 +70,7 @@ class Core extends PluginBase {
 		}
 
 		try {
-			$this->orchestrator = new RestProvider("127.0.0.01", "", 8080);
+			$this->orchestrator = new RESTProvider("127.0.0.01", "", 8080);
 		} catch (\Exception $e) {
 			$this->getLogger()->error($e->getMessage());
 		}
@@ -76,15 +84,15 @@ class Core extends PluginBase {
 		return $this->orchestrator;
 	}
 
-    private function loadTranslations(): void {
-        $directoryPath = __DIR__ . "/../../../resources/lang/";
-        $this->translations = [];
+	private function loadTranslations() : void {
+		$directoryPath = __DIR__ . "/../../../resources/lang/";
+		$this->translations = [];
 		$this->availableLanguages = [];
 
-        if (is_dir($directoryPath)) {
-            $files = glob($directoryPath . "*.json");
-            foreach ($files as $file) {
-                $lang = basename($file, ".json");
+		if (is_dir($directoryPath)) {
+			$files = glob($directoryPath . "*.json");
+			foreach ($files as $file) {
+				$lang = basename($file, ".json");
 				$this->availableLanguages[$lang] = [$lang];
 
 				$content = file_get_contents($file);
@@ -95,12 +103,12 @@ class Core extends PluginBase {
 					continue;
 				}
 
-                $this->translations[$lang] = $parsed;
-            }
-        }
-    }
+				$this->translations[$lang] = $parsed;
+			}
+		}
+	}
 
-    public function getTranslations() : array {
+	public function getTranslations() : array {
 		return $this->translations;
 	}
 }

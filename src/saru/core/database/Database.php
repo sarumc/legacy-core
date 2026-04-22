@@ -1,22 +1,42 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\database;
 
+use Exception;
 use pocketmine\utils\Config;
+use RuntimeException;
 use saru\core\database\provider\IProvider;
 use saru\core\database\provider\mysql\MySQLProvider;
 use saru\core\database\provider\redis\RedisProvider;
 use saru\core\database\provider\rest\RESTProvider;
 use saru\core\utils\Internet;
-use RuntimeException;
-use Exception;
+use function trim;
 
 class Database {
 
 	/** @throws Exception */
-	public function init(Config $config): IProvider {
+	public function init(Config $config) : IProvider {
 		$type = trim((string) $config->get("db_type"));
 		if ($type === "") {
 			throw new Exception("Database type not specified in config.yml");
@@ -35,7 +55,7 @@ class Database {
 		return $providers[$type]();
 	}
 
-	private function initRestProvider(Config $config): IProvider {
+	private function initRestProvider(Config $config) : IProvider {
 		$restConfig = [
 			'host' => (string) $config->getNested("database.rest.host"),
 			'api_key' => (string) $config->getNested("database.rest.api_key"),
@@ -49,9 +69,9 @@ class Database {
 		return new RESTProvider($restConfig["host"], $restConfig["api_key"], $restConfig["port"]);
 	}
 
-	private function initMySQLProvider(Config $config): IProvider {
+	private function initMySQLProvider(Config $config) : IProvider {
 		$mysqlConfig = [
-			'host'     => (string) $config->getNested("database.mysql.host"),
+			'host' => (string) $config->getNested("database.mysql.host"),
 			'username' => (string) $config->getNested("database.mysql.username"),
 			'password' => (string) $config->getNested("database.mysql.password"),
 			'schema' => (string) $config->getNested("database.mysql.schema")
@@ -63,10 +83,10 @@ class Database {
 		);
 	}
 
-	private function initRedisProvider(Config $config): IProvider {
+	private function initRedisProvider(Config $config) : IProvider {
 		$redisConfig = [
 			'host' => (string) $config->getNested("database.redis.host"),
-			'port' => (int)    $config->getNested("database.redis.port")
+			'port' => (int) $config->getNested("database.redis.port")
 		];
 
 		return new RedisProvider($redisConfig["host"], $redisConfig["port"]);
