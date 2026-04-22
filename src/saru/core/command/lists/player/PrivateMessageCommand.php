@@ -26,6 +26,7 @@ namespace saru\core\command\lists\player;
 use CortexPE\Commando\BaseCommand;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
+use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 use function array_slice;
@@ -36,6 +37,7 @@ class PrivateMessageCommand extends BaseCommand {
 	public static array $last = [];
 
 	protected function prepare() : void {
+		$this->registerArgument(0, new TargetPlayerArgument(true));
 		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 

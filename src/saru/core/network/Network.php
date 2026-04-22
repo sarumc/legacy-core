@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace saru\core\network;
 
-use raklib\server\Server;
+use pocketmine\Server;
 use saru\core\Core;
 use saru\core\player\CustomPlayer;
 

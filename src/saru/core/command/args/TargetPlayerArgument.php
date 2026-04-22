@@ -1,6 +1,6 @@
 <?php
 
-namespace pocketmine\command\args;
+namespace saru\core\command\args;
 
 use CortexPE\Commando\args\RawStringArgument;
 use pocketmine\command\CommandSender;

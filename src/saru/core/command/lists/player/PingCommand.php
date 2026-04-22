@@ -25,11 +25,11 @@ namespace saru\core\command\lists\player;
 
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
-use pocketmine\command\args\TargetPlayerArgument;
 use pocketmine\command\CommandSender;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
+use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 

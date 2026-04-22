@@ -13,7 +13,6 @@ use saru\core\command\lists\cosmetics\UnDisguiseCommand;
 use saru\core\command\lists\player\LobbyCommand;
 use saru\core\command\lists\player\PingCommand;
 use saru\core\command\lists\player\PrivateMessageCommand;
-use saru\core\command\lists\TestGameAPICommand;
 use saru\core\Core;
 use saru\core\player\ERank;
 

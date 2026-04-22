@@ -1,7 +1,7 @@
 # If you are able to see this config it means this is local credentials used for development purposes
 # The real secrets are not visible, even for admin (unless they do some magic tricks)
 
-db_type: "mysql"
+db_type: "rest"
 
 database:
   mysql:
@@ -16,6 +16,6 @@ database:
     port: 6379
 
   rest:
-    host: "127.0.0.1"
+    host: "213.32.19.170"
     port: 8080
     api_key: ""
