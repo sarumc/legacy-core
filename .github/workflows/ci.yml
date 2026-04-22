@@ -19,7 +19,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: '8.3'
           tools: php-cs-fixer:3.49, composer:v2
 
       - run: composer validate --strict
