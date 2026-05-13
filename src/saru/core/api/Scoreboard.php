@@ -24,6 +24,9 @@ declare(strict_types=1);
 namespace saru\core\api;
 
 use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
+use pocketmine\network\mcpe\protocol\SetScorePacket;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
+use saru\core\player\CustomPlayer;
 
 abstract class Scoreboard {
 
@@ -59,4 +62,32 @@ abstract class Scoreboard {
 	}
 
 	abstract public function update() : void;
+
+	public static function sendToPlayer(Scoreboard $scoreboard, CustomPlayer $player): void {
+		$displayObjectivePacket = new SetDisplayObjectivePacket();
+
+		$displayObjectivePacket->displayName = $scoreboard->displayName;
+		$displayObjectivePacket->objectiveName = $scoreboard->objectiveName;
+		$displayObjectivePacket->displaySlot = $scoreboard->displaySlot;
+		$displayObjectivePacket->sortOrder = $scoreboard->sortOrder;
+		$displayObjectivePacket->criteriaName = $scoreboard->criteriaName;
+
+		$player->getNetworkSession()->sendDataPacket($displayObjectivePacket);
+
+		$scorePacket = new SetScorePacket();
+		$scorePacket->type = SetScorePacket::TYPE_CHANGE;
+
+		foreach ($scoreboard->lines as $index => $line) {
+			$entry = new ScorePacketEntry();
+			$entry->objectiveName = $scoreboard->objectiveName;
+			$entry->customName = $line;
+			$entry->score = $index;
+			$entry->scoreboardId = $index;
+			$entry->type = ScorePacketEntry::TYPE_FAKE_PLAYER;
+
+			$scorePacket->entries[] = $entry;
+		}
+
+		$player->getNetworkSession()->sendDataPacket($scorePacket);
+	}
 }

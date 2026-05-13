@@ -52,7 +52,7 @@ class EventListener implements  Listener {
 	}
 
 	public function onCreation(PlayerCreationEvent $event) : void {
-		$event->setPlayerClass(CustomPlayer::class);
+		$event->setBaseClass(CustomPlayer::class);
 	}
 
 	public function onJoin(PlayerJoinEvent $event) : void {
