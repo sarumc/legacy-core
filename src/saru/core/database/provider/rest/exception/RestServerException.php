@@ -26,5 +26,6 @@ namespace saru\core\database\provider\rest\exception;
 /**
  * Thrown when the REST API returns a 5xx server error.
  */
-final class RestServerException extends RestException {
+final class RestServerException extends RestException
+{
 }

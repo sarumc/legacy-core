@@ -12,50 +12,56 @@ use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
-use function count;
-use function is_array;
 
-final class ProfileCommand extends BaseCommand {
+final class ProfileCommand extends BaseCommand
+{
+    protected function prepare(): void
+    {
+        try {
+            $this->registerArgument(0, new TargetPlayerArgument(true));
+        } catch (ArgumentOrderException $e) {
+            Server::getInstance()->getLogger()->error($e->getMessage());
+        }
+    }
 
-	protected function prepare() : void {
-		try {
-			$this->registerArgument(0, new TargetPlayerArgument(true));
-		} catch (ArgumentOrderException $e) {
-			Server::getInstance()->getLogger()->error($e->getMessage());
-		}
-	}
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
+    {
+        if (!$sender instanceof CustomPlayer) {
+            return;
+        }
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+        $target = $args['player'] ?? $sender;
+        if (!($target instanceof CustomPlayer)) {
+            $sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
+            return;
+        }
 
-		$target = $args['player'] ?? $sender;
-		if (!($target instanceof CustomPlayer)) {
-			$sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
-			return;
-		}
+        $provider = Database::getProvider();
+        if ($provider === null) {
+            return;
+        }
 
-		$provider = Database::getProvider();
-		if ($provider === null) return;
+        $playerId = $target->getPlayerID();
+        if ($playerId === null) {
+            return;
+        }
 
-		$playerId = $target->getPlayerID();
-		if ($playerId === null) return;
+        $summary = $provider->executeSelect('player.select.summary', ['player_id' => (int) $playerId]);
+        $data = $summary[0] ?? [];
 
-		$summary = $provider->executeSelect('player.select.summary', ['player_id' => (int) $playerId]);
-		$data = $summary[0] ?? [];
+        $rank  = $target->getRank();
+        $lang  = $target->getLang() ?? 'en';
+        $hosts = $target->getHosts();
+        $bananas = $target->getBananas();
 
-		$rank  = $target->getRank();
-		$lang  = $target->getLang() ?? 'en';
-		$hosts = $target->getHosts();
-		$bananas = $target->getBananas();
-
-		$sender->sendMessage(TextFormat::GOLD . '=== ' . TextFormat::GREEN . $target->getDisplayName() . TextFormat::GOLD . ' ===');
-		$sender->sendMessage(TextFormat::YELLOW . 'Rank: ' . $rank->getColor() . $rank->getDisplayName());
-		$sender->sendMessage(TextFormat::YELLOW . 'Language: ' . TextFormat::WHITE . $lang);
-		$sender->sendMessage(TextFormat::YELLOW . 'Bananas: ' . TextFormat::GOLD . $bananas . ' 🍌');
-		$sender->sendMessage(TextFormat::YELLOW . 'Hosts: ' . TextFormat::AQUA . $hosts);
-		$sender->sendMessage(TextFormat::YELLOW . 'Warns: ' . TextFormat::RED . ($data['warn_count'] ?? '0'));
-		$sender->sendMessage(TextFormat::YELLOW . 'Reports: ' . TextFormat::RED . ($data['report_count'] ?? '0'));
-		$sender->sendMessage(TextFormat::YELLOW . 'Mutes: ' . TextFormat::GOLD . ($data['mute_count'] ?? '0'));
-		$sender->sendMessage(TextFormat::YELLOW . 'Bans: ' . TextFormat::DARK_RED . ($data['ban_count'] ?? '0'));
-	}
+        $sender->sendMessage(TextFormat::GOLD . '=== ' . TextFormat::GREEN . $target->getDisplayName() . TextFormat::GOLD . ' ===');
+        $sender->sendMessage(TextFormat::YELLOW . 'Rank: ' . $rank->getColor() . $rank->getDisplayName());
+        $sender->sendMessage(TextFormat::YELLOW . 'Language: ' . TextFormat::WHITE . $lang);
+        $sender->sendMessage(TextFormat::YELLOW . 'Bananas: ' . TextFormat::GOLD . $bananas . ' 🍌');
+        $sender->sendMessage(TextFormat::YELLOW . 'Hosts: ' . TextFormat::AQUA . $hosts);
+        $sender->sendMessage(TextFormat::YELLOW . 'Warns: ' . TextFormat::RED . ($data['warn_count'] ?? '0'));
+        $sender->sendMessage(TextFormat::YELLOW . 'Reports: ' . TextFormat::RED . ($data['report_count'] ?? '0'));
+        $sender->sendMessage(TextFormat::YELLOW . 'Mutes: ' . TextFormat::GOLD . ($data['mute_count'] ?? '0'));
+        $sender->sendMessage(TextFormat::YELLOW . 'Bans: ' . TextFormat::DARK_RED . ($data['ban_count'] ?? '0'));
+    }
 }

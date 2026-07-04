@@ -27,25 +27,30 @@ use pocketmine\event\Listener;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\network\mcpe\protocol\CommandRequestPacket;
 use saru\core\player\CustomPlayer;
+
 use function ctype_alpha;
 use function ctype_digit;
 use function str_replace;
 use function substr;
 
-class CommandListener implements Listener {
+class CommandListener implements Listener
+{
+    public function onDataPacketReceive(DataPacketReceiveEvent $event): void
+    {
+        $player = $event->getOrigin()->getPlayer();
+        if (!$player instanceof CustomPlayer) {
+            return;
+        }
 
-	public function onDataPacketReceive(DataPacketReceiveEvent $event) : void
-	{
-		$player = $event->getOrigin()->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
-
-		$packet = $event->getPacket();
-		if ($packet instanceof CommandRequestPacket) {
-			$commandString = $packet->command;
-			$replaced = str_replace(["/", " "], ["", "-"], $commandString);
-			$start = substr($replaced, 0, 1);
-			$valid = ctype_alpha($start) || ctype_digit($start);
-			if (!$valid) $event->cancel();
-		}
-	}
+        $packet = $event->getPacket();
+        if ($packet instanceof CommandRequestPacket) {
+            $commandString = $packet->command;
+            $replaced = str_replace(["/", " "], ["", "-"], $commandString);
+            $start = substr($replaced, 0, 1);
+            $valid = ctype_alpha($start) || ctype_digit($start);
+            if (!$valid) {
+                $event->cancel();
+            }
+        }
+    }
 }

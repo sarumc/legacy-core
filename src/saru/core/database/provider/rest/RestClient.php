@@ -30,11 +30,13 @@ use Psr\Http\Message\ResponseInterface;
 use saru\core\database\provider\rest\exception\RestConnectionException;
 use saru\core\database\provider\rest\exception\RestException;
 use saru\core\database\provider\rest\exception\RestServerException;
+
 use function is_array;
 use function json_decode;
 use function ltrim;
 use function rtrim;
 use function sprintf;
+
 use const JSON_THROW_ON_ERROR;
 
 /**
@@ -46,201 +48,210 @@ use const JSON_THROW_ON_ERROR;
  * Lives inside the provider namespace because the REST provider
  * is the only consumer; no other subsystem talks HTTP directly.
  */
-final class RestClient {
+final class RestClient
+{
+    private Client $httpClient;
 
-	private Client $httpClient;
+    /**
+     * @param string $baseUrl  e.g. "http://213.32.19.170:8080"
+     * @param string $apiKey   X-API-Key value
+     * @param float  $timeout  Request timeout in seconds
+     */
+    public function __construct(
+        private readonly string $baseUrl,
+        private readonly string $apiKey,
+        float $timeout = 30.0,
+        ?Client $httpClient = null,
+    ) {
+        $this->httpClient = $httpClient ?? new Client([
+            'base_uri'    => rtrim($this->baseUrl, '/') . '/',
+            'timeout'     => $timeout,
+            'http_errors' => false,
+        ]);
+    }
 
-	/**
-	 * @param string $baseUrl  e.g. "http://213.32.19.170:8080"
-	 * @param string $apiKey   X-API-Key value
-	 * @param float  $timeout  Request timeout in seconds
-	 */
-	public function __construct(
-		private readonly string $baseUrl,
-		private readonly string $apiKey,
-		float $timeout = 30.0,
-		?Client $httpClient = null,
-	) {
-		$this->httpClient = $httpClient ?? new Client([
-			'base_uri'    => rtrim($this->baseUrl, '/') . '/',
-			'timeout'     => $timeout,
-			'http_errors' => false,
-		]);
-	}
+    /**
+     * Send a GET request.
+     *
+     * @param string               $endpoint  e.g. "players"
+     * @param array<string, mixed> $query     Query-string parameters
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function get(string $endpoint, array $query = []): array
+    {
+        $options = [];
+        if (!empty($query)) {
+            $options[RequestOptions::QUERY] = $query;
+        }
+        return $this->request('GET', $endpoint, $options);
+    }
 
-	/**
-	 * Send a GET request.
-	 *
-	 * @param string               $endpoint  e.g. "players"
-	 * @param array<string, mixed> $query     Query-string parameters
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function get(string $endpoint, array $query = []) : array {
-		$options = [];
-		if (!empty($query)) {
-			$options[RequestOptions::QUERY] = $query;
-		}
-		return $this->request('GET', $endpoint, $options);
-	}
+    /**
+     * Send a POST request.
+     *
+     * @param string               $endpoint
+     * @param array<string, mixed> $body      JSON body
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function post(string $endpoint, array $body = []): array
+    {
+        $options = [];
+        if (!empty($body)) {
+            $options[RequestOptions::JSON] = $body;
+        }
+        return $this->request('POST', $endpoint, $options);
+    }
 
-	/**
-	 * Send a POST request.
-	 *
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $body      JSON body
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function post(string $endpoint, array $body = []) : array {
-		$options = [];
-		if (!empty($body)) {
-			$options[RequestOptions::JSON] = $body;
-		}
-		return $this->request('POST', $endpoint, $options);
-	}
+    /**
+     * Send a PUT request.
+     *
+     * @param string               $endpoint
+     * @param array<string, mixed> $body
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function put(string $endpoint, array $body = []): array
+    {
+        $options = [];
+        if (!empty($body)) {
+            $options[RequestOptions::JSON] = $body;
+        }
+        return $this->request('PUT', $endpoint, $options);
+    }
 
-	/**
-	 * Send a PUT request.
-	 *
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $body
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function put(string $endpoint, array $body = []) : array {
-		$options = [];
-		if (!empty($body)) {
-			$options[RequestOptions::JSON] = $body;
-		}
-		return $this->request('PUT', $endpoint, $options);
-	}
+    /**
+     * Send a PATCH request.
+     *
+     * @param string               $endpoint
+     * @param array<string, mixed> $body
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function patch(string $endpoint, array $body = []): array
+    {
+        $options = [];
+        if (!empty($body)) {
+            $options[RequestOptions::JSON] = $body;
+        }
+        return $this->request('PATCH', $endpoint, $options);
+    }
 
-	/**
-	 * Send a PATCH request.
-	 *
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $body
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function patch(string $endpoint, array $body = []) : array {
-		$options = [];
-		if (!empty($body)) {
-			$options[RequestOptions::JSON] = $body;
-		}
-		return $this->request('PATCH', $endpoint, $options);
-	}
+    /**
+     * Send a DELETE request.
+     *
+     * @param string               $endpoint
+     * @param array<string, mixed> $query
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function delete(string $endpoint, array $query = []): array
+    {
+        $options = [];
+        if (!empty($query)) {
+            $options[RequestOptions::QUERY] = $query;
+        }
+        return $this->request('DELETE', $endpoint, $options);
+    }
 
-	/**
-	 * Send a DELETE request.
-	 *
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $query
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function delete(string $endpoint, array $query = []) : array {
-		$options = [];
-		if (!empty($query)) {
-			$options[RequestOptions::QUERY] = $query;
-		}
-		return $this->request('DELETE', $endpoint, $options);
-	}
+    /**
+     * Low-level request — returns the raw ResponseInterface.
+     *
+     * Automatically prepends /api/v1/ and injects X-API-Key.
+     *
+     * @param string               $method   HTTP method
+     * @param string               $endpoint API endpoint (without leading slash)
+     * @param array<string, mixed> $options  Guzzle request options
+     * @return ResponseInterface
+     * @throws RestException
+     */
+    public function send(string $method, string $endpoint, array $options = []): ResponseInterface
+    {
+        $path = 'api/v1/' . ltrim($endpoint, '/');
 
-	/**
-	 * Low-level request — returns the raw ResponseInterface.
-	 *
-	 * Automatically prepends /api/v1/ and injects X-API-Key.
-	 *
-	 * @param string               $method   HTTP method
-	 * @param string               $endpoint API endpoint (without leading slash)
-	 * @param array<string, mixed> $options  Guzzle request options
-	 * @return ResponseInterface
-	 * @throws RestException
-	 */
-	public function send(string $method, string $endpoint, array $options = []) : ResponseInterface {
-		$path = 'api/v1/' . ltrim($endpoint, '/');
+        if (!isset($options[RequestOptions::HEADERS])) {
+            $options[RequestOptions::HEADERS] = [];
+        }
+        /** @var array<string, string> $headers */
+        $headers = &$options[RequestOptions::HEADERS];
+        $headers['X-API-Key'] = $this->apiKey;
+        $headers['Accept']    = 'application/json';
 
-		if (!isset($options[RequestOptions::HEADERS])) {
-			$options[RequestOptions::HEADERS] = [];
-		}
-		/** @var array<string, string> $headers */
-		$headers = &$options[RequestOptions::HEADERS];
-		$headers['X-API-Key'] = $this->apiKey;
-		$headers['Accept']    = 'application/json';
+        try {
+            return $this->httpClient->request($method, $path, $options);
+        } catch (GuzzleException $e) {
+            throw new RestConnectionException(
+                sprintf('REST API connection failed: %s', $e->getMessage()),
+                (int) $e->getCode(),
+                $e,
+            );
+        }
+    }
 
-		try {
-			return $this->httpClient->request($method, $path, $options);
-		} catch (GuzzleException $e) {
-			throw new RestConnectionException(
-				sprintf('REST API connection failed: %s', $e->getMessage()),
-				(int) $e->getCode(),
-				$e,
-			);
-		}
-	}
+    /**
+     * Send a request and decode the JSON response.
+     *
+     * @param string               $method
+     * @param string               $endpoint
+     * @param array<string, mixed> $options
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    public function request(string $method, string $endpoint, array $options = []): array
+    {
+        $response = $this->send($method, $endpoint, $options);
+        return $this->decodeResponse($response);
+    }
 
-	/**
-	 * Send a request and decode the JSON response.
-	 *
-	 * @param string               $method
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $options
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	public function request(string $method, string $endpoint, array $options = []) : array {
-		$response = $this->send($method, $endpoint, $options);
-		return $this->decodeResponse($response);
-	}
+    /**
+     * Decode a ResponseInterface body into an associative array.
+     *
+     * @return array<string, mixed>
+     * @throws RestException
+     */
+    private function decodeResponse(ResponseInterface $response): array
+    {
+        $statusCode = $response->getStatusCode();
+        $body       = (string) $response->getBody();
 
-	/**
-	 * Decode a ResponseInterface body into an associative array.
-	 *
-	 * @return array<string, mixed>
-	 * @throws RestException
-	 */
-	private function decodeResponse(ResponseInterface $response) : array {
-		$statusCode = $response->getStatusCode();
-		$body       = (string) $response->getBody();
+        if ($statusCode >= 200 && $statusCode < 300) {
+            if ($body === '') {
+                return [];
+            }
+            /** @var array<string, mixed> */
+            return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        }
 
-		if ($statusCode >= 200 && $statusCode < 300) {
-			if ($body === '') {
-				return [];
-			}
-			/** @var array<string, mixed> */
-			return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-		}
+        $errorMsg = sprintf('REST API error HTTP %d', $statusCode);
+        if ($body !== '') {
+            $decoded = json_decode($body, true);
+            if (is_array($decoded)) {
+                $apiMsg = $decoded['error'] ?? $decoded['message'] ?? null;
+                if ($apiMsg !== null) {
+                    $errorMsg .= ': ' . $apiMsg;
+                }
+            }
+        }
 
-		$errorMsg = sprintf('REST API error HTTP %d', $statusCode);
-		if ($body !== '') {
-			$decoded = json_decode($body, true);
-			if (is_array($decoded)) {
-				$apiMsg = $decoded['error'] ?? $decoded['message'] ?? null;
-				if ($apiMsg !== null) {
-					$errorMsg .= ': ' . $apiMsg;
-				}
-			}
-		}
+        if ($statusCode >= 500) {
+            throw new RestServerException($errorMsg, $statusCode);
+        }
+        throw new RestException($errorMsg, $statusCode);
+    }
 
-		if ($statusCode >= 500) {
-			throw new RestServerException($errorMsg, $statusCode);
-		}
-		throw new RestException($errorMsg, $statusCode);
-	}
-
-	/**
-	 * Ping the API health endpoint.
-	 *
-	 * @return bool true if the API is reachable
-	 */
-	public function isOnline() : bool {
-		try {
-			$this->get('health');
-			return true;
-		} catch (\Throwable) {
-			return false;
-		}
-	}
+    /**
+     * Ping the API health endpoint.
+     *
+     * @return bool true if the API is reachable
+     */
+    public function isOnline(): bool
+    {
+        try {
+            $this->get('health');
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 }

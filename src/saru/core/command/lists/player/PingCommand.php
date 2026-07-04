@@ -33,60 +33,67 @@ use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 
-class PingCommand extends BaseCommand {
+class PingCommand extends BaseCommand
+{
+    protected function prepare(): void
+    {
+        try {
+            $this->registerArgument(0, new TargetPlayerArgument(true));
+        } catch (ArgumentOrderException $exception) {
+            Server::getInstance()->getLogger()->error($exception->getMessage());
+        }
 
-	protected function prepare() : void {
-		try {
-			$this->registerArgument(0, new TargetPlayerArgument(true));
-		} catch (ArgumentOrderException $exception) {
-			Server::getInstance()->getLogger()->error($exception->getMessage());
-		}
+        $this->setPermission(DefaultPermissions::ROOT_USER);
+    }
 
-		$this->setPermission(DefaultPermissions::ROOT_USER);
-	}
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
+    {
+        if (!$sender instanceof CustomPlayer) {
+            return;
+        }
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
-	{
-		if (!$sender instanceof CustomPlayer) {
-			return;
-		}
+        $player = $this->getPlayerFromArgs($sender, $args);
+        if ($player === null) {
+            return;
+        }
 
-		$player = $this->getPlayerFromArgs($sender, $args);
-		if ($player === null) return;
+        $ping = $player->getNetworkSession()->getPing();
+        $pingFormatted = $this->formatPing($ping);
 
-		$ping = $player->getNetworkSession()->getPing();
-		$pingFormatted = $this->formatPing($ping);
+        if ($player === $sender) {
+            $sender->sendLocalizedMessage("CMD_PING_YOURS", params: [$pingFormatted]);
+            return;
+        }
 
-		if ($player === $sender) {
-			$sender->sendLocalizedMessage("CMD_PING_YOURS", params: [$pingFormatted]);
-			return;
-		}
+        $sender->sendLocalizedMessage("CMD_PING_THEIR", params: [$player->getDisplayName(), $pingFormatted]);
+    }
 
-		$sender->sendLocalizedMessage("CMD_PING_THEIR", params: [$player->getDisplayName(), $pingFormatted]);
-	}
+    private function getPlayerFromArgs(CustomPlayer $sender, array $args): ?CustomPlayer
+    {
+        if (empty($args)) {
+            return $sender;
+        }
 
-	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
-		if (empty($args)) return $sender;
+        $player = Network::getOnlinePlayerByPrefix($args["player"]);
+        if (!($player instanceof CustomPlayer)) {
+            $sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
+            return null;
+        }
 
-		$player = Network::getOnlinePlayerByPrefix($args["player"]);
-		if (!($player instanceof CustomPlayer)) {
-			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
-			return null;
-		}
+        return $player;
+    }
 
-		return $player;
-	}
+    private function formatPing(int $ping): string
+    {
+        $averagePing = Network::getAveragePing();
 
-	private function formatPing(int $ping) : string {
-		$averagePing = Network::getAveragePing();
+        $goodThreshold = (int) ($averagePing * 0.75);  // 75% de la moyenne = vert
+        $warnThreshold = (int) ($averagePing * 1.25);  // 125% = rouge au-delà
 
-		$goodThreshold = (int) ($averagePing * 0.75);  // 75% de la moyenne = vert
-		$warnThreshold = (int) ($averagePing * 1.25);  // 125% = rouge au-delà
-
-		return match (true) {
-			$ping <= $goodThreshold => TextFormat::GREEN . $ping,
-			$ping <= $warnThreshold => TextFormat::GOLD . $ping,
-			default => TextFormat::RED . $ping,
-		};
-	}
+        return match (true) {
+            $ping <= $goodThreshold => TextFormat::GREEN . $ping,
+            $ping <= $warnThreshold => TextFormat::GOLD . $ping,
+            default => TextFormat::RED . $ping,
+        };
+    }
 }

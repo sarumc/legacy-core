@@ -29,25 +29,27 @@ use pocketmine\Server;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\gamedata\CustomPermissions;
 
-final class UnDisguiseCommand extends BaseCommand {
+final class UnDisguiseCommand extends BaseCommand
+{
+    protected function prepare(): void
+    {
+        $this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
+    }
 
-	protected function prepare() : void {
-		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
-	}
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
+    {
+        if (!$sender instanceof CustomPlayer) {
+            return;
+        }
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) {
-			return;
-		}
+        if (!$sender->hasPermission(CustomPermissions::DISGUISE_COMMAND->value)) {
+            $sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
+            return;
+        }
 
-		if (!$sender->hasPermission(CustomPermissions::DISGUISE_COMMAND->value)) {
-			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
-			return;
-		}
+        $sender->restoreOriginalAppearance();
+        $sender->sendSkin(Server::getInstance()->getOnlinePlayers());
 
-		$sender->restoreOriginalAppearance();
-		$sender->sendSkin(Server::getInstance()->getOnlinePlayers());
-
-		$sender->sendLocalizedMessage('CMD_UNDISGUISE_SUCCESS');
-	}
+        $sender->sendLocalizedMessage('CMD_UNDISGUISE_SUCCESS');
+    }
 }

@@ -19,7 +19,7 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
 
@@ -30,55 +30,58 @@ use pocketmine\Server;
 use saru\core\game\GameAPI;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\Internet;
+
 use const PHP_INT_MAX;
 
-class LobbyCommand extends BaseCommand {
+class LobbyCommand extends BaseCommand
+{
+    protected function prepare(): void
+    {
+        $this->setPermission(DefaultPermissions::ROOT_USER);
+    }
 
-	protected function prepare() : void {
-		$this->setPermission(DefaultPermissions::ROOT_USER);
-	}
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
+    {
+        if (!($sender instanceof CustomPlayer)) {
+            return;
+        }
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!($sender instanceof CustomPlayer)) {
-			return;
-		}
+        $gameApi = GameAPI::class;
+        $lobbyServers = $gameApi->getLobbyServers();
 
-		$gameApi = GameAPI::class;
-		$lobbyServers = $gameApi->getLobbyServers();
+        if (empty($lobbyServers)) {
+            $sender->sendErrorMessage("CMD_LOBBY_NO_SERVERS");
+            return;
+        }
 
-		if (empty($lobbyServers)) {
-			$sender->sendErrorMessage("CMD_LOBBY_NO_SERVERS");
-			return;
-		}
+        $playerIp = $sender->getNetworkSession()->getIp();
+        $playerGeo = Internet::getGeolocation($playerIp);
 
-		$playerIp = $sender->getNetworkSession()->getIp();
-		$playerGeo = Internet::getGeolocation($playerIp);
+        $bestServer = null;
+        $bestPing = PHP_INT_MAX;
 
-		$bestServer = null;
-		$bestPing = PHP_INT_MAX;
+        foreach ($lobbyServers as $server) {
+            if (isset($server->region) && $server->region !== $playerGeo) {
+                continue;
+            }
 
-		foreach ($lobbyServers as $server) {
-			if (isset($server->region) && $server->region !== $playerGeo) {
-				continue;
-			}
+            // ToDo : ça n'existe pas encore mais ça pourrait etre une bonne idée ce truc.
+            $ping = $gameApi->getPingToServer($playerIp, $server->address);
 
-			// ToDo : ça n'existe pas encore mais ça pourrait etre une bonne idée ce truc.
-			$ping = $gameApi->getPingToServer($playerIp, $server->address);
+            if ($ping < $bestPing) {
+                $bestPing = $ping;
+                $bestServer = $server;
+            }
+        }
 
-			if ($ping < $bestPing) {
-				$bestPing = $ping;
-				$bestServer = $server;
-			}
-		}
+        if ($bestServer === null) {
+            $sender->sendLocalizedMessage("CMD_LOBBY_NO_BEST_SERVER");
+            $sender->transfer(Server::getInstance()->getIp()); // 19132 is set by default as port in transfer function
 
-		if ($bestServer === null) {
-			$sender->sendLocalizedMessage("CMD_LOBBY_NO_BEST_SERVER");
-			$sender->transfer(Server::getInstance()->getIp()); // 19132 is set by default as port in transfer function
+            return;
+        }
 
-			return;
-		}
-
-		$sender->transfer($bestServer->address);
-		$sender->sendLocalizedMessage("CMD_LOBBY_TRANSFER_TO", params: $bestServer->name);
-	}
+        $sender->transfer($bestServer->address);
+        $sender->sendLocalizedMessage("CMD_LOBBY_TRANSFER_TO", params: $bestServer->name);
+    }
 }

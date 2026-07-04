@@ -23,20 +23,21 @@ declare(strict_types=1);
 
 namespace saru\core\database\models\report;
 
-enum EReportType : string {
-	case TEXT_ABUSE = "TEXT ABUSE";
-	case VOICE_ABUSE = "VOICE ABUSE";
-	case OFFENSIVE_NAME = "OFFENSIVE NAME";
+enum EReportType: string
+{
+    case TEXT_ABUSE = "TEXT ABUSE";
+    case VOICE_ABUSE = "VOICE ABUSE";
+    case OFFENSIVE_NAME = "OFFENSIVE NAME";
 
-	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
-		// Offensive name
-		// Advertising
-		// Threats
-		// Racism
-		// Menace
-		// Harassment etc.
-	case CHEAT = "CHEAT";
-	case GLITCH = "GLITCH";
-	case BOTTING = "BOTTING";
-	case OTHER = "OTHER";
+    case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
+    // Offensive name
+    // Advertising
+    // Threats
+    // Racism
+    // Menace
+    // Harassment etc.
+    case CHEAT = "CHEAT";
+    case GLITCH = "GLITCH";
+    case BOTTING = "BOTTING";
+    case OTHER = "OTHER";
 }

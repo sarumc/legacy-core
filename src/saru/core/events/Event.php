@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace saru\core\events;
 
 use pocketmine\event\HandlerList;
-use pocketmine\event\HandlerListManager;
 
 /**
  * Base class for all SaruMC custom events.
@@ -39,19 +38,21 @@ use pocketmine\event\HandlerListManager;
  *       return self::$handlerList;
  *   }
  */
-abstract class Event extends \pocketmine\event\Event {
+abstract class Event extends \pocketmine\event\Event
+{
+    /** @var HandlerList|null */
+    protected static ?HandlerList $handlerList = null;
 
-	/** @var HandlerList|null */
-	protected static ?HandlerList $handlerList = null;
+    public function getHandlers(): HandlerList
+    {
+        return static::$handlerList ??= new HandlerList();
+    }
 
-	public function getHandlers() : HandlerList {
-		return static::$handlerList ??= new HandlerList();
-	}
-
-	/**
-	 * Helper — returns the HandlerList so PMMP can register listeners.
-	 */
-	public static function getHandlerList() : HandlerList {
-		return static::$handlerList ??= new HandlerList();
-	}
+    /**
+     * Helper — returns the HandlerList so PMMP can register listeners.
+     */
+    public static function getHandlerList(): HandlerList
+    {
+        return static::$handlerList ??= new HandlerList();
+    }
 }

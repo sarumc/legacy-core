@@ -25,57 +25,60 @@ namespace saru\core\utils;
 
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
+
 use function in_array;
 
 /**
  * Utility class containing helpful methods for various operations.
  * Provides static methods for commonly used functionalities.
  */
-final class PlayerUtils {
+final class PlayerUtils
+{
+    /**
+     * Checks whether a sanction can be applied by a moderator on a given target.
+     *
+     * @param ?CustomPlayer $mod    The moderator or console sender
+     * @param CustomPlayer  $target The target player of the sanction
+     * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'
+     * @return bool True if the sanction can be applied; false otherwise
+     */
+    public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type): bool
+    {
+        if ($mod === null) {
+            return true; // Horus
+        }
 
-	/**
-	 * Checks whether a sanction can be applied by a moderator on a given target.
-	 *
-	 * @param ?CustomPlayer $mod    The moderator or console sender
-	 * @param CustomPlayer  $target The target player of the sanction
-	 * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'
-	 * @return bool True if the sanction can be applied; false otherwise
-	 */
-	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type) : bool {
-		if ($mod === null) {
-			return true; // Horus
-		}
+        if ($mod->getUUID() === $target->getUUID()) {
+            $mod->sendErrorMessage("SANCTION_BAN_HIMSELF");
+            return false;
+        }
 
-		if ($mod->getUUID() === $target->getUUID()) {
-			$mod->sendErrorMessage("SANCTION_BAN_HIMSELF");
-			return false;
-		}
+        if (!$mod->getRank()->isStaff()) {
+            $mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
+            return false;
+        }
 
-		if (!$mod->getRank()->isStaff()) {
-			$mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
-			return false;
-		}
+        if ($target->getRank()->isStaff() && $mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
+            $mod->sendErrorMessage("SANCTION_BAN_STAFF");
+            return false;
+        }
 
-		if ($target->getRank()->isStaff() && $mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
-			$mod->sendErrorMessage("SANCTION_BAN_STAFF");
-			return false;
-		}
+        $requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
 
-		$requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
+        if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions(), true)) {
+            $mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
+            return false;
+        }
 
-		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions(), true)) {
-			$mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
-			return false;
-		}
+        return true;
+    }
 
-		return true;
-	}
+    public static function isNameOwnedByAnyStaff(string $name): bool
+    {
+        $results = Database::getProvider()->executeSelect('player.select.staffs', [
+            "nickname" => $name,
+        ]);
 
-	public static function isNameOwnedByAnyStaff(string $name) : bool {
-		$results = Database::getProvider()->executeSelect('player.select.staffs', [
-			"nickname" => $name,
-		]);
-
-		return !empty($results);
-	}
+        return !empty($results);
+    }
 }
