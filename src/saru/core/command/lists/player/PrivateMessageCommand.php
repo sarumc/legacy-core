@@ -75,9 +75,9 @@ class PrivateMessageCommand extends BaseCommand {
 		self::$last[$sender->getName()] = $target->getName();
 		self::$last[$target->getName()] = $sender->getName();
 
-		$target->sendLocalizedMessage("CM_PM_RECEIVED", params: [$sender->getName(), $message]);
+		$target->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
 		$target->sendSound("note.bell", 100); // ToDo : check settings before sending
 
-		$sender->sendLocalizedMessage("CM_PM_RECEIVED", params: [$sender->getName(), $message]);
+		$sender->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
 	}
 }

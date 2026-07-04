@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace saru\core\database\provider\redis;
 
 use Redis;
+use RuntimeException;
 use saru\core\database\provider\Provider;
+use function is_array;
 use function method_exists;
 
 class RedisProvider extends Provider {
@@ -41,19 +43,63 @@ class RedisProvider extends Provider {
 	}
 
 	public function getConnectionState() : bool {
-		return $this->connection->ping();
+		return $this->connection !== null && $this->connection->ping();
 	}
 
-	public function execute(string $query, array $parameters = []) : mixed {
+	/**
+	 * Execute a Redis command and return the result as rows.
+	 *
+	 * If the Redis result is already an array of associative arrays,
+	 * it is returned as-is.  Scalar results are wrapped in a single row.
+	 */
+	public function executeSelect(string $query, array $parameters = []) : array {
+		$result = $this->execute($query, $parameters);
+		if ($result === null || $result === false) {
+			return [];
+		}
+		if (is_array($result) && !empty($result) && is_array($result[0] ?? null)) {
+			return $result;
+		}
+		return [$result];
+	}
+
+	/**
+	 * Execute a Redis write command and return [result, 1].
+	 */
+	public function executeInsert(string $query, array $parameters = []) : array {
+		$result = $this->execute($query, $parameters);
+		return [(int) $result, 1];
+	}
+
+	/**
+	 * Execute a Redis mutation and return the result cast to int.
+	 */
+	public function executeChange(string $query, array $parameters = []) : int {
+		return (int) $this->execute($query, $parameters);
+	}
+
+	/**
+	 * Execute a generic Redis command and return whether it succeeded.
+	 */
+	public function executeGeneric(string $query, array $parameters = []) : bool {
+		return (bool) $this->execute($query, $parameters);
+	}
+
+	/**
+	 * Low-level Redis command execution.
+	 *
+	 * The "query" is the Redis method name (e.g. "hGet", "set").
+	 */
+	private function execute(string $query, array $parameters = []) : mixed {
 		if (!$this->connection) {
-			throw new \RuntimeException('Redis connection is not established');
+			throw new RuntimeException('Redis connection is not established');
 		}
 
 		if (method_exists($this->connection, $query)) {
 			return $this->connection->$query(...$parameters);
-		} else {
-			throw new \RuntimeException('Method ' . $query . ' does not exist in Redis class');
 		}
+
+		throw new RuntimeException('Method ' . $query . ' does not exist in Redis class');
 	}
 
 	public function reconnect() : bool {

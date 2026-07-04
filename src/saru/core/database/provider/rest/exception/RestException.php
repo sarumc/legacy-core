@@ -21,12 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\event;
+namespace saru\core\database\provider\rest\exception;
 
-abstract class Event extends \pocketmine\event\Event {
-
-	/** @var null */
-	public static $handlerList = null;
-
-	// ToDo
+/**
+ * Base exception for all REST API errors.
+ */
+class RestException extends \RuntimeException {
 }

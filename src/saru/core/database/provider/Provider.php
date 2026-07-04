@@ -9,7 +9,7 @@
  *      _____| ||   _   ||   |  | ||       |
  *     |_______||__| |__||___|  |_||_______|
  *
- * Project made by SaruTeam for PocketMine-MP servers
+ * Project made by SaruTeam for PocketMine-PM servers
  * License: GNU Lesser General Public License v3.0 or later
  *
  * This program is free software: you can redistribute it and/or modify
@@ -35,18 +35,20 @@ abstract class Provider implements IProvider {
 		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " started");
 	}
 
-	public function __destruct()  {
+	public function __destruct() {
 		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " stopped");
 	}
 
 	abstract public function getConnectionState() : bool;
-	abstract public function execute(string $query, array $parameters = []) : mixed;
+	abstract public function executeSelect(string $query, array $parameters = []) : array;
+	abstract public function executeInsert(string $query, array $parameters = []) : array;
+	abstract public function executeChange(string $query, array $parameters = []) : int;
+	abstract public function executeGeneric(string $query, array $parameters = []) : bool;
 
 	abstract public function reconnect() : bool;
 	abstract public function close() : void;
 
-	public function __toString() : string
-	{
+	public function __toString() : string {
 		$arr = explode("\\", get_class($this));
 		return end($arr);
 	}

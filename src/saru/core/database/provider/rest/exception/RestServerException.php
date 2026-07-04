@@ -21,14 +21,10 @@
 
 declare(strict_types=1);
 
-namespace saru\core\event\lists;
+namespace saru\core\database\provider\rest\exception;
 
-use saru\core\event\Event;
-use saru\core\player\CustomPlayer;
-
-class ScoreboardUpdateEvent extends Event{
-
-	public function __construct(
-		private(set) readonly CustomPlayer $player
-	) {}
+/**
+ * Thrown when the REST API returns a 5xx server error.
+ */
+final class RestServerException extends RestException {
 }

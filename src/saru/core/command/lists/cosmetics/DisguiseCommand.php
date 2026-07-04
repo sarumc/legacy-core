@@ -26,7 +26,7 @@ namespace saru\core\command\lists\cosmetics;
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
-use horus\utils\ChatUtils;
+use saru\core\utils\ChatUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;

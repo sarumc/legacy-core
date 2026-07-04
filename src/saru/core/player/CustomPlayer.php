@@ -36,6 +36,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\chat\ChatFormatter;
 use pocketmine\player\chat\LegacyRawChatFormatter;
+use pocketmine\entity\Skin;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
@@ -43,8 +44,9 @@ use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
 use saru\core\api\Scoreboard;
 use saru\core\Core;
+use saru\core\database\Database;
 use saru\core\database\models\ban\Ban;
-use saru\core\database\provider\IProvider;
+use saru\core\translation\TranslationManager;
 use saru\core\utils\Internet;
 use saru\core\utils\PlayerUtils;
 use function abs;
@@ -53,7 +55,6 @@ use function count;
 use function is_null;
 use function str_replace;
 use function trim;
-use function vsprintf;
 
 final class CustomPlayer extends Player {
 
@@ -63,19 +64,26 @@ final class CustomPlayer extends Player {
 	private ?ERank $rank;
 
 	public ?string $playerId;
-	private ?IProvider $provider;
 	private ?Scoreboard $scoreboard;
+
+	/** Stored at join — used to restore appearance after undisguise. */
+	private ?Skin $originalSkin = null;
+	private string $originalDisplayName = '';
+
+	private bool $vanished = false;
+	private bool $afk = false;
+	private int $lastActivity;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 
 		$this->playerId = null;
 		$this->scoreboard = null;
-		$this->provider = Core::getInstance()->getProvider();
 		$this->host = null;
 		$this->banana = null;
 		$this->lang = null;
 		$this->rank = null;
+		$this->lastActivity = time();
 	}
 
 	public function getName() : string {
@@ -86,27 +94,95 @@ final class CustomPlayer extends Player {
 		return $this->getUniqueId()->toString();
 	}
 
+
+	/**
+	 * Snapshot the player's real skin and display name at join.
+	 * Called by {@link PlayerListener::onJoin}.
+	 */
+	public function saveOriginalAppearance() : void {
+		$this->originalSkin        = $this->getSkin();
+		$this->originalDisplayName = $this->getDisplayName();
+	}
+
+	/**
+	 * Restore the original skin and display name.
+	 * Called by undisguise commands.
+	 */
+	public function restoreOriginalAppearance() : void {
+		if ($this->originalSkin !== null) {
+			$this->setSkin($this->originalSkin);
+		}
+		if ($this->originalDisplayName !== '') {
+			$this->setDisplayName($this->originalDisplayName);
+		}
+
+		$this->setNameTag(
+			$this->getRank()->getColor() . $this->getName() . TextFormat::RESET
+		);
+	}
+
+	public function getOriginalSkin() : ?Skin {
+		return $this->originalSkin;
+	}
+
+	public function getOriginalDisplayName() : string {
+		return $this->originalDisplayName;
+	}
+
+	public function isVanished() : bool {
+		return $this->vanished;
+	}
+
+	public function setVanished(bool $vanished) : void {
+		$this->vanished = $vanished;
+		$this->setInvisible($vanished);
+		if ($vanished) {
+			$this->setNameTag('§7[V] §f' . $this->getName());
+		} else {
+			$this->setNameTag($this->getRank()->getColor() . $this->getName() . TextFormat::RESET);
+		}
+	}
+
+	public function isAlive() : bool {
+		return $this->isOnline() && $this->getGamemode() === 0;
+	}
+
+	public function isAFK() : bool {
+		return $this->afk;
+	}
+
+	public function setAFK(bool $afk) : void {
+		$this->afk = $afk;
+		$this->lastActivity = time();
+		if ($afk) {
+			$this->setNameTag('§7[AFK] ' . $this->getName());
+		} else {
+			$this->setNameTag($this->getRank()->getColor() . $this->getName());
+		}
+	}
+
+	public function getLastActivity() : int {
+		return $this->lastActivity;
+	}
+
+	public function touchActivity() : void {
+		$this->lastActivity = time();
+		if ($this->afk) {
+			$this->setAFK(false);
+		}
+	}
+
 	public function sendErrorMessage(string $message, array $params = []) : void {
 		$this->sendLocalizedMessage($message, PlayerMessageType::ERROR, $params);
 	}
 
-	public function sendLocalizedMessage(string $message, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []) : void {
-		$lang = $this->getLang();
-		$translations = Core::getInstance()->getTranslations()[$lang] ?? [];
+	public function sendLocalizedMessage(string $key, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []) : void {
+		$lang = $this->getLang() ?? TranslationManager::DEFAULT_LANG;
 
-		// Get the translated type prefix and message
-		$typePrefix = $translations[$type->value] ?? $type->value;
-		$messageContent = $translations[$message] ?? $message;
+		$typePrefix = TranslationManager::translate($type->value, $lang);
+		$content    = TranslationManager::translate($key, $lang, $params);
 
-		// Combine type prefix with a message
-		$text = $typePrefix . " " . $messageContent;
-
-		// Parameter replacement
-		if (!empty($params)) {
-			$text = vsprintf(str_replace('%', '%s', $text), $params);
-		}
-
-		parent::sendMessage(trim($text));
+		parent::sendMessage(trim($typePrefix . ' ' . $content));
 	}
 
 	public function sendSound(string $name, float $volume = 0.5) : void {
@@ -230,23 +306,23 @@ final class CustomPlayer extends Player {
 	}
 
 	public function initPlayer() : void {
-		$rows = $this->provider->executeSelect("player.check", [
+		$rows = Database::getProvider()->executeSelect("player.check", [
 			"uuid" => $this->getUUID()
 		]);
 
 		if (empty($rows)) {
-			[$insertId, $affectedRows] = $this->provider->executeInsert("player.create.simple", [
+			[$insertId, $affectedRows] = Database::getProvider()->executeInsert("player.create.simple", [
 				"uuid" => $this->getUUID(),
 				"name" => $this->getName(),
 				"lang" => Internet::getGeolocation($this->getNetworkSession()->getIp())
 			]);
 
 			$this->playerId = (string) $insertId;
-			$this->provider->executeInsert("player.create.stats", [
+			Database::getProvider()->executeInsert("player.create.stats", [
 				"player_id" => $insertId
 			]);
 
-			$this->provider->executeInsert("player.create.link", [
+			Database::getProvider()->executeInsert("player.create.link", [
 				"player_id" => $insertId
 			]);
 		} else {
@@ -255,7 +331,7 @@ final class CustomPlayer extends Player {
 				return;
 			}
 
-			$this->provider->executeChange("player.last_login.update", [
+			Database::getProvider()->executeChange("player.last_login.update", [
 				"player_id" => (int) $playerId,
 			]);
 
@@ -269,7 +345,7 @@ final class CustomPlayer extends Player {
 			return null;
 		}
 
-		$rows = $this->provider->executeSelect("player.select.summary", [
+		$rows = Database::getProvider()->executeSelect("player.select.summary", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -281,7 +357,7 @@ final class CustomPlayer extends Player {
 			return $this->playerId;
 		}
 
-		$rows = $this->provider->executeSelect("player.select.id", [
+		$rows = Database::getProvider()->executeSelect("player.select.id", [
 			"uuid" => $this->getUUID()
 		]);
 
@@ -302,7 +378,7 @@ final class CustomPlayer extends Player {
 			return null;
 		}
 
-		$rows = $this->provider->executeSelect("player.lang.select", [
+		$rows = Database::getProvider()->executeSelect("player.lang.select", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -319,7 +395,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeChange("player.lang.update", [
+		Database::getProvider()->executeChange("player.lang.update", [
 			"player_id" => (int) $playerId,
 			"lang" => $lang
 		]);
@@ -337,7 +413,7 @@ final class CustomPlayer extends Player {
 			return ERank::RANK_GUEST; // Default rank
 		}
 
-		$rows = $this->provider->executeSelect("player.role.select", [
+		$rows = Database::getProvider()->executeSelect("player.role.select", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -356,7 +432,7 @@ final class CustomPlayer extends Player {
 		$this->removePermissions();
 
 		// Administrate new rank
-		$this->provider->executeChange("player.role.update", [
+		Database::getProvider()->executeChange("player.role.update", [
 			"player_id" => (int) $playerId,
 			"role" => $rank->value
 		]);
@@ -374,7 +450,7 @@ final class CustomPlayer extends Player {
 			return 0;
 		}
 
-		$rows = $this->provider->executeSelect("player.bananas.select", [
+		$rows = Database::getProvider()->executeSelect("player.bananas.select", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -393,7 +469,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeChange($queryKey, [
+		Database::getProvider()->executeChange($queryKey, [
 			"player_id" => (int) $playerId,
 			"amount" => abs($amount)
 		]);
@@ -430,7 +506,7 @@ final class CustomPlayer extends Player {
 			return 0;
 		}
 
-		$rows = $this->provider->executeSelect("player.host.select", [
+		$rows = Database::getProvider()->executeSelect("player.host.select", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -449,7 +525,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeChange("player.host.add", [
+		Database::getProvider()->executeChange("player.host.add", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -469,7 +545,7 @@ final class CustomPlayer extends Player {
 			return false;
 		}
 
-		$this->provider->executeChange("player.host.use", [
+		Database::getProvider()->executeChange("player.host.use", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -487,7 +563,7 @@ final class CustomPlayer extends Player {
 			return [];
 		}
 
-		return $this->provider->executeSelect($queryName, [
+		return Database::getProvider()->executeSelect($queryName, [
 			"player_id" => (int) $playerId
 		]);
 	}
@@ -505,7 +581,7 @@ final class CustomPlayer extends Player {
 		}
 
 		PlayerUtils::canApplySanction($mod, $this, "warn");
-		$this->provider->executeInsert("sanction.warn.apply", [
+		Database::getProvider()->executeInsert("sanction.warn.apply", [
 			"player_id" => (int) $playerId,
 			"staff_id" => (int) $staffId,
 			"type" => $type,
@@ -525,7 +601,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeInsert("sanction.report.apply", [
+		Database::getProvider()->executeInsert("sanction.report.apply", [
 			"player_id" => (int) $playerId,
 			"victim_id" => (int) $victimId,
 			"type" => $type,
@@ -539,7 +615,7 @@ final class CustomPlayer extends Player {
 			return false;
 		}
 
-		$rows = $this->provider->executeSelect($checkQuery, [
+		$rows = Database::getProvider()->executeSelect($checkQuery, [
 			"player_id" => (int) $playerId
 		]);
 
@@ -560,7 +636,7 @@ final class CustomPlayer extends Player {
 			return null;
 		}
 
-		$rows = $this->provider->executeSelect("sanction.ban.check", [
+		$rows = Database::getProvider()->executeSelect("sanction.ban.check", [
 			"player_id" => (int) $playerId
 		]);
 
@@ -580,7 +656,7 @@ final class CustomPlayer extends Player {
 		}
 
 		PlayerUtils::canApplySanction($mod, $this, "ban");
-		$this->provider->executeInsert("sanction.ban.apply", [
+		Database::getProvider()->executeInsert("sanction.ban.apply", [
 			"player_id" => (int) $playerId,
 			"staff_id" => (int) $staffId,
 			"type" => $type,
@@ -595,7 +671,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeChange("sanction.ban.remove", [
+		Database::getProvider()->executeChange("sanction.ban.remove", [
 			"player_id" => (int) $playerId
 		]);
 	}
@@ -617,7 +693,7 @@ final class CustomPlayer extends Player {
 		}
 
 		PlayerUtils::canApplySanction($mod, $this, "mute");
-		$this->provider->executeInsert("sanction.mute.apply", [
+		Database::getProvider()->executeInsert("sanction.mute.apply", [
 			"player_id" => (int) $playerId,
 			"staff_id" => (int) $staffId,
 			"type" => $type,
@@ -632,7 +708,7 @@ final class CustomPlayer extends Player {
 			return;
 		}
 
-		$this->provider->executeChange("sanction.mute.remove", [
+		Database::getProvider()->executeChange("sanction.mute.remove", [
 			"player_id" => (int) $playerId
 		]);
 	}

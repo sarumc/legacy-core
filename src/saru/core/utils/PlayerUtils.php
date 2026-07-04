@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace saru\core\utils;
 
-use saru\core\Core;
+use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
 use function in_array;
 
@@ -47,24 +47,24 @@ final class PlayerUtils {
 		}
 
 		if ($mod->getUUID() === $target->getUUID()) {
-			$mod->sendMessage("SANCTION_BAN_HIMSELF");
+			$mod->sendErrorMessage("SANCTION_BAN_HIMSELF");
 			return false;
 		}
 
 		if (!$mod->getRank()->isStaff()) {
-			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			$mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return false;
 		}
 
 		if ($target->getRank()->isStaff() && $mod->getRank()->getHierarchyLevel() <= $target->getRank()->getHierarchyLevel()) {
-			$mod->sendMessage("SANCTION_BAN_STAFF");
+			$mod->sendErrorMessage("SANCTION_BAN_STAFF");
 			return false;
 		}
 
 		$requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
 
 		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions(), true)) {
-			$mod->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			$mod->sendErrorMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return false;
 		}
 
@@ -72,7 +72,7 @@ final class PlayerUtils {
 	}
 
 	public static function isNameOwnedByAnyStaff(string $name) : bool {
-		$results = Core::getInstance()->getProvider()->executeSelect("player.select.staffs", [
+		$results = Database::getProvider()->executeSelect('player.select.staffs', [
 			"nickname" => $name,
 		]);
 
