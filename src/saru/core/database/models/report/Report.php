@@ -28,11 +28,11 @@ use DateTime;
 final readonly class Report {
 
 	public function __construct(
-		private(set) int $id,
-		private(set) int $playerId,
-		private(set) int $victimId,
-		private(set) EReportType $type,
-		private(set) DateTime $createdAt,
-		private(set) string $reason = 'No reason provided'
+		public int $id,
+		public int $playerId,
+		public int $victimId,
+		public EReportType $type,
+		public DateTime $createdAt,
+		public string $reason = 'No reason provided'
 	) {}
 }

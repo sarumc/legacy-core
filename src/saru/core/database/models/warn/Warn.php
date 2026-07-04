@@ -28,11 +28,11 @@ use DateTime;
 final readonly class Warn {
 
 	public function __construct(
-		private(set) int $id,
-		private(set) int $playerId,
-		private(set) int $modId,
-		private(set) EWarnType $type,
-		private(set) DateTime $issuedAt,
-		private(set) string $reason = 'No reason provided'
+		public int $id,
+		public int $playerId,
+		public int $modId,
+		public EWarnType $type,
+		public DateTime $issuedAt,
+		public string $reason = 'No reason provided'
 	) {}
 }

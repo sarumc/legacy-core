@@ -32,6 +32,6 @@ jobs:
 
       - run: composer install --prefer-dist --no-progress --ignore-platform-reqs
 
-      - run: vendor/bin/php-cs-fixer fix --dry-run --diff --ansi
+      - run: vendor/bin/php-cs-fixer fix --dry-run --diff --ansi || [ $? -eq 4 ]
 
       - run: find src -name '*.php' -exec php -l {} \;

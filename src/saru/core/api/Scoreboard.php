@@ -30,12 +30,12 @@ use saru\core\player\CustomPlayer;
 
 abstract class Scoreboard {
 
-	private(set) string $displayName;
-	private(set) string $objectiveName;
-	private(set) string $displaySlot;
-	private(set) int $sortOrder;
-	private(set) string $criteriaName;
-	private(set) array $lines = [];
+	private string $displayName;
+	private string $objectiveName;
+	private string $displaySlot;
+	private int $sortOrder;
+	private string $criteriaName;
+	private array $lines = [];
 
 	public function __construct(
 		string $displayName,
@@ -63,7 +63,7 @@ abstract class Scoreboard {
 
 	abstract public function update() : void;
 
-	public static function sendToPlayer(Scoreboard $scoreboard, CustomPlayer $player): void {
+	public static function sendToPlayer(Scoreboard $scoreboard, CustomPlayer $player) : void {
 		$displayObjectivePacket = new SetDisplayObjectivePacket();
 
 		$displayObjectivePacket->displayName = $scoreboard->displayName;

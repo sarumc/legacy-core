@@ -28,13 +28,13 @@ use DateTime;
 final readonly class Mute {
 
 	public function __construct(
-		private(set) int $id,
-		private(set) int $playerId,
-		private(set) int $modId,
-		private(set) EMuteType $type,
-		private(set) DateTime $expirationDate,
-		private(set) DateTime $createdAt,
-		private(set) string $reason = 'No reason provided'
+		public int $id,
+		public int $playerId,
+		public int $modId,
+		public EMuteType $type,
+		public DateTime $expirationDate,
+		public DateTime $createdAt,
+		public string $reason = 'No reason provided'
 	) {}
 
 	public function isExpired() : bool {

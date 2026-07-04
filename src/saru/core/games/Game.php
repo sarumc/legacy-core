@@ -25,8 +25,8 @@ namespace saru\core\games;
 
 use Minestrate\Models\Server as MinestrateServer;
 use Minestrate\ValueObjects\CreateServerOptions;
-use pocketmine\player\Player;
 use saru\core\player\CustomPlayer;
+use function count;
 
 /**
  * Base class for all minigames.
@@ -36,8 +36,8 @@ use saru\core\player\CustomPlayer;
  */
 abstract class Game {
 
-	private(set) GameState $state = GameState::WAITING;
-	private(set) ?MinestrateServer $server = null;
+	private GameState $state = GameState::WAITING;
+	private ?MinestrateServer $server = null;
 
 	/** @var array<string, CustomPlayer> players in this game */
 	private array $players = [];
@@ -67,7 +67,6 @@ abstract class Game {
 	 */
 	abstract public function getTemplate() : string;
 
-
 	/** Called when the Minestrate server is provisioned. */
 	public function onServerReady(MinestrateServer $server) : void {
 		$this->server = $server;
@@ -92,7 +91,6 @@ abstract class Game {
 		$this->state = GameState::STOPPED;
 	}
 
-
 	public function addPlayer(CustomPlayer $player) : void {
 		$this->players[$player->getUUID()] = $player;
 	}
@@ -115,7 +113,6 @@ abstract class Game {
 			&& $this->state === GameState::STARTING
 			&& $this->server !== null;
 	}
-
 
 	/**
 	 * Build the server-creation options for Minestrate.
