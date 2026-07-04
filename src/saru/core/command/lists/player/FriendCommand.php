@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
@@ -11,13 +30,14 @@ use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
-use function count;
+
 use function implode;
 use function is_array;
 
-final class FriendCommand extends BaseCommand {
-
-	protected function prepare() : void {
+final class FriendCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new RawStringArgument('action', true));
 			$this->registerArgument(1, new RawStringArgument('target', true));
@@ -26,27 +46,35 @@ final class FriendCommand extends BaseCommand {
 		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 
 		$action = $args['action'] ?? 'list';
 		$targetName = $args['target'] ?? '';
 
 		match ($action) {
-			'add'    => $this->addFriend($sender, $targetName),
+			'add' => $this->addFriend($sender, $targetName),
 			'remove' => $this->removeFriend($sender, $targetName),
 			'accept' => $this->accept($sender, $targetName),
-			'deny'   => $this->deny($sender, $targetName),
-			'list'   => $this->listFriends($sender),
-			default  => $sender->sendErrorMessage('CMD_FRIEND_USAGE'),
+			'deny' => $this->deny($sender, $targetName),
+			'list' => $this->listFriends($sender),
+			default => $sender->sendErrorMessage('CMD_FRIEND_USAGE'),
 		};
 	}
 
-	private function addFriend(CustomPlayer $player, string $name) : void {
+	private function addFriend(CustomPlayer $player, string $name) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
 		if (empty($rows)) {
@@ -67,14 +95,21 @@ final class FriendCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_FRIEND_REQUEST_SENT', [$name]);
 	}
 
-	private function removeFriend(CustomPlayer $player, string $name) : void {
+	private function removeFriend(CustomPlayer $player, string $name) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
-		if (empty($rows)) return;
+		if (empty($rows)) {
+			return;
+		}
 
 		$friendId = (int) ($rows[0]['player_id'] ?? 0);
 		$provider->executeChange('player.friend.remove', [
@@ -84,14 +119,21 @@ final class FriendCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_FRIEND_REMOVED', [$name]);
 	}
 
-	private function accept(CustomPlayer $player, string $name) : void {
+	private function accept(CustomPlayer $player, string $name) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
-		if (empty($rows)) return;
+		if (empty($rows)) {
+			return;
+		}
 
 		$senderId = (int) ($rows[0]['player_id'] ?? 0);
 		$provider->executeChange('player.friend.request.accept', [
@@ -101,14 +143,21 @@ final class FriendCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_FRIEND_ACCEPTED', [$name]);
 	}
 
-	private function deny(CustomPlayer $player, string $name) : void {
+	private function deny(CustomPlayer $player, string $name) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
-		if (empty($rows)) return;
+		if (empty($rows)) {
+			return;
+		}
 
 		$senderId = (int) ($rows[0]['player_id'] ?? 0);
 		$provider->executeChange('player.friend.request.deny', [
@@ -118,11 +167,16 @@ final class FriendCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_FRIEND_DENIED', [$name]);
 	}
 
-	private function listFriends(CustomPlayer $player) : void {
+	private function listFriends(CustomPlayer $player) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$friends = $provider->executeSelect('player.friend.select', ['player_id' => (int) $playerId]);
 		if (empty($friends)) {

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace saru\core\player;
 
 use pocketmine\entity\Location;
+use pocketmine\entity\Skin;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\OnScreenTextureAnimationPacket;
@@ -36,7 +37,6 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataTypes;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\chat\ChatFormatter;
 use pocketmine\player\chat\LegacyRawChatFormatter;
-use pocketmine\entity\Skin;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
@@ -49,15 +49,17 @@ use saru\core\database\models\ban\Ban;
 use saru\core\translation\TranslationManager;
 use saru\core\utils\Internet;
 use saru\core\utils\PlayerUtils;
+
 use function abs;
 use function array_merge;
 use function count;
 use function is_null;
 use function str_replace;
+use function time;
 use function trim;
 
-final class CustomPlayer extends Player {
-
+final class CustomPlayer extends Player
+{
 	private ?int $host;
 	private ?int $banana;
 	private ?string $lang;
@@ -74,7 +76,8 @@ final class CustomPlayer extends Player {
 	private bool $afk = false;
 	private int $lastActivity;
 
-	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag) {
+	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag)
+	{
 		parent::__construct($server, $session, $playerInfo, $authenticated, $spawnLocation, $namedtag);
 
 		$this->playerId = null;
@@ -86,21 +89,23 @@ final class CustomPlayer extends Player {
 		$this->lastActivity = time();
 	}
 
-	public function getName() : string {
+	public function getName() : string
+	{
 		return str_replace(" ", "_", parent::getName());
 	}
 
-	public function getUUID() : string {
+	public function getUUID() : string
+	{
 		return $this->getUniqueId()->toString();
 	}
-
 
 	/**
 	 * Snapshot the player's real skin and display name at join.
 	 * Called by {@link PlayerListener::onJoin}.
 	 */
-	public function saveOriginalAppearance() : void {
-		$this->originalSkin        = $this->getSkin();
+	public function saveOriginalAppearance() : void
+	{
+		$this->originalSkin = $this->getSkin();
 		$this->originalDisplayName = $this->getDisplayName();
 	}
 
@@ -108,7 +113,8 @@ final class CustomPlayer extends Player {
 	 * Restore the original skin and display name.
 	 * Called by undisguise commands.
 	 */
-	public function restoreOriginalAppearance() : void {
+	public function restoreOriginalAppearance() : void
+	{
 		if ($this->originalSkin !== null) {
 			$this->setSkin($this->originalSkin);
 		}
@@ -121,19 +127,23 @@ final class CustomPlayer extends Player {
 		);
 	}
 
-	public function getOriginalSkin() : ?Skin {
+	public function getOriginalSkin() : ?Skin
+	{
 		return $this->originalSkin;
 	}
 
-	public function getOriginalDisplayName() : string {
+	public function getOriginalDisplayName() : string
+	{
 		return $this->originalDisplayName;
 	}
 
-	public function isVanished() : bool {
+	public function isVanished() : bool
+	{
 		return $this->vanished;
 	}
 
-	public function setVanished(bool $vanished) : void {
+	public function setVanished(bool $vanished) : void
+	{
 		$this->vanished = $vanished;
 		$this->setInvisible($vanished);
 		if ($vanished) {
@@ -143,15 +153,18 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function isAlive() : bool {
+	public function isAlive() : bool
+	{
 		return $this->isOnline() && $this->getGamemode() === 0;
 	}
 
-	public function isAFK() : bool {
+	public function isAFK() : bool
+	{
 		return $this->afk;
 	}
 
-	public function setAFK(bool $afk) : void {
+	public function setAFK(bool $afk) : void
+	{
 		$this->afk = $afk;
 		$this->lastActivity = time();
 		if ($afk) {
@@ -161,31 +174,36 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function getLastActivity() : int {
+	public function getLastActivity() : int
+	{
 		return $this->lastActivity;
 	}
 
-	public function touchActivity() : void {
+	public function touchActivity() : void
+	{
 		$this->lastActivity = time();
 		if ($this->afk) {
 			$this->setAFK(false);
 		}
 	}
 
-	public function sendErrorMessage(string $message, array $params = []) : void {
+	public function sendErrorMessage(string $message, array $params = []) : void
+	{
 		$this->sendLocalizedMessage($message, PlayerMessageType::ERROR, $params);
 	}
 
-	public function sendLocalizedMessage(string $key, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []) : void {
+	public function sendLocalizedMessage(string $key, PlayerMessageType $type = PlayerMessageType::INFO, array $params = []) : void
+	{
 		$lang = $this->getLang() ?? TranslationManager::DEFAULT_LANG;
 
 		$typePrefix = TranslationManager::translate($type->value, $lang);
-		$content    = TranslationManager::translate($key, $lang, $params);
+		$content = TranslationManager::translate($key, $lang, $params);
 
 		parent::sendMessage(trim($typePrefix . ' ' . $content));
 	}
 
-	public function sendSound(string $name, float $volume = 0.5) : void {
+	public function sendSound(string $name, float $volume = 0.5) : void
+	{
 		$pk = new PlaySoundPacket();
 		$pk->soundName = $name;
 		$pk->pitch = 1;
@@ -196,20 +214,23 @@ final class CustomPlayer extends Player {
 		$this->getNetworkSession()->sendDataPacket($pk);
 	}
 
-	public function sendScreenAnimation(int $animationType) : void {
+	public function sendScreenAnimation(int $animationType) : void
+	{
 		$pk = new OnScreenTextureAnimationPacket();
 		$pk->effectId = $animationType;
 		$this->getNetworkSession()->sendDataPacket($pk);
 	}
 
-	public function sendParticularNameTag(Player $target, string $nameTag) : void {
+	public function sendParticularNameTag(Player $target, string $nameTag) : void
+	{
 		$pk = new SetActorDataPacket();
 		$pk->actorRuntimeId = $target->getId();
 		$pk->metadata = [EntityMetadataProperties::NAMETAG => [EntityMetadataTypes::STRING, $nameTag]];
 		$this->getNetworkSession()->sendDataPacket($pk);
 	}
 
-	public function addPermissions(array $supplements = []) : void {
+	public function addPermissions(array $supplements = []) : void
+	{
 		$rank = $this->getRank();
 		$permissions = $rank->getPermissions();
 
@@ -226,7 +247,8 @@ final class CustomPlayer extends Player {
 		$this->recalculatePermissions();
 	}
 
-	public function removePermissions(array $supplements = []) : void {
+	public function removePermissions(array $supplements = []) : void
+	{
 		$rank = $this->getRank();
 		$permissions = $rank->getPermissions();
 
@@ -244,16 +266,19 @@ final class CustomPlayer extends Player {
 		$this->recalculatePermissions();
 	}
 
-	public function getScoreboard() : ?Scoreboard {
+	public function getScoreboard() : ?Scoreboard
+	{
 		return $this->scoreboard;
 	}
 
-	public function setScoreboard(?Scoreboard $scoreboard) : ?Scoreboard {
+	public function setScoreboard(?Scoreboard $scoreboard) : ?Scoreboard
+	{
 		return $this->scoreboard = $scoreboard;
 	}
 
-	public function sendScoreboard() : void {
-		if(!is_null($this->scoreboard)) {
+	public function sendScoreboard() : void
+	{
+		if (!is_null($this->scoreboard)) {
 			$scoreboard = new SetDisplayObjectivePacket();
 
 			$scoreboard->displayName = $this->scoreboard->displayName;
@@ -282,13 +307,15 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function sendToDefaultWorld() : void {
+	public function sendToDefaultWorld() : void
+	{
 		$world = Core::getInstance()->getServer()->getWorldManager()->getDefaultWorld();
 		$position = $world->getSafeSpawn();
 		$this->teleport(new Position($position->getX(), $position->getY(), $position->getZ(), $world), 0, 0);
 	}
 
-	public function getChatFormat() : ChatFormatter {
+	public function getChatFormat() : ChatFormatter
+	{
 		$rank = $this->getRank();
 
 		if ($rank === ERank::RANK_GUEST) {
@@ -300,12 +327,14 @@ final class CustomPlayer extends Player {
 		return new LegacyRawChatFormatter($format);
 	}
 
-	public function getDisguiseChatFormat() : ChatFormatter {
+	public function getDisguiseChatFormat() : ChatFormatter
+	{
 		$rank = ERank::RANK_GUEST;
 		return new LegacyRawChatFormatter("{$rank->getColor()}[{$rank->getDisplayName()}] [{$this->getDisplayName()}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{%1}");
 	}
 
-	public function initPlayer() : void {
+	public function initPlayer() : void
+	{
 		$rows = Database::getProvider()->executeSelect("player.check", [
 			"uuid" => $this->getUUID()
 		]);
@@ -339,7 +368,8 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function getSummary() : ?array {
+	public function getSummary() : ?array
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return null;
@@ -352,7 +382,8 @@ final class CustomPlayer extends Player {
 		return $rows[0] ?? null;
 	}
 
-	public function getPlayerID() : ?string {
+	public function getPlayerID() : ?string
+	{
 		if ($this->playerId !== null) {
 			return $this->playerId;
 		}
@@ -368,7 +399,8 @@ final class CustomPlayer extends Player {
 		return $this->playerId;
 	}
 
-	public function getLang() : ?string {
+	public function getLang() : ?string
+	{
 		if ($this->lang !== null) {
 			return $this->lang;
 		}
@@ -389,7 +421,8 @@ final class CustomPlayer extends Player {
 		return $this->lang;
 	}
 
-	public function setLang(string $lang) : void {
+	public function setLang(string $lang) : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -403,7 +436,8 @@ final class CustomPlayer extends Player {
 		$this->lang = $lang;
 	}
 
-	public function getRank() : ERank {
+	public function getRank() : ERank
+	{
 		if ($this->rank !== null) {
 			return $this->rank;
 		}
@@ -423,7 +457,8 @@ final class CustomPlayer extends Player {
 		return $this->rank;
 	}
 
-	public function setRank(ERank $rank) : void {
+	public function setRank(ERank $rank) : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -440,7 +475,8 @@ final class CustomPlayer extends Player {
 		$this->rank = $rank;
 	}
 
-	public function getBananas() : int {
+	public function getBananas() : int
+	{
 		if ($this->banana !== null) {
 			return $this->banana;
 		}
@@ -463,7 +499,8 @@ final class CustomPlayer extends Player {
 		return $this->banana;
 	}
 
-	private function modifyBananas(int $amount, string $queryKey) : void {
+	private function modifyBananas(int $amount, string $queryKey) : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -480,7 +517,8 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function addBananas(int $amount) : void {
+	public function addBananas(int $amount) : void
+	{
 		if ($amount <= 0) {
 			return;
 		}
@@ -488,7 +526,8 @@ final class CustomPlayer extends Player {
 		$this->modifyBananas($amount, "player.bananas.increase");
 	}
 
-	public function removeBananas(int $amount) : void {
+	public function removeBananas(int $amount) : void
+	{
 		if ($amount <= 0) {
 			return;
 		}
@@ -496,7 +535,8 @@ final class CustomPlayer extends Player {
 		$this->modifyBananas($amount, "player.bananas.decrease");
 	}
 
-	public function getHosts() : int {
+	public function getHosts() : int
+	{
 		if ($this->host !== null) {
 			return $this->host;
 		}
@@ -519,7 +559,8 @@ final class CustomPlayer extends Player {
 		return $this->host;
 	}
 
-	public function addHost() : void {
+	public function addHost() : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -535,7 +576,8 @@ final class CustomPlayer extends Player {
 		}
 	}
 
-	public function useHost() : bool {
+	public function useHost() : bool
+	{
 		if ($this->getHosts() <= 0) {
 			return false;
 		}
@@ -557,7 +599,8 @@ final class CustomPlayer extends Player {
 		return true;
 	}
 
-	private function getSanctions(string $queryName) : array {
+	private function getSanctions(string $queryName) : array
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return [];
@@ -568,11 +611,13 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	public function getWarns() : array {
+	public function getWarns() : array
+	{
 		return $this->getSanctions("sanction.warn.resume");
 	}
 
-	public function warn(?CustomPlayer $mod, string $type, string $reason) : void {
+	public function warn(?CustomPlayer $mod, string $type, string $reason) : void
+	{
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -589,11 +634,13 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	public function getReports() : array {
+	public function getReports() : array
+	{
 		return $this->getSanctions("sanction.report.resume");
 	}
 
-	public function report(CustomPlayer $victim, string $type, string $reason) : void {
+	public function report(CustomPlayer $victim, string $type, string $reason) : void
+	{
 		$playerId = $this->getPlayerID();
 		$victimId = $victim->getPlayerID();
 
@@ -609,7 +656,8 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	private function isSanctionActive(string $checkQuery) : bool {
+	private function isSanctionActive(string $checkQuery) : bool
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return false;
@@ -622,15 +670,18 @@ final class CustomPlayer extends Player {
 		return !empty($rows);
 	}
 
-	public function isBan() : bool {
+	public function isBan() : bool
+	{
 		return $this->isSanctionActive("sanction.ban.check");
 	}
 
-	public function getBans() : array {
+	public function getBans() : array
+	{
 		return $this->getSanctions("sanction.ban.resume");
 	}
 
-	public function getActiveBan() : ?Ban {
+	public function getActiveBan() : ?Ban
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return null;
@@ -647,7 +698,8 @@ final class CustomPlayer extends Player {
 		return Ban::fromArray($rows[0]);
 	}
 
-	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
+	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void
+	{
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -665,7 +717,8 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	public function unban() : void {
+	public function unban() : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;
@@ -676,15 +729,18 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	public function isMute() : bool {
+	public function isMute() : bool
+	{
 		return $this->isSanctionActive("sanction.mute.check");
 	}
 
-	public function getMutes() : array {
+	public function getMutes() : array
+	{
 		return $this->getSanctions("sanction.mute.resume");
 	}
 
-	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void {
+	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void
+	{
 		$playerId = $this->getPlayerID();
 		$staffId = $mod->getPlayerID() ?? -1;
 
@@ -702,7 +758,8 @@ final class CustomPlayer extends Player {
 		]);
 	}
 
-	public function unmute() : void {
+	public function unmute() : void
+	{
 		$playerId = $this->getPlayerID();
 		if ($playerId === null) {
 			return;

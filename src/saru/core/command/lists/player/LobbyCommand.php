@@ -19,7 +19,7 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
 
@@ -30,15 +30,18 @@ use pocketmine\Server;
 use saru\core\game\GameAPI;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\Internet;
+
 use const PHP_INT_MAX;
 
-class LobbyCommand extends BaseCommand {
-
-	protected function prepare() : void {
+class LobbyCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
 		if (!($sender instanceof CustomPlayer)) {
 			return;
 		}

@@ -26,19 +26,20 @@ namespace saru\core\command\lists\cosmetics;
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
-use saru\core\utils\ChatUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\ChatUtils;
 use saru\core\utils\gamedata\CustomPermissions;
 use saru\core\utils\PlayerUtils;
 
-class DisguiseCommand extends BaseCommand {
-
-	protected function prepare() : void {
+class DisguiseCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new RawStringArgument("nickname", true));
 			$this->registerArgument(1, new TargetPlayerArgument(true));
@@ -49,7 +50,8 @@ class DisguiseCommand extends BaseCommand {
 		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
 		if (!$sender instanceof CustomPlayer) {
 			return;
 		}

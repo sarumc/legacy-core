@@ -28,12 +28,13 @@ use poggit\libasynql\DataConnector;
 use poggit\libasynql\libasynql;
 use saru\core\Core;
 use saru\core\database\provider\Provider;
+
 use function microtime;
 use function strlen;
 use function substr;
 
-final class MySQLProvider extends Provider {
-
+final class MySQLProvider extends Provider
+{
 	private DataConnector $connector;
 	private array $cache = [];
 
@@ -56,11 +57,13 @@ final class MySQLProvider extends Provider {
 		], ["mysql" => "mysql.sql"], true);
 	}
 
-	public function getConnector() : DataConnector {
+	public function getConnector() : DataConnector
+	{
 		return $this->connector;
 	}
 
-	public function execute(string $query, array $parameters = []) : mixed {
+	public function execute(string $query, array $parameters = []) : mixed
+	{
 		throw new InvalidArgumentException(
 			"The execute() method is deprecated in the MySQLProvider class and should not be used. " .
 			"Please use one of the specific query methods instead:\n" .
@@ -72,7 +75,8 @@ final class MySQLProvider extends Provider {
 		);
 	}
 
-	public function executeSelect(string $queryName, array $parameters = []) : array {
+	public function executeSelect(string $queryName, array $parameters = []) : array
+	{
 		$result = null;
 		$error = null;
 		$completed = false;
@@ -80,11 +84,11 @@ final class MySQLProvider extends Provider {
 		$this->connector->executeSelect(
 			$queryName,
 			$parameters,
-			function(array $resultRows) use (&$result, &$completed) {
+			function (array $resultRows) use (&$result, &$completed) {
 				$result = $resultRows;
 				$completed = true;
 			},
-			function($sqlError) use (&$error, &$completed, $queryName) {
+			function ($sqlError) use (&$error, &$completed, $queryName) {
 				$error = "SELECT query '$queryName' failed: " . $sqlError->getMessage();
 				$completed = true;
 			}
@@ -103,7 +107,8 @@ final class MySQLProvider extends Provider {
 		return $result ?? [];
 	}
 
-	public function executeInsert(string $queryName, array $parameters = []) : array {
+	public function executeInsert(string $queryName, array $parameters = []) : array
+	{
 		$insertId = null;
 		$affectedRows = null;
 		$error = null;
@@ -112,12 +117,12 @@ final class MySQLProvider extends Provider {
 		$this->connector->executeInsert(
 			$queryName,
 			$parameters,
-			function(int $id, int $affected) use (&$insertId, &$affectedRows, &$completed) {
+			function (int $id, int $affected) use (&$insertId, &$affectedRows, &$completed) {
 				$insertId = $id;
 				$affectedRows = $affected;
 				$completed = true;
 			},
-			function($sqlError) use (&$error, &$completed, $queryName) {
+			function ($sqlError) use (&$error, &$completed, $queryName) {
 				$error = "INSERT query '$queryName' failed: " . $sqlError->getMessage();
 				$completed = true;
 			}
@@ -135,7 +140,8 @@ final class MySQLProvider extends Provider {
 		return [$insertId, $affectedRows];
 	}
 
-	public function executeChange(string $queryName, array $parameters = []) : int {
+	public function executeChange(string $queryName, array $parameters = []) : int
+	{
 		$affectedRows = null;
 		$error = null;
 		$completed = false;
@@ -143,11 +149,11 @@ final class MySQLProvider extends Provider {
 		$this->connector->executeChange(
 			$queryName,
 			$parameters,
-			function(int $affected) use (&$affectedRows, &$completed) {
+			function (int $affected) use (&$affectedRows, &$completed) {
 				$affectedRows = $affected;
 				$completed = true;
 			},
-			function($sqlError) use (&$error, &$completed, $queryName) {
+			function ($sqlError) use (&$error, &$completed, $queryName) {
 				$error = "CHANGE query '$queryName' failed: " . $sqlError->getMessage();
 				$completed = true;
 			}
@@ -165,7 +171,8 @@ final class MySQLProvider extends Provider {
 		return $affectedRows ?? 0;
 	}
 
-	public function executeGeneric(string $queryName, array $parameters = []) : bool {
+	public function executeGeneric(string $queryName, array $parameters = []) : bool
+	{
 		$success = false;
 		$error = null;
 		$completed = false;
@@ -173,11 +180,11 @@ final class MySQLProvider extends Provider {
 		$this->connector->executeGeneric(
 			$queryName,
 			$parameters,
-			function() use (&$success, &$completed) {
+			function () use (&$success, &$completed) {
 				$success = true;
 				$completed = true;
 			},
-			function($sqlError) use (&$error, &$completed, $queryName) {
+			function ($sqlError) use (&$error, &$completed, $queryName) {
 				$error = "GENERIC query '$queryName' failed: " . $sqlError->getMessage();
 				$completed = true;
 			}
@@ -195,11 +202,13 @@ final class MySQLProvider extends Provider {
 		return $success;
 	}
 
-	public function close() : void {
+	public function close() : void
+	{
 		$this->connector->close();
 	}
 
-	public function __destruct() {
+	public function __destruct()
+	{
 		$this->close();
 	}
 

@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command;
@@ -23,9 +42,10 @@ use saru\core\command\lists\staff\VanishCommand;
 use saru\core\Core;
 use saru\core\player\ERank;
 
-final class CommandLoader {
-
-	public static function loadCommands(Core $plugin) : void {
+final class CommandLoader
+{
+	public static function loadCommands(Core $plugin) : void
+	{
 		self::unloadCommands();
 		self::hookPacketsAndEvents($plugin);
 		self::loadCommandsPermissions();
@@ -46,13 +66,17 @@ final class CommandLoader {
 		]);
 	}
 
-	private static function hookPacketsAndEvents(Core $plugin) : void {
-		if (!PacketHooker::isRegistered()) PacketHooker::register($plugin);
+	private static function hookPacketsAndEvents(Core $plugin) : void
+	{
+		if (!PacketHooker::isRegistered()) {
+			PacketHooker::register($plugin);
+		}
 		$pluginManager = $plugin->getServer()->getPluginManager();
 		$pluginManager->registerEvents(new CommandListener(), $plugin);
 	}
 
-	private static function loadCommandsPermissions() : void {
+	private static function loadCommandsPermissions() : void
+	{
 		DefaultPermissions::registerCorePermissions();
 		foreach (ERank::cases() as $rank) {
 			foreach ($rank->getPermissions() as $permission) {
@@ -61,7 +85,8 @@ final class CommandLoader {
 		}
 	}
 
-	private static function unloadCommands() : void {
+	private static function unloadCommands() : void
+	{
 		$commandsToUnload = [
 			'ban', 'ban-ip', 'banlist', 'defaultgamemode',
 			'difficulty', 'effect', 'enchant', 'clear',

@@ -29,13 +29,15 @@ use pocketmine\Server;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\gamedata\CustomPermissions;
 
-final class UnDisguiseCommand extends BaseCommand {
-
-	protected function prepare() : void {
+final class UnDisguiseCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		$this->setPermission(CustomPermissions::DISGUISE_COMMAND->value);
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
 		if (!$sender instanceof CustomPlayer) {
 			return;
 		}

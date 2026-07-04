@@ -9,7 +9,7 @@
  *      _____| ||   _   ||   |  | ||       |
  *     |_______||__| |__||___|  |_||_______|
  *
- * Project made by SaruTeam for PocketMine-PM servers
+ * Project made by SaruTeam for PocketMine-MP servers
  * License: GNU Lesser General Public License v3.0 or later
  *
  * This program is free software: you can redistribute it and/or modify
@@ -25,17 +25,20 @@ namespace saru\core\database\provider;
 
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
+
 use function end;
 use function explode;
 use function get_class;
 
-abstract class Provider implements IProvider {
-
-	public function __construct() {
+abstract class Provider implements IProvider
+{
+	public function __construct()
+	{
 		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " started");
 	}
 
-	public function __destruct() {
+	public function __destruct()
+	{
 		Server::getInstance()->getLogger()->info("[SARU] Provider " . TextFormat::GREEN . $this . TextFormat::RESET . " stopped");
 	}
 
@@ -48,7 +51,8 @@ abstract class Provider implements IProvider {
 	abstract public function reconnect() : bool;
 	abstract public function close() : void;
 
-	public function __toString() : string {
+	public function __toString() : string
+	{
 		$arr = explode("\\", get_class($this));
 		return end($arr);
 	}

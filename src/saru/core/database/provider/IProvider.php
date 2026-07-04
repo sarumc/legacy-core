@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\database\provider;
 
-interface IProvider {
-
+interface IProvider
+{
 	/**
 	 * Check whether the underlying connection is alive.
 	 */

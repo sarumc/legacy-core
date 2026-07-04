@@ -25,14 +25,15 @@ namespace saru\core\utils;
 
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
+
 use function in_array;
 
 /**
  * Utility class containing helpful methods for various operations.
  * Provides static methods for commonly used functionalities.
  */
-final class PlayerUtils {
-
+final class PlayerUtils
+{
 	/**
 	 * Checks whether a sanction can be applied by a moderator on a given target.
 	 *
@@ -41,7 +42,8 @@ final class PlayerUtils {
 	 * @param string        $type   The type of sanction: 'ban', 'mute', or 'warn'
 	 * @return bool True if the sanction can be applied; false otherwise
 	 */
-	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type) : bool {
+	public static function canApplySanction(?CustomPlayer $mod, CustomPlayer $target, string $type) : bool
+	{
 		if ($mod === null) {
 			return true; // Horus
 		}
@@ -71,7 +73,8 @@ final class PlayerUtils {
 		return true;
 	}
 
-	public static function isNameOwnedByAnyStaff(string $name) : bool {
+	public static function isNameOwnedByAnyStaff(string $name) : bool
+	{
 		$results = Database::getProvider()->executeSelect('player.select.staffs', [
 			"nickname" => $name,
 		]);

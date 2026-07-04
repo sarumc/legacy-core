@@ -33,9 +33,10 @@ use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 
-class PingCommand extends BaseCommand {
-
-	protected function prepare() : void {
+class PingCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new TargetPlayerArgument(true));
 		} catch (ArgumentOrderException $exception) {
@@ -52,7 +53,9 @@ class PingCommand extends BaseCommand {
 		}
 
 		$player = $this->getPlayerFromArgs($sender, $args);
-		if ($player === null) return;
+		if ($player === null) {
+			return;
+		}
 
 		$ping = $player->getNetworkSession()->getPing();
 		$pingFormatted = $this->formatPing($ping);
@@ -65,8 +68,11 @@ class PingCommand extends BaseCommand {
 		$sender->sendLocalizedMessage("CMD_PING_THEIR", params: [$player->getDisplayName(), $pingFormatted]);
 	}
 
-	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer {
-		if (empty($args)) return $sender;
+	private function getPlayerFromArgs(CustomPlayer $sender, array $args) : ?CustomPlayer
+	{
+		if (empty($args)) {
+			return $sender;
+		}
 
 		$player = Network::getOnlinePlayerByPrefix($args["player"]);
 		if (!($player instanceof CustomPlayer)) {
@@ -77,7 +83,8 @@ class PingCommand extends BaseCommand {
 		return $player;
 	}
 
-	private function formatPing(int $ping) : string {
+	private function formatPing(int $ping) : string
+	{
 		$averagePing = Network::getAveragePing();
 
 		$goodThreshold = (int) ($averagePing * 0.75);  // 75% de la moyenne = vert

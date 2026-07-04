@@ -26,11 +26,12 @@ namespace saru\core\database\provider\redis;
 use Redis;
 use RuntimeException;
 use saru\core\database\provider\Provider;
+
 use function is_array;
 use function method_exists;
 
-class RedisProvider extends Provider {
-
+class RedisProvider extends Provider
+{
 	private ?Redis $connection = null;
 
 	public function __construct(
@@ -42,7 +43,8 @@ class RedisProvider extends Provider {
 		$this->connection->connect($this->host, $this->port);
 	}
 
-	public function getConnectionState() : bool {
+	public function getConnectionState() : bool
+	{
 		return $this->connection !== null && $this->connection->ping();
 	}
 
@@ -52,7 +54,8 @@ class RedisProvider extends Provider {
 	 * If the Redis result is already an array of associative arrays,
 	 * it is returned as-is.  Scalar results are wrapped in a single row.
 	 */
-	public function executeSelect(string $query, array $parameters = []) : array {
+	public function executeSelect(string $query, array $parameters = []) : array
+	{
 		$result = $this->execute($query, $parameters);
 		if ($result === null || $result === false) {
 			return [];
@@ -66,7 +69,8 @@ class RedisProvider extends Provider {
 	/**
 	 * Execute a Redis write command and return [result, 1].
 	 */
-	public function executeInsert(string $query, array $parameters = []) : array {
+	public function executeInsert(string $query, array $parameters = []) : array
+	{
 		$result = $this->execute($query, $parameters);
 		return [(int) $result, 1];
 	}
@@ -74,14 +78,16 @@ class RedisProvider extends Provider {
 	/**
 	 * Execute a Redis mutation and return the result cast to int.
 	 */
-	public function executeChange(string $query, array $parameters = []) : int {
+	public function executeChange(string $query, array $parameters = []) : int
+	{
 		return (int) $this->execute($query, $parameters);
 	}
 
 	/**
 	 * Execute a generic Redis command and return whether it succeeded.
 	 */
-	public function executeGeneric(string $query, array $parameters = []) : bool {
+	public function executeGeneric(string $query, array $parameters = []) : bool
+	{
 		return (bool) $this->execute($query, $parameters);
 	}
 
@@ -90,7 +96,8 @@ class RedisProvider extends Provider {
 	 *
 	 * The "query" is the Redis method name (e.g. "hGet", "set").
 	 */
-	private function execute(string $query, array $parameters = []) : mixed {
+	private function execute(string $query, array $parameters = []) : mixed
+	{
 		if (!$this->connection) {
 			throw new RuntimeException('Redis connection is not established');
 		}
@@ -102,17 +109,20 @@ class RedisProvider extends Provider {
 		throw new RuntimeException('Method ' . $query . ' does not exist in Redis class');
 	}
 
-	public function reconnect() : bool {
+	public function reconnect() : bool
+	{
 		$this->close();
 		$this->connection = new Redis();
 		return $this->connection->connect($this->host, $this->port);
 	}
 
-	public function close() : void {
+	public function close() : void
+	{
 		$this->connection?->close();
 	}
 
-	public function __destruct() {
+	public function __destruct()
+	{
 		$this->close();
 		$this->connection = null;
 	}

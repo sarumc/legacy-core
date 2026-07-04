@@ -30,11 +30,13 @@ use Psr\Http\Message\ResponseInterface;
 use saru\core\database\provider\rest\exception\RestConnectionException;
 use saru\core\database\provider\rest\exception\RestException;
 use saru\core\database\provider\rest\exception\RestServerException;
+
 use function is_array;
 use function json_decode;
 use function ltrim;
 use function rtrim;
 use function sprintf;
+
 use const JSON_THROW_ON_ERROR;
 
 /**
@@ -46,14 +48,14 @@ use const JSON_THROW_ON_ERROR;
  * Lives inside the provider namespace because the REST provider
  * is the only consumer; no other subsystem talks HTTP directly.
  */
-final class RestClient {
-
+final class RestClient
+{
 	private Client $httpClient;
 
 	/**
-	 * @param string $baseUrl  e.g. "http://213.32.19.170:8080"
-	 * @param string $apiKey   X-API-Key value
-	 * @param float  $timeout  Request timeout in seconds
+	 * @param string $baseUrl e.g. "http://213.32.19.170:8080"
+	 * @param string $apiKey  X-API-Key value
+	 * @param float  $timeout Request timeout in seconds
 	 */
 	public function __construct(
 		private readonly string $baseUrl,
@@ -62,8 +64,8 @@ final class RestClient {
 		?Client $httpClient = null,
 	) {
 		$this->httpClient = $httpClient ?? new Client([
-			'base_uri'    => rtrim($this->baseUrl, '/') . '/',
-			'timeout'     => $timeout,
+			'base_uri' => rtrim($this->baseUrl, '/') . '/',
+			'timeout' => $timeout,
 			'http_errors' => false,
 		]);
 	}
@@ -71,12 +73,13 @@ final class RestClient {
 	/**
 	 * Send a GET request.
 	 *
-	 * @param string               $endpoint  e.g. "players"
-	 * @param array<string, mixed> $query     Query-string parameters
+	 * @param string               $endpoint e.g. "players"
+	 * @param array<string, mixed> $query    Query-string parameters
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function get(string $endpoint, array $query = []) : array {
+	public function get(string $endpoint, array $query = []) : array
+	{
 		$options = [];
 		if (!empty($query)) {
 			$options[RequestOptions::QUERY] = $query;
@@ -87,12 +90,12 @@ final class RestClient {
 	/**
 	 * Send a POST request.
 	 *
-	 * @param string               $endpoint
-	 * @param array<string, mixed> $body      JSON body
+	 * @param array<string, mixed> $body JSON body
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function post(string $endpoint, array $body = []) : array {
+	public function post(string $endpoint, array $body = []) : array
+	{
 		$options = [];
 		if (!empty($body)) {
 			$options[RequestOptions::JSON] = $body;
@@ -103,12 +106,12 @@ final class RestClient {
 	/**
 	 * Send a PUT request.
 	 *
-	 * @param string               $endpoint
 	 * @param array<string, mixed> $body
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function put(string $endpoint, array $body = []) : array {
+	public function put(string $endpoint, array $body = []) : array
+	{
 		$options = [];
 		if (!empty($body)) {
 			$options[RequestOptions::JSON] = $body;
@@ -119,12 +122,12 @@ final class RestClient {
 	/**
 	 * Send a PATCH request.
 	 *
-	 * @param string               $endpoint
 	 * @param array<string, mixed> $body
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function patch(string $endpoint, array $body = []) : array {
+	public function patch(string $endpoint, array $body = []) : array
+	{
 		$options = [];
 		if (!empty($body)) {
 			$options[RequestOptions::JSON] = $body;
@@ -135,12 +138,12 @@ final class RestClient {
 	/**
 	 * Send a DELETE request.
 	 *
-	 * @param string               $endpoint
 	 * @param array<string, mixed> $query
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function delete(string $endpoint, array $query = []) : array {
+	public function delete(string $endpoint, array $query = []) : array
+	{
 		$options = [];
 		if (!empty($query)) {
 			$options[RequestOptions::QUERY] = $query;
@@ -156,10 +159,10 @@ final class RestClient {
 	 * @param string               $method   HTTP method
 	 * @param string               $endpoint API endpoint (without leading slash)
 	 * @param array<string, mixed> $options  Guzzle request options
-	 * @return ResponseInterface
 	 * @throws RestException
 	 */
-	public function send(string $method, string $endpoint, array $options = []) : ResponseInterface {
+	public function send(string $method, string $endpoint, array $options = []) : ResponseInterface
+	{
 		$path = 'api/v1/' . ltrim($endpoint, '/');
 
 		if (!isset($options[RequestOptions::HEADERS])) {
@@ -168,7 +171,7 @@ final class RestClient {
 		/** @var array<string, string> $headers */
 		$headers = &$options[RequestOptions::HEADERS];
 		$headers['X-API-Key'] = $this->apiKey;
-		$headers['Accept']    = 'application/json';
+		$headers['Accept'] = 'application/json';
 
 		try {
 			return $this->httpClient->request($method, $path, $options);
@@ -184,13 +187,12 @@ final class RestClient {
 	/**
 	 * Send a request and decode the JSON response.
 	 *
-	 * @param string               $method
-	 * @param string               $endpoint
 	 * @param array<string, mixed> $options
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	public function request(string $method, string $endpoint, array $options = []) : array {
+	public function request(string $method, string $endpoint, array $options = []) : array
+	{
 		$response = $this->send($method, $endpoint, $options);
 		return $this->decodeResponse($response);
 	}
@@ -201,9 +203,10 @@ final class RestClient {
 	 * @return array<string, mixed>
 	 * @throws RestException
 	 */
-	private function decodeResponse(ResponseInterface $response) : array {
+	private function decodeResponse(ResponseInterface $response) : array
+	{
 		$statusCode = $response->getStatusCode();
-		$body       = (string) $response->getBody();
+		$body = (string) $response->getBody();
 
 		if ($statusCode >= 200 && $statusCode < 300) {
 			if ($body === '') {
@@ -235,7 +238,8 @@ final class RestClient {
 	 *
 	 * @return bool true if the API is reachable
 	 */
-	public function isOnline() : bool {
+	public function isOnline() : bool
+	{
 		try {
 			$this->get('health');
 			return true;

@@ -34,11 +34,12 @@ use saru\core\player\CustomPlayer;
  *
  * Currently: ender-pearl teleportation in non-Lobby worlds.
  */
-final class ProjectileListener implements Listener {
-
-	public function onProjectileHit(ProjectileHitEvent $event) : void {
+final class ProjectileListener implements Listener
+{
+	public function onProjectileHit(ProjectileHitEvent $event) : void
+	{
 		$projectile = $event->getEntity();
-		$entity     = $projectile->getOwningEntity();
+		$entity = $projectile->getOwningEntity();
 
 		if (!($projectile instanceof EnderPearl) || !($entity instanceof Player)) {
 			return;
@@ -58,7 +59,9 @@ final class ProjectileListener implements Listener {
 		$location = $entity->getLocation();
 		if ($entity instanceof CustomPlayer) {
 			$entity->getNetworkSession()->syncMovement(
-				$location, $location->yaw, $location->pitch,
+				$location,
+				$location->yaw,
+				$location->pitch,
 			);
 		}
 	}

@@ -26,5 +26,6 @@ namespace saru\core\database\provider\rest\exception;
 /**
  * Thrown when a connection / network error occurs (GuzzleException wrapper).
  */
-final class RestConnectionException extends RestException {
+final class RestConnectionException extends RestException
+{
 }

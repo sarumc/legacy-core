@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
@@ -11,13 +30,17 @@ use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
+
+use function implode;
 use function in_array;
+use function is_array;
 
-final class SettingsCommand extends BaseCommand {
-
+final class SettingsCommand extends BaseCommand
+{
 	private const ALLOWED_KEYS = ['lang', 'toggle_pm', 'toggle_scoreboard', 'toggle_sounds'];
 
-	protected function prepare() : void {
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new RawStringArgument('key', true));
 			$this->registerArgument(1, new RawStringArgument('value', true));
@@ -26,10 +49,13 @@ final class SettingsCommand extends BaseCommand {
 		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 
-		$key   = $args['key'] ?? '';
+		$key = $args['key'] ?? '';
 		$value = $args['value'] ?? '';
 
 		if ($key === '' || $key === 'list') {
@@ -43,10 +69,14 @@ final class SettingsCommand extends BaseCommand {
 		}
 
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 
 		$playerId = $sender->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		if ($key === 'lang') {
 			if ($value === '' || $value === 'list') {
@@ -67,16 +97,23 @@ final class SettingsCommand extends BaseCommand {
 		$sender->sendLocalizedMessage('CMD_SETTINGS_UPDATED', [$key, $value]);
 	}
 
-	private function listSettings(CustomPlayer $player) : void {
+	private function listSettings(CustomPlayer $player) : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 		$playerId = $player->getPlayerID();
-		if ($playerId === null) return;
+		if ($playerId === null) {
+			return;
+		}
 
 		$rows = $provider->executeSelect('player.settings.list', ['player_id' => (int) $playerId]);
 		$player->sendLocalizedMessage('CMD_SETTINGS_HEADER');
 		foreach ($rows as $row) {
-			if (!is_array($row)) continue;
+			if (!is_array($row)) {
+				continue;
+			}
 			$player->sendMessage('§7' . ($row['key'] ?? '?') . ': §f' . ($row['value'] ?? '?'));
 		}
 	}

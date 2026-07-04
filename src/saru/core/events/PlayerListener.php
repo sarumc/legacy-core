@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\events;
@@ -12,16 +31,19 @@ use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\utils\TextFormat;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+
 use function str_starts_with;
 use function substr;
 
-final class PlayerListener implements Listener {
-
-	public function onCreation(PlayerCreationEvent $event) : void {
+final class PlayerListener implements Listener
+{
+	public function onCreation(PlayerCreationEvent $event) : void
+	{
 		$event->setBaseClass(CustomPlayer::class);
 	}
 
-	public function onJoin(PlayerJoinEvent $event) : void {
+	public function onJoin(PlayerJoinEvent $event) : void
+	{
 		$player = $event->getPlayer();
 		if (!$player instanceof CustomPlayer) {
 			$player->kick(
@@ -42,17 +64,23 @@ final class PlayerListener implements Listener {
 		}
 	}
 
-	public function onQuit(PlayerQuitEvent $event) : void {
+	public function onQuit(PlayerQuitEvent $event) : void
+	{
 		$player = $event->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 		$event->setQuitMessage('');
 	}
 
-	public function onChat(PlayerChatEvent $event) : void {
-		$player  = $event->getPlayer();
+	public function onChat(PlayerChatEvent $event) : void
+	{
+		$player = $event->getPlayer();
 		$message = $event->getMessage();
 
-		if (!$player instanceof CustomPlayer) return;
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 
 		$player->touchActivity();
 
@@ -64,10 +92,12 @@ final class PlayerListener implements Listener {
 		if (str_starts_with($message, '@')) {
 			$event->cancel();
 			$message = substr($message, 1);
-			$rank    = $player->getRank();
+			$rank = $player->getRank();
 
 			foreach (Network::getOnlinePlayers() as $target) {
-				if (!$target instanceof CustomPlayer) continue;
+				if (!$target instanceof CustomPlayer) {
+					continue;
+				}
 				if ($target->getRank()?->isStaff()) {
 					$target->sendMessage(
 						'§9[StaffChat] §7: ' .

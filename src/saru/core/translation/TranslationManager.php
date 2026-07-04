@@ -23,12 +23,15 @@ declare(strict_types=1);
 
 namespace saru\core\translation;
 
+use function array_keys;
 use function basename;
 use function file_exists;
 use function file_get_contents;
 use function glob;
 use function is_array;
 use function json_decode;
+use function json_last_error;
+
 use function preg_replace;
 use function vsprintf;
 use const JSON_ERROR_NONE;
@@ -41,8 +44,8 @@ use const JSON_ERROR_NONE;
  *
  * Fallback chain: requested lang → {@link DEFAULT_LANG} → raw key.
  */
-final class TranslationManager {
-
+final class TranslationManager
+{
 	public const DEFAULT_LANG = 'en';
 
 	/** @var array<string, array<string, string>> lang → [key → message] */
@@ -57,7 +60,8 @@ final class TranslationManager {
 	 *
 	 * Each file must be named {@code <lang>.json} (e.g. "en.json").
 	 */
-	public static function load(string $directoryPath) : void {
+	public static function load(string $directoryPath) : void
+	{
 		if (self::$loaded) {
 			return;
 		}
@@ -105,7 +109,8 @@ final class TranslationManager {
 	 * @param string                $lang   Language code (en/fr/es)
 	 * @param array<string, string> $params Placeholder replacements (bare % → %s)
 	 */
-	public static function translate(string $key, string $lang, array $params = []) : string {
+	public static function translate(string $key, string $lang, array $params = []) : string
+	{
 		$raw = self::getRaw($key, $lang);
 
 		if ($params === []) {
@@ -124,14 +129,16 @@ final class TranslationManager {
 	 *
 	 * @return string[]
 	 */
-	public static function availableLanguages() : array {
+	public static function availableLanguages() : array
+	{
 		return array_keys(self::$messages);
 	}
 
 	/**
 	 * Check whether a language has translations loaded.
 	 */
-	public static function hasLanguage(string $lang) : bool {
+	public static function hasLanguage(string $lang) : bool
+	{
 		return isset(self::$messages[$lang]);
 	}
 
@@ -140,7 +147,8 @@ final class TranslationManager {
 	 *
 	 * @return array<string, string>
 	 */
-	public static function all(string $lang) : array {
+	public static function all(string $lang) : array
+	{
 		return self::$messages[$lang] ?? [];
 	}
 
@@ -149,7 +157,8 @@ final class TranslationManager {
 	/**
 	 * Resolve a key → raw string (no placeholder substitution).
 	 */
-	private static function getRaw(string $key, string $lang) : string {
+	private static function getRaw(string $key, string $lang) : string
+	{
 		// 1) Requested language
 		if (isset(self::$messages[$lang][$key])) {
 			return self::$messages[$lang][$key];

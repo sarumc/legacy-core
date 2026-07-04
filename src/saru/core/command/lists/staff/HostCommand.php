@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command\lists\staff;
@@ -8,16 +27,17 @@ use CortexPE\Commando\args\IntegerArgument;
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
-use pocketmine\block\VanillaBlocks;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\world\Position;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use function mt_rand;
 
-final class HostCommand extends BaseCommand {
-
-	protected function prepare() : void {
+final class HostCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new RawStringArgument('action', true));
 			$this->registerArgument(1, new IntegerArgument('value', true));
@@ -26,27 +46,31 @@ final class HostCommand extends BaseCommand {
 		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 		if (!$sender->getRank()->isStaff()) {
 			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
 			return;
 		}
 
 		$action = $args['action'] ?? 'help';
-		$value  = (int) ($args['value'] ?? 0);
+		$value = (int) ($args['value'] ?? 0);
 
 		match ($action) {
-			'start'  => $this->startGame($sender),
+			'start' => $this->startGame($sender),
 			'scatter' => $this->scatterPlayers($sender),
-			'heal'   => $this->healAll($sender),
+			'heal' => $this->healAll($sender),
 			'border' => $this->setBorder($sender, $value),
-			'stop'   => $this->stopGame($sender),
-			default  => $this->showHelp($sender),
+			'stop' => $this->stopGame($sender),
+			default => $this->showHelp($sender),
 		};
 	}
 
-	private function startGame(CustomPlayer $host) : void {
+	private function startGame(CustomPlayer $host) : void
+	{
 		Network::broadcastLocalized('CMD_HOST_STARTED', [$host->getDisplayName()]);
 		foreach (Network::getOnlinePlayers() as $player) {
 			$player->setFood(20);
@@ -54,7 +78,8 @@ final class HostCommand extends BaseCommand {
 		}
 	}
 
-	private function scatterPlayers(CustomPlayer $host) : void {
+	private function scatterPlayers(CustomPlayer $host) : void
+	{
 		$world = $host->getWorld();
 		$center = $host->getPosition();
 
@@ -81,7 +106,8 @@ final class HostCommand extends BaseCommand {
 		$host->sendLocalizedMessage('CMD_HOST_SCATTERED', [(string) $i]);
 	}
 
-	private function healAll(CustomPlayer $host) : void {
+	private function healAll(CustomPlayer $host) : void
+	{
 		foreach (Network::getOnlinePlayers() as $player) {
 			$player->setHealth($player->getMaxHealth());
 			$player->setFood(20);
@@ -89,8 +115,11 @@ final class HostCommand extends BaseCommand {
 		Network::broadcastLocalized('CMD_HOST_HEALED');
 	}
 
-	private function setBorder(CustomPlayer $host, int $size) : void {
-		if ($size <= 0) return;
+	private function setBorder(CustomPlayer $host, int $size) : void
+	{
+		if ($size <= 0) {
+			return;
+		}
 
 		$world = $host->getWorld();
 		$center = $host->getPosition();
@@ -118,14 +147,16 @@ final class HostCommand extends BaseCommand {
 		Network::broadcastLocalized('CMD_HOST_BORDER', [(string) $size]);
 	}
 
-	private function stopGame(CustomPlayer $host) : void {
+	private function stopGame(CustomPlayer $host) : void
+	{
 		Network::broadcastLocalized('CMD_HOST_STOPPED');
 		foreach (Network::getOnlinePlayers() as $player) {
 			$player->sendToDefaultWorld();
 		}
 	}
 
-	private function showHelp(CustomPlayer $host) : void {
+	private function showHelp(CustomPlayer $host) : void
+	{
 		$host->sendMessage('§e/host start §7- Start UHC match');
 		$host->sendMessage('§e/host scatter §7- Scatter all players');
 		$host->sendMessage('§e/host heal §7- Heal all players');

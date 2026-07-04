@@ -23,7 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\utils\gamedata;
 
-enum CustomPermissions : string {
+enum CustomPermissions : string
+{
 	case CAPE_COMMAND = "cape.command";
 	case DISGUISE_COMMAND = "disguise.command";
 	case WARN_COMMAND = "warn.command";

@@ -29,19 +29,22 @@ use saru\core\player\CustomPlayer;
 /**
  * Fired when a player's scoreboard should be refreshed.
  */
-final class ScoreboardUpdateEvent extends Event {
-
+final class ScoreboardUpdateEvent extends Event
+{
 	public static HandlerList $handlerList;
 
 	public function __construct(
 		public readonly CustomPlayer $player,
-	) {}
+	) {
+	}
 
-	public function getHandlers() : HandlerList {
+	public function getHandlers() : HandlerList
+	{
 		return self::$handlerList;
 	}
 
-	public static function getHandlerList() : HandlerList {
+	public static function getHandlerList() : HandlerList
+	{
 		return self::$handlerList ??= new HandlerList();
 	}
 }

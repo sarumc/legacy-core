@@ -31,6 +31,7 @@ use function file_get_contents;
 use function in_array;
 use function strtolower;
 use function unserialize;
+
 use const CURLINFO_HTTP_CODE;
 use const CURLOPT_FOLLOWLOCATION;
 use const CURLOPT_NOBODY;
@@ -40,8 +41,8 @@ use const CURLOPT_TIMEOUT;
 /**
  * A utility class that provides methods for internet-related operations.
  */
-final class Internet {
-
+final class Internet
+{
 	/**
 	 * Checks if a given URL is reachable and online.
 	 *
@@ -55,7 +56,8 @@ final class Internet {
 	 * @return bool Returns `true` if the URL is online (i.e., response code is 200-399),
 	 *              or `false` if the URL cannot be reached or an error occurs during the request.
 	 */
-	public static function isOnline(string $url) : bool {
+	public static function isOnline(string $url) : bool
+	{
 		$ch = curl_init($url);
 
 		curl_setopt($ch, CURLOPT_NOBODY, true);
@@ -74,7 +76,8 @@ final class Internet {
 		}
 	}
 
-	public static function getGeolocation(string $ip) : string {
+	public static function getGeolocation(string $ip) : string
+	{
 		$query = @unserialize(file_get_contents("http://ip-api.com/php/" . $ip));
 		if ($query["status"] === "success") {
 			$cc = strtolower($query["countryCode"]);

@@ -27,18 +27,21 @@ use CortexPE\Commando\args\RawStringArgument;
 use pocketmine\command\CommandSender;
 use pocketmine\network\mcpe\protocol\AvailableCommandsPacket;
 use saru\core\player\ERank;
+
 use function array_map;
 use function str_contains;
 use function strcasecmp;
 use function strtolower;
 
-class RankArgument extends RawStringArgument {
-
-	public function __construct(bool $optional = false) {
+class RankArgument extends RawStringArgument
+{
+	public function __construct(bool $optional = false)
+	{
 		parent::__construct($this->getTypeName(), $optional);
 	}
 
-	public function parse(string $argument, CommandSender $sender) : string {
+	public function parse(string $argument, CommandSender $sender) : string
+	{
 		// Try to find matching rank and return its value
 		foreach (ERank::cases() as $rank) {
 			if (strcasecmp($rank->value, $argument) === 0) {
@@ -66,7 +69,8 @@ class RankArgument extends RawStringArgument {
 		return $argument;
 	}
 
-	public function canParse(string $testString, CommandSender $sender) : bool {
+	public function canParse(string $testString, CommandSender $sender) : bool
+	{
 		// Check if any rank matches
 		foreach (ERank::cases() as $rank) {
 			if (strcasecmp($rank->value, $testString) === 0 ||
@@ -86,19 +90,23 @@ class RankArgument extends RawStringArgument {
 		return false;
 	}
 
-	public function getTypeName() : string {
+	public function getTypeName() : string
+	{
 		return "rank";
 	}
 
-	public function getNetworkType() : int {
+	public function getNetworkType() : int
+	{
 		return AvailableCommandsPacket::ARG_FLAG_ENUM;
 	}
 
-	public function getEnumName() : string {
+	public function getEnumName() : string
+	{
 		return "saru:rank_enum";
 	}
 
-	public function getEnumValues() : array {
-		return array_map(fn(ERank $rank) => $rank->value, ERank::cases());
+	public function getEnumValues() : array
+	{
+		return array_map(fn (ERank $rank) => $rank->value, ERank::cases());
 	}
 }

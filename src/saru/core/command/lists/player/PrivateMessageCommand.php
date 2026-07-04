@@ -31,14 +31,17 @@ use pocketmine\Server;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+
 use function array_slice;
 use function count;
 use function implode;
 
-class PrivateMessageCommand extends BaseCommand {
+class PrivateMessageCommand extends BaseCommand
+{
 	public static array $last = [];
 
-	protected function prepare() : void {
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new TargetPlayerArgument(true));
 		} catch (ArgumentOrderException $exception) {
@@ -48,7 +51,8 @@ class PrivateMessageCommand extends BaseCommand {
 		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
 		if (!$sender instanceof CustomPlayer) {
 			return;
 		}

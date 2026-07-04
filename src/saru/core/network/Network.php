@@ -23,16 +23,17 @@ declare(strict_types=1);
 
 namespace saru\core\network;
 
-use Minestrate\ClientInterface as MinestrateClient;
 use Minestrate\Models\Server as MinestrateServer;
 use Minestrate\Models\ServerState;
 use pocketmine\Server;
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
+
 use function count;
 use function str_starts_with;
 use function strlen;
 use function strtolower;
+
 use const PHP_INT_MAX;
 
 /**
@@ -41,15 +42,15 @@ use const PHP_INT_MAX;
  * Local players come from PocketMine.  Remote player
  * counts are aggregated from the Minestrate orchestrator.
  */
-final class Network {
-
-
+final class Network
+{
 	/**
 	 * All online players on this server instance.
 	 *
 	 * @return CustomPlayer[]
 	 */
-	public static function getOnlinePlayers() : array {
+	public static function getOnlinePlayers() : array
+	{
 		$players = [];
 		foreach (Server::getInstance()->getOnlinePlayers() as $player) {
 			if ($player instanceof CustomPlayer) {
@@ -62,7 +63,8 @@ final class Network {
 	/**
 	 * Number of players online on this local server.
 	 */
-	public static function getLocalPlayerCount() : int {
+	public static function getLocalPlayerCount() : int
+	{
 		return count(self::getOnlinePlayers());
 	}
 
@@ -73,9 +75,10 @@ final class Network {
 	 * Only searches the local server — remote Minestrate
 	 * servers do not expose individual player objects.
 	 */
-	public static function getOnlinePlayerByPrefix(string $name) : ?CustomPlayer {
-		$name            = strtolower($name);
-		$bestMatch       = null;
+	public static function getOnlinePlayerByPrefix(string $name) : ?CustomPlayer
+	{
+		$name = strtolower($name);
+		$bestMatch = null;
 		$bestMatchLength = PHP_INT_MAX;
 
 		foreach (self::getOnlinePlayers() as $player) {
@@ -86,7 +89,7 @@ final class Network {
 
 			$matchLength = strlen($playerName) - strlen($name);
 			if ($matchLength < $bestMatchLength) {
-				$bestMatch       = $player;
+				$bestMatch = $player;
 				$bestMatchLength = $matchLength;
 				if ($matchLength === 0) {
 					break;
@@ -103,14 +106,16 @@ final class Network {
 	 * Sums local players + player counts from every running
 	 * Minestrate-managed game server.
 	 */
-	public static function getNetworkPlayerCount() : int {
+	public static function getNetworkPlayerCount() : int
+	{
 		return self::getLocalPlayerCount() + self::getRemotePlayerCount();
 	}
 
 	/**
 	 * Player count on remote Minestrate game servers only.
 	 */
-	public static function getRemotePlayerCount() : int {
+	public static function getRemotePlayerCount() : int
+	{
 		$total = 0;
 		foreach (self::getRemoteServers() as $server) {
 			$total += $server->players;
@@ -123,7 +128,8 @@ final class Network {
 	 *
 	 * @return MinestrateServer[]
 	 */
-	public static function getRemoteServers() : array {
+	public static function getRemoteServers() : array
+	{
 		$orchestrator = Database::getOrchestrator();
 		if ($orchestrator === null) {
 			return [];
@@ -152,7 +158,8 @@ final class Network {
 	 *
 	 * @return array<string, int>
 	 */
-	public static function getServerPlayerCounts() : array {
+	public static function getServerPlayerCounts() : array
+	{
 		$counts = [
 			'local' => self::getLocalPlayerCount(),
 		];
@@ -164,7 +171,6 @@ final class Network {
 		return $counts;
 	}
 
-
 	/**
 	 * Look up a player by name from the REST database.
 	 *
@@ -172,7 +178,8 @@ final class Network {
 	 *
 	 * @return array<string, mixed>
 	 */
-	public static function getOfflinePlayerInformation(string $name) : array {
+	public static function getOfflinePlayerInformation(string $name) : array
+	{
 		$provider = Database::getProvider();
 		if ($provider === null) {
 			return [];
@@ -182,11 +189,11 @@ final class Network {
 		])[0] ?? [];
 	}
 
-
 	/**
 	 * Average ping across all online players on this server.
 	 */
-	public static function getAveragePing() : int {
+	public static function getAveragePing() : int
+	{
 		$players = self::getOnlinePlayers();
 		if (count($players) === 0) {
 			return 0;
@@ -203,22 +210,24 @@ final class Network {
 	/**
 	 * Get a specific player's ping in milliseconds.
 	 */
-	public static function getPlayerPing(CustomPlayer $player) : int {
+	public static function getPlayerPing(CustomPlayer $player) : int
+	{
 		return $player->getNetworkSession()->getPing();
 	}
-
 
 	/**
 	 * Transfer a player to another server by address:port.
 	 */
-	public static function transferToServer(CustomPlayer $player, string $address, int $port) : void {
+	public static function transferToServer(CustomPlayer $player, string $address, int $port) : void
+	{
 		$player->transfer($address, $port);
 	}
 
 	/**
 	 * Send all online local players to another server.
 	 */
-	public static function transferAllToServer(string $address, int $port) : void {
+	public static function transferAllToServer(string $address, int $port) : void
+	{
 		foreach (self::getOnlinePlayers() as $player) {
 			self::transferToServer($player, $address, $port);
 		}
@@ -228,7 +237,8 @@ final class Network {
 	 * Transfer a player to a Minestrate-managed game server
 	 * by its orchestrator server ID.
 	 */
-	public static function transferToGameServer(CustomPlayer $player, string $serverId) : void {
+	public static function transferToGameServer(CustomPlayer $player, string $serverId) : void
+	{
 		$orchestrator = Database::getOrchestrator();
 		if ($orchestrator === null) {
 			return;
@@ -243,11 +253,11 @@ final class Network {
 		self::transferToServer($player, $server->address, $server->port);
 	}
 
-
 	/**
 	 * Send a message to every online player on this server.
 	 */
-	public static function broadcast(string $message) : void {
+	public static function broadcast(string $message) : void
+	{
 		foreach (self::getOnlinePlayers() as $player) {
 			$player->sendMessage($message);
 		}
@@ -256,7 +266,8 @@ final class Network {
 	/**
 	 * Send a localized message to every online player on this server.
 	 */
-	public static function broadcastLocalized(string $key, array $params = []) : void {
+	public static function broadcastLocalized(string $key, array $params = []) : void
+	{
 		foreach (self::getOnlinePlayers() as $player) {
 			$player->sendLocalizedMessage($key, params: $params);
 		}

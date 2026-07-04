@@ -23,8 +23,9 @@ declare(strict_types=1);
 
 namespace saru\core\database\provider\rest;
 
-use saru\core\database\provider\rest\exception\RestException;
 use saru\core\database\provider\Provider;
+use saru\core\database\provider\rest\exception\RestException;
+
 use function array_key_exists;
 use function is_array;
 use function preg_replace_callback;
@@ -46,8 +47,8 @@ use function sprintf;
  * - Sanction checks use `GET /bans?player_id=X&active=true`
  *   (server-side active filter).
  */
-final class RESTProvider extends Provider {
-
+final class RESTProvider extends Provider
+{
 	/**
 	 * Named-query → [HTTP method, endpoint pattern].
 	 *
@@ -58,57 +59,57 @@ final class RESTProvider extends Provider {
 	 * @var array<string, array{0: string, 1: string}>
 	 */
 	private const QUERY_MAP = [
-		'player.check'               => ['GET',  'players'],
-		'player.offline'             => ['GET',  'players'],
-		'player.select.staffs'       => ['GET',  'players'],
-		'player.select.id'           => ['GET',  'players'],
-		'player.select.summary'      => ['GET',  'players/:player_id/summary'],
+		'player.check' => ['GET',  'players'],
+		'player.offline' => ['GET',  'players'],
+		'player.select.staffs' => ['GET',  'players'],
+		'player.select.id' => ['GET',  'players'],
+		'player.select.summary' => ['GET',  'players/:player_id/summary'],
 
-		'player.create.simple'       => ['POST', 'players'],
-		'player.create.stats'        => ['PUT',  'players/:player_id/stats'],
-		'player.create.link'         => ['PUT',  'players/:player_id/link'],
+		'player.create.simple' => ['POST', 'players'],
+		'player.create.stats' => ['PUT',  'players/:player_id/stats'],
+		'player.create.link' => ['PUT',  'players/:player_id/link'],
 
-		'player.lang.update'         => ['PUT',  'players/:player_id'],
-		'player.lang.select'         => ['GET',  'players/:player_id'],
-		'player.role.update'         => ['PUT',  'players/:player_id'],
-		'player.role.select'         => ['GET',  'players/:player_id'],
-		'player.last_login.update'   => ['PUT',  'players/:player_id'],
-		'player.bananas.select'      => ['GET',  'players/:player_id'],
+		'player.lang.update' => ['PUT',  'players/:player_id'],
+		'player.lang.select' => ['GET',  'players/:player_id'],
+		'player.role.update' => ['PUT',  'players/:player_id'],
+		'player.role.select' => ['GET',  'players/:player_id'],
+		'player.last_login.update' => ['PUT',  'players/:player_id'],
+		'player.bananas.select' => ['GET',  'players/:player_id'],
 
-		'player.bananas.increase'    => ['POST', 'players/:player_id/delta'],
-		'player.bananas.decrease'    => ['POST', 'players/:player_id/delta'],
-		'player.host.add'            => ['POST', 'players/:player_id/delta'],
-		'player.host.use'            => ['POST', 'players/:player_id/delta'],
+		'player.bananas.increase' => ['POST', 'players/:player_id/delta'],
+		'player.bananas.decrease' => ['POST', 'players/:player_id/delta'],
+		'player.host.add' => ['POST', 'players/:player_id/delta'],
+		'player.host.use' => ['POST', 'players/:player_id/delta'],
 
-		'sanction.warn.resume'       => ['GET',  'players/:player_id/warns'],
-		'sanction.report.resume'     => ['GET',  'players/:player_id/reports'],
-		'sanction.ban.resume'        => ['GET',  'players/:player_id/bans'],
-		'sanction.mute.resume'       => ['GET',  'players/:player_id/mutes'],
+		'sanction.warn.resume' => ['GET',  'players/:player_id/warns'],
+		'sanction.report.resume' => ['GET',  'players/:player_id/reports'],
+		'sanction.ban.resume' => ['GET',  'players/:player_id/bans'],
+		'sanction.mute.resume' => ['GET',  'players/:player_id/mutes'],
 
-		'sanction.ban.check'         => ['GET',  'bans'],
-		'sanction.mute.check'        => ['GET',  'mutes'],
+		'sanction.ban.check' => ['GET',  'bans'],
+		'sanction.mute.check' => ['GET',  'mutes'],
 
-		'sanction.warn.apply'        => ['POST', 'warns'],
-		'sanction.report.apply'      => ['POST', 'reports'],
-		'sanction.ban.apply'         => ['POST', 'bans'],
-		'sanction.mute.apply'        => ['POST', 'mutes'],
+		'sanction.warn.apply' => ['POST', 'warns'],
+		'sanction.report.apply' => ['POST', 'reports'],
+		'sanction.ban.apply' => ['POST', 'bans'],
+		'sanction.mute.apply' => ['POST', 'mutes'],
 
-		'sanction.ban.remove'        => ['POST', 'players/:player_id/bans/deactivate'],
-		'sanction.mute.remove'       => ['POST', 'players/:player_id/mutes/deactivate'],
+		'sanction.ban.remove' => ['POST', 'players/:player_id/bans/deactivate'],
+		'sanction.mute.remove' => ['POST', 'players/:player_id/mutes/deactivate'],
 
-		'player.friend.select'         => ['GET',  'players/:player_id/friends'],
+		'player.friend.select' => ['GET',  'players/:player_id/friends'],
 		'player.friend.request.select' => ['GET',  'players/:player_id/friend-requests'],
-		'player.friend.request.send'   => ['POST', 'friend-requests'],
-		'player.friend.request.deny'   => ['POST', 'friend-requests/:sender_id/:receiver_id/decline'],
+		'player.friend.request.send' => ['POST', 'friend-requests'],
+		'player.friend.request.deny' => ['POST', 'friend-requests/:sender_id/:receiver_id/decline'],
 		'player.friend.request.accept' => ['POST', 'friend-requests/:sender_id/:receiver_id/accept'],
-		'player.friend.remove'           => ['DELETE', 'friendships/:player_id/:friend_id'],
+		'player.friend.remove' => ['DELETE', 'friendships/:player_id/:friend_id'],
 
-		'player.settings.list'    => ['GET',    'players/:player_id/settings'],
-		'player.settings.set'     => ['PUT',    'players/:player_id/settings/:key'],
-		'player.settings.delete'  => ['DELETE', 'players/:player_id/settings/:key'],
+		'player.settings.list' => ['GET',    'players/:player_id/settings'],
+		'player.settings.set' => ['PUT',    'players/:player_id/settings/:key'],
+		'player.settings.delete' => ['DELETE', 'players/:player_id/settings/:key'],
 
 		'player.select.topbanana' => ['GET',  'players'],
-		'player.kit.cooldown'     => ['GET',  'players/:player_id/settings'],
+		'player.kit.cooldown' => ['GET',  'players/:player_id/settings'],
 	];
 
 	private RestClient $client;
@@ -127,18 +128,20 @@ final class RESTProvider extends Provider {
 			$this->client = $client;
 		} else {
 			$protocol = $useHttps ? 'https' : 'http';
-			$baseUrl  = sprintf('%s://%s:%d', $protocol, $host, $port);
+			$baseUrl = sprintf('%s://%s:%d', $protocol, $host, $port);
 			$this->client = new RestClient($baseUrl, $apiKey, $timeout);
 		}
 	}
 
-	public function getConnectionState() : bool {
+	public function getConnectionState() : bool
+	{
 		return $this->client->isOnline();
 	}
 
 	//  IProvider implementation
 
-	public function executeSelect(string $query, array $parameters = []) : array {
+	public function executeSelect(string $query, array $parameters = []) : array
+	{
 		$result = $this->dispatch($query, $parameters);
 
 		// Paginated: {data: [...], ...}
@@ -154,7 +157,8 @@ final class RESTProvider extends Provider {
 		return is_array($result) ? $result : [];
 	}
 
-	public function executeInsert(string $query, array $parameters = []) : array {
+	public function executeInsert(string $query, array $parameters = []) : array
+	{
 		$result = $this->dispatch($query, $parameters);
 
 		$id = 0;
@@ -165,7 +169,8 @@ final class RESTProvider extends Provider {
 		return [$id, $id > 0 ? 1 : 0];
 	}
 
-	public function executeChange(string $query, array $parameters = []) : int {
+	public function executeChange(string $query, array $parameters = []) : int
+	{
 		$result = $this->dispatch($query, $parameters);
 
 		if (is_array($result) && array_key_exists('affected', $result)) {
@@ -175,7 +180,8 @@ final class RESTProvider extends Provider {
 		return is_array($result) ? 1 : 0;
 	}
 
-	public function executeGeneric(string $query, array $parameters = []) : bool {
+	public function executeGeneric(string $query, array $parameters = []) : bool
+	{
 		try {
 			$this->dispatch($query, $parameters);
 			return true;
@@ -184,11 +190,13 @@ final class RESTProvider extends Provider {
 		}
 	}
 
-	public function reconnect() : bool {
+	public function reconnect() : bool
+	{
 		return $this->getConnectionState();
 	}
 
-	public function close() : void {
+	public function close() : void
+	{
 		// Guzzle client lifecycle managed by destructor.
 	}
 
@@ -202,7 +210,8 @@ final class RESTProvider extends Provider {
 	 * @return array<string, mixed>
 	 * @throws RestException|\InvalidArgumentException
 	 */
-	private function dispatch(string $query, array $parameters) : array {
+	private function dispatch(string $query, array $parameters) : array
+	{
 		if (!isset(self::QUERY_MAP[$query])) {
 			throw new \InvalidArgumentException(
 				sprintf('Unknown named query "%s" — add it to RESTProvider::QUERY_MAP', $query),
@@ -242,7 +251,8 @@ final class RESTProvider extends Provider {
 	 *
 	 * Matched keys are **removed** from `$parameters`.
 	 */
-	private function buildEndpoint(string $pattern, array &$parameters) : string {
+	private function buildEndpoint(string $pattern, array &$parameters) : string
+	{
 		return preg_replace_callback(
 			'/:([a-zA-Z_]+)/',
 			function (array $m) use (&$parameters) : string {
@@ -264,7 +274,8 @@ final class RESTProvider extends Provider {
 	 * @param array<string, mixed> $params
 	 * @return array<string, mixed>
 	 */
-	private function cleanParams(array $params) : array {
+	private function cleanParams(array $params) : array
+	{
 		$out = [];
 		foreach ($params as $k => $v) {
 			if ($v !== null && $v !== '') {
@@ -283,7 +294,8 @@ final class RESTProvider extends Provider {
 	 * @param array<string, mixed> $params
 	 * @return array<string, mixed>
 	 */
-	private function transformParams(string $query, array $params) : array {
+	private function transformParams(string $query, array $params) : array
+	{
 		return match ($query) {
 			'player.bananas.increase' => [
 				'banana_delta' => (int) ($params['amount'] ?? 0),

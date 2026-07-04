@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
+ *
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace saru\core\command\lists\player;
@@ -11,25 +30,30 @@ use pocketmine\command\CommandSender;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\player\CustomPlayer;
+
 use function count;
-use function implode;
 
-final class TeamCommand extends BaseCommand {
-
+final class TeamCommand extends BaseCommand
+{
 	private static array $teams = [];
 
-	public static function getTeam(string $playerUUID) : ?string {
+	public static function getTeam(string $playerUUID) : ?string
+	{
 		foreach (self::$teams as $teamName => $members) {
-			if (isset($members[$playerUUID])) return $teamName;
+			if (isset($members[$playerUUID])) {
+				return $teamName;
+			}
 		}
 		return null;
 	}
 
-	public static function getTeamMembers(string $teamName) : array {
+	public static function getTeamMembers(string $teamName) : array
+	{
 		return self::$teams[$teamName] ?? [];
 	}
 
-	public static function removeFromTeam(string $playerUUID) : void {
+	public static function removeFromTeam(string $playerUUID) : void
+	{
 		foreach (self::$teams as $teamName => $members) {
 			if (isset($members[$playerUUID])) {
 				unset(self::$teams[$teamName][$playerUUID]);
@@ -41,7 +65,8 @@ final class TeamCommand extends BaseCommand {
 		}
 	}
 
-	protected function prepare() : void {
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new RawStringArgument('action', true));
 			$this->registerArgument(1, new RawStringArgument('arg', true));
@@ -50,24 +75,28 @@ final class TeamCommand extends BaseCommand {
 		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 
 		$action = $args['action'] ?? 'list';
-		$arg    = $args['arg'] ?? '';
+		$arg = $args['arg'] ?? '';
 
 		match ($action) {
 			'create' => $this->createTeam($sender, $arg),
-			'join'   => $this->joinTeam($sender, $arg),
-			'leave'  => $this->leaveTeam($sender),
+			'join' => $this->joinTeam($sender, $arg),
+			'leave' => $this->leaveTeam($sender),
 			'invite' => $this->inviteToTeam($sender, $arg),
-			'kick'   => $this->kickFromTeam($sender, $arg),
-			'list'   => $this->listTeam($sender),
-			default  => $sender->sendErrorMessage('CMD_TEAM_USAGE'),
+			'kick' => $this->kickFromTeam($sender, $arg),
+			'list' => $this->listTeam($sender),
+			default => $sender->sendErrorMessage('CMD_TEAM_USAGE'),
 		};
 	}
 
-	private function createTeam(CustomPlayer $player, string $name) : void {
+	private function createTeam(CustomPlayer $player, string $name) : void
+	{
 		if ($name === '') {
 			$player->sendErrorMessage('CMD_TEAM_USAGE');
 			return;
@@ -85,7 +114,8 @@ final class TeamCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_TEAM_CREATED', params: [$name]);
 	}
 
-	private function joinTeam(CustomPlayer $player, string $name) : void {
+	private function joinTeam(CustomPlayer $player, string $name) : void
+	{
 		if (!isset(self::$teams[$name])) {
 			$player->sendErrorMessage('CMD_TEAM_NOT_FOUND');
 			return;
@@ -99,7 +129,8 @@ final class TeamCommand extends BaseCommand {
 		$this->broadcastToTeam($name, 'CMD_TEAM_JOINED', [$player->getDisplayName()]);
 	}
 
-	private function leaveTeam(CustomPlayer $player) : void {
+	private function leaveTeam(CustomPlayer $player) : void
+	{
 		$teamName = self::getTeam($player->getUUID());
 		if ($teamName === null) {
 			$player->sendErrorMessage('CMD_TEAM_NOT_IN');
@@ -115,7 +146,8 @@ final class TeamCommand extends BaseCommand {
 		$this->broadcastToTeam($teamName, 'CMD_TEAM_LEFT', [$player->getDisplayName()]);
 	}
 
-	private function inviteToTeam(CustomPlayer $player, string $targetName) : void {
+	private function inviteToTeam(CustomPlayer $player, string $targetName) : void
+	{
 		$teamName = self::getTeam($player->getUUID());
 		if ($teamName === null) {
 			$player->sendErrorMessage('CMD_TEAM_NOT_IN');
@@ -132,21 +164,29 @@ final class TeamCommand extends BaseCommand {
 		$player->sendLocalizedMessage('CMD_TEAM_INVITE_SENT', [$target->getDisplayName()]);
 	}
 
-	private function kickFromTeam(CustomPlayer $player, string $targetName) : void {
+	private function kickFromTeam(CustomPlayer $player, string $targetName) : void
+	{
 		$teamName = self::getTeam($player->getUUID());
-		if ($teamName === null) return;
+		if ($teamName === null) {
+			return;
+		}
 
 		$target = Server::getInstance()->getPlayerExact($targetName);
-		if (!($target instanceof CustomPlayer)) return;
+		if (!($target instanceof CustomPlayer)) {
+			return;
+		}
 
-		if (self::getTeam($target->getUUID()) !== $teamName) return;
+		if (self::getTeam($target->getUUID()) !== $teamName) {
+			return;
+		}
 
 		unset(self::$teams[$teamName][$target->getUUID()]);
 		$target->sendErrorMessage('CMD_TEAM_KICKED');
 		$this->broadcastToTeam($teamName, 'CMD_TEAM_LEFT', [$target->getDisplayName()]);
 	}
 
-	private function listTeam(CustomPlayer $player) : void {
+	private function listTeam(CustomPlayer $player) : void
+	{
 		$teamName = self::getTeam($player->getUUID());
 		if ($teamName === null) {
 			$player->sendErrorMessage('CMD_TEAM_NOT_IN');
@@ -160,7 +200,8 @@ final class TeamCommand extends BaseCommand {
 		}
 	}
 
-	private function broadcastToTeam(string $teamName, string $key, array $params = []) : void {
+	private function broadcastToTeam(string $teamName, string $key, array $params = []) : void
+	{
 		foreach ((self::$teams[$teamName] ?? []) as $memberUUID => $memberName) {
 			$member = Server::getInstance()->getPlayerByRawUUID($memberUUID);
 			if ($member instanceof CustomPlayer) {

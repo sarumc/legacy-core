@@ -26,5 +26,6 @@ namespace saru\core\database\provider\rest\exception;
 /**
  * Base exception for all REST API errors.
  */
-class RestException extends \RuntimeException {
+class RestException extends \RuntimeException
+{
 }

@@ -14,21 +14,14 @@
     ],
     "autoload": {
         "psr-4": {
-            "saru\\core\\": "src/saru/core/"
+            "saru\\core\\": "src/saru/core/",
+            "Minestrate\\": "lib/Minestrate/"
         }
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../minestrate/php-client",
-            "options": {
-                "symlink": false
-            }
-        }
-    ],
     "minimum-stability": "stable",
     "require-dev": {
-        "phpunit/phpunit": "^11.0"
+        "phpunit/phpunit": "^11.0",
+        "friendsofphp/php-cs-fixer": "3.64.0"
     },
     "autoload-dev": {
         "psr-4": {
@@ -45,8 +38,6 @@
         "ext-curl": "*",
         "ext-redis": "*",
         "guzzlehttp/guzzle": "^7.0",
-        "minestrate/php-client": "dev-main",
-        "friendsofphp/php-cs-fixer": "^3.64",
         "cortexpe/commando": "dev-master"
     }
 }

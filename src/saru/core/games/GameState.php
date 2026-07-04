@@ -23,21 +23,24 @@ declare(strict_types=1);
 
 namespace saru\core\games;
 
-enum GameState : string {
-	case WAITING  = 'waiting';
+enum GameState : string
+{
+	case WAITING = 'waiting';
 	case STARTING = 'starting';
-	case RUNNING  = 'running';
+	case RUNNING = 'running';
 	case STOPPING = 'stopping';
-	case STOPPED  = 'stopped';
+	case STOPPED = 'stopped';
 
-	public function isAlive() : bool {
+	public function isAlive() : bool
+	{
 		return match ($this) {
 			self::WAITING, self::STARTING, self::RUNNING => true,
 			default => false,
 		};
 	}
 
-	public function isTerminal() : bool {
+	public function isTerminal() : bool
+	{
 		return match ($this) {
 			self::STOPPED => true,
 			default => false,

@@ -25,9 +25,11 @@ namespace saru\core\player;
 
 use pocketmine\utils\TextFormat;
 use saru\core\utils\gamedata\CustomPermissions;
+
 use function array_map;
 
-enum ERank : string {
+enum ERank : string
+{
 	case RANK_GUEST = 'Guest';
 	case RANK_BOOSTER = 'Booster';
 	case RANK_PARTNER = 'Partner';
@@ -39,7 +41,8 @@ enum ERank : string {
 	case RANK_TEAM = 'Team';
 	case RANK_ADMIN = 'Admin';
 
-	public function getPermissions() : array {
+	public function getPermissions() : array
+	{
 		$permissions = match ($this) {
 			self::RANK_GUEST => [],
 			self::RANK_BOOSTER, self::RANK_MVP, self::RANK_VIP => [
@@ -96,10 +99,11 @@ enum ERank : string {
 			],
 		};
 
-		return array_map(fn(CustomPermissions $permission) : string => $permission->value, $permissions);
+		return array_map(fn (CustomPermissions $permission) : string => $permission->value, $permissions);
 	}
 
-	public function getColor() : string {
+	public function getColor() : string
+	{
 		return match($this) {
 			self::RANK_GUEST => TextFormat::GRAY,
 
@@ -118,7 +122,8 @@ enum ERank : string {
 		};
 	}
 
-	public function isStaff() : bool {
+	public function isStaff() : bool
+	{
 		return match($this) {
 			self::RANK_HELPER, self::RANK_MODERATOR, self::RANK_TEAM, self::RANK_ADMIN => true,
 			default => false
@@ -126,7 +131,8 @@ enum ERank : string {
 	}
 
 	// Might be util for a priority queue system
-	public function getHierarchyLevel() : int {
+	public function getHierarchyLevel() : int
+	{
 		return match ($this) {
 			self::RANK_GUEST => -1,
 
@@ -143,14 +149,16 @@ enum ERank : string {
 		};
 	}
 
-	public function isVip() : bool {
+	public function isVip() : bool
+	{
 		return match($this) {
 			self::RANK_BOOSTER, self::RANK_PARTNER, self::RANK_VIP, self::RANK_MVP, self::RANK_MONKEY => true,
 			default => false
 		};
 	}
 
-	public function getDisplayName() : string {
+	public function getDisplayName() : string
+	{
 		return $this->value;
 	}
 }

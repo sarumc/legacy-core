@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\utils\gamedata;
 
-enum Unicode : string {
-
+enum Unicode : string
+{
 	#XBOX
 	case XBOX_A_BUTTON = "\u{E000}";
 	case XBOX_B_BUTTON = "\u{E001}";

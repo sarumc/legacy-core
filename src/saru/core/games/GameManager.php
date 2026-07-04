@@ -39,7 +39,8 @@ use saru\core\database\Database;
  *   // … players join naturally via events …
  *   // GameManager ticks every server tick.
  */
-final class GameManager {
+final class GameManager
+{
 	use SingletonTrait;
 
 	/** @var array<string, Game> gameId → Game */
@@ -47,10 +48,10 @@ final class GameManager {
 
 	private ?MinestrateClient $orchestrator;
 
-	public function __construct() {
+	public function __construct()
+	{
 		$this->orchestrator = Database::getOrchestrator();
 	}
-
 
 	/**
 	 * Provision a Minestrate server and register the game.
@@ -60,7 +61,8 @@ final class GameManager {
 	 *
 	 * @throws MinestrateException
 	 */
-	public function launch(Game $game) : MinestrateServer {
+	public function launch(Game $game) : MinestrateServer
+	{
 		if ($this->orchestrator === null) {
 			throw new \RuntimeException('Minestrate orchestrator not configured');
 		}
@@ -75,7 +77,8 @@ final class GameManager {
 	/**
 	 * Stop a game and tear down its Minestrate server.
 	 */
-	public function stop(string $serverId) : void {
+	public function stop(string $serverId) : void
+	{
 		$game = $this->games[$serverId] ?? null;
 		if ($game === null) {
 			return;
@@ -96,12 +99,14 @@ final class GameManager {
 	/**
 	 * Get a game by its Minestrate server ID.
 	 */
-	public function get(string $serverId) : ?Game {
+	public function get(string $serverId) : ?Game
+	{
 		return $this->games[$serverId] ?? null;
 	}
 
 	/** @return array<string, Game> */
-	public function all() : array {
+	public function all() : array
+	{
 		return $this->games;
 	}
 
@@ -110,7 +115,8 @@ final class GameManager {
 	 *
 	 * Call this on a regular interval (e.g. every 30 seconds).
 	 */
-	public function heartbeat() : void {
+	public function heartbeat() : void
+	{
 		if ($this->orchestrator === null) {
 			return;
 		}
@@ -128,7 +134,8 @@ final class GameManager {
 	/**
 	 * Tick every active game — call from a PocketMine scheduler.
 	 */
-	public function tick() : void {
+	public function tick() : void
+	{
 		foreach ($this->games as $game) {
 			if ($game->state->isAlive()) {
 				// Auto-start when ready
@@ -144,7 +151,8 @@ final class GameManager {
 	}
 
 	/** Remove terminal games that no longer have a server. */
-	private function prune() : void {
+	private function prune() : void
+	{
 		foreach ($this->games as $id => $game) {
 			if ($game->state->isTerminal()) {
 				unset($this->games[$id]);
