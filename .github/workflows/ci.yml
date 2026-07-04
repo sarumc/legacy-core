@@ -20,7 +20,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          tools: php-cs-fixer, composer:v2
+          tools: composer:v2
 
       - run: composer validate --strict
 
@@ -32,6 +32,6 @@ jobs:
 
       - run: composer install --prefer-dist --no-progress --ignore-platform-reqs
 
-      - run: php-cs-fixer fix --dry-run --diff --ansi
+      - run: vendor/bin/php-cs-fixer fix --dry-run --diff --ansi
 
       - run: find src -name '*.php' -exec php -l {} \;
