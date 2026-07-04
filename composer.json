@@ -45,7 +45,7 @@
         "ext-curl": "*",
         "ext-redis": "*",
         "guzzlehttp/guzzle": "^7.0",
-        "minestrate/php-client": "@dev",
+        "minestrate/php-client": "dev-main",
         "friendsofphp/php-cs-fixer": "^3.64",
         "cortexpe/commando": "dev-master"
     }
