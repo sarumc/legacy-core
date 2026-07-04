@@ -27,9 +27,16 @@ jobs:
       - id: version
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
-      - run: php -dphar.readonly=0 build/make-phar.php core ${{ github.sha }}
+      - name: Build PHAR
+        run: php -dphar.readonly=0 build/make-phar.php core ${{ github.sha }}
 
-      - run: |
+      - name: Verify artifacts
+        run: |
+          ls -la core.phar
+          test -f core.phar || (echo "PHAR missing!" && exit 1)
+
+      - name: Generate build info
+        run: |
           php build/generate-build-info-json.php \
             ${{ github.sha }} \
             ${{ steps.version.outputs.VERSION }} \
@@ -38,14 +45,18 @@ jobs:
             ${{ github.run_id }} \
             > build_info.json
 
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq doxygen
-      - run: doxygen doxygen/doxygen.conf
+      - name: Doxygen
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq doxygen
+          doxygen doxygen/doxygen.conf
 
-      - uses: ncipollo/release-action@v1
+      - name: Create Release
+        uses: ncipollo/release-action@v1
         with:
-          artifacts: core.phar,build_info.json
+          artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json"
           commit: ${{ github.sha }}
           draft: true
           name: "Core ${{ steps.version.outputs.VERSION }}"
           tag: ${{ steps.version.outputs.VERSION }}
           token: ${{ secrets.GITHUB_TOKEN }}
+          artifactErrorsFailBuild: true
