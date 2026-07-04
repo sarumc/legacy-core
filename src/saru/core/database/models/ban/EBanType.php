@@ -23,24 +23,24 @@ declare(strict_types=1);
 
 namespace saru\core\database\models\ban;
 
-enum EBanType: string
+enum EBanType : string
 {
-    case CHEAT = "CHEAT";
-    case GLITCH = "GLITCH";
-    case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
-    // Offensive name
-    // Advertising
-    // Spamming
-    // Menace
-    case INAPPROPRIATE_CONTENT = "INAPPROPRIATE CONTENT";
-    // Dick drawing
-    // 3D skins
-    case IMPERSONATION = "IMPERSONATION";
-    // Staff
-    // Player
-    case SANCTION_CIRCUMVENTION = "BAN CIRCUMVENTION";
-    // Mute circumvention is the most common
-    // Attempt is also considered
-    case BAN_WAVE = "BAN WAVE";
-    case OTHER = "OTHER";
+	case CHEAT = "CHEAT";
+	case GLITCH = "GLITCH";
+	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
+	// Offensive name
+	// Advertising
+	// Spamming
+	// Menace
+	case INAPPROPRIATE_CONTENT = "INAPPROPRIATE CONTENT";
+	// Dick drawing
+	// 3D skins
+	case IMPERSONATION = "IMPERSONATION";
+	// Staff
+	// Player
+	case SANCTION_CIRCUMVENTION = "BAN CIRCUMVENTION";
+	// Mute circumvention is the most common
+	// Attempt is also considered
+	case BAN_WAVE = "BAN WAVE";
+	case OTHER = "OTHER";
 }

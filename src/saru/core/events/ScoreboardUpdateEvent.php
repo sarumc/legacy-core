@@ -31,20 +31,20 @@ use saru\core\player\CustomPlayer;
  */
 final class ScoreboardUpdateEvent extends Event
 {
-    public static HandlerList $handlerList;
+	public static HandlerList $handlerList;
 
-    public function __construct(
-        public readonly CustomPlayer $player,
-    ) {
-    }
+	public function __construct(
+		public readonly CustomPlayer $player,
+	) {
+	}
 
-    public function getHandlers(): HandlerList
-    {
-        return self::$handlerList;
-    }
+	public function getHandlers() : HandlerList
+	{
+		return self::$handlerList;
+	}
 
-    public static function getHandlerList(): HandlerList
-    {
-        return self::$handlerList ??= new HandlerList();
-    }
+	public static function getHandlerList() : HandlerList
+	{
+		return self::$handlerList ??= new HandlerList();
+	}
 }

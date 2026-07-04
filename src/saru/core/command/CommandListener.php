@@ -35,22 +35,22 @@ use function substr;
 
 class CommandListener implements Listener
 {
-    public function onDataPacketReceive(DataPacketReceiveEvent $event): void
-    {
-        $player = $event->getOrigin()->getPlayer();
-        if (!$player instanceof CustomPlayer) {
-            return;
-        }
+	public function onDataPacketReceive(DataPacketReceiveEvent $event) : void
+	{
+		$player = $event->getOrigin()->getPlayer();
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 
-        $packet = $event->getPacket();
-        if ($packet instanceof CommandRequestPacket) {
-            $commandString = $packet->command;
-            $replaced = str_replace(["/", " "], ["", "-"], $commandString);
-            $start = substr($replaced, 0, 1);
-            $valid = ctype_alpha($start) || ctype_digit($start);
-            if (!$valid) {
-                $event->cancel();
-            }
-        }
-    }
+		$packet = $event->getPacket();
+		if ($packet instanceof CommandRequestPacket) {
+			$commandString = $packet->command;
+			$replaced = str_replace(["/", " "], ["", "-"], $commandString);
+			$start = substr($replaced, 0, 1);
+			$valid = ctype_alpha($start) || ctype_digit($start);
+			if (!$valid) {
+				$event->cancel();
+			}
+		}
+	}
 }

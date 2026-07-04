@@ -43,101 +43,101 @@ use function trim;
  */
 final class Database
 {
-    private static ?IProvider $provider = null;
-    private static ?MinestrateClient $orchestrator = null;
-    private static bool $initialized = false;
+	private static ?IProvider $provider = null;
+	private static ?MinestrateClient $orchestrator = null;
+	private static bool $initialized = false;
 
-    /** @throws RuntimeException */
-    public static function init(Config $config): void
-    {
-        if (self::$initialized) {
-            return;
-        }
+	/** @throws RuntimeException */
+	public static function init(Config $config) : void
+	{
+		if (self::$initialized) {
+			return;
+		}
 
-        self::$provider      = self::createProvider($config);
-        self::$orchestrator  = self::createOrchestrator($config);
-        self::$initialized   = true;
-    }
+		self::$provider = self::createProvider($config);
+		self::$orchestrator = self::createOrchestrator($config);
+		self::$initialized = true;
+	}
 
-    public static function getProvider(): ?IProvider
-    {
-        return self::$provider;
-    }
+	public static function getProvider() : ?IProvider
+	{
+		return self::$provider;
+	}
 
-    public static function getOrchestrator(): ?MinestrateClient
-    {
-        return self::$orchestrator;
-    }
+	public static function getOrchestrator() : ?MinestrateClient
+	{
+		return self::$orchestrator;
+	}
 
-    public static function isInitialized(): bool
-    {
-        return self::$initialized;
-    }
+	public static function isInitialized() : bool
+	{
+		return self::$initialized;
+	}
 
-    //  Factory methods
+	//  Factory methods
 
-    /** @throws RuntimeException */
-    private static function createProvider(Config $config): IProvider
-    {
-        $type = trim((string) $config->get('db_type'));
-        if ($type === '') {
-            throw new RuntimeException('Database type not specified in config.yml');
-        }
+	/** @throws RuntimeException */
+	private static function createProvider(Config $config) : IProvider
+	{
+		$type = trim((string) $config->get('db_type'));
+		if ($type === '') {
+			throw new RuntimeException('Database type not specified in config.yml');
+		}
 
-        return match ($type) {
-            'rest'  => self::createRestProvider($config),
-            'mysql' => self::createMySQLProvider($config),
-            'redis' => self::createRedisProvider($config),
-            default => throw new RuntimeException("Unsupported database type: $type"),
-        };
-    }
+		return match ($type) {
+			'rest' => self::createRestProvider($config),
+			'mysql' => self::createMySQLProvider($config),
+			'redis' => self::createRedisProvider($config),
+			default => throw new RuntimeException("Unsupported database type: $type"),
+		};
+	}
 
-    private static function createRestProvider(Config $config): IProvider
-    {
-        $host   = (string) $config->getNested('database.rest.host');
-        $apiKey = (string) $config->getNested('database.rest.api_key');
-        $port   = (int) $config->getNested('database.rest.port', 8080);
+	private static function createRestProvider(Config $config) : IProvider
+	{
+		$host = (string) $config->getNested('database.rest.host');
+		$apiKey = (string) $config->getNested('database.rest.api_key');
+		$port = (int) $config->getNested('database.rest.port', 8080);
 
-        if ($host === '') {
-            throw new RuntimeException('REST provider host not configured');
-        }
+		if ($host === '') {
+			throw new RuntimeException('REST provider host not configured');
+		}
 
-        $provider = new RESTProvider($host, $apiKey, $port);
+		$provider = new RESTProvider($host, $apiKey, $port);
 
-        if (!$provider->getConnectionState()) {
-            throw new RuntimeException("REST provider unreachable: {$host}:{$port}");
-        }
+		if (!$provider->getConnectionState()) {
+			throw new RuntimeException("REST provider unreachable: {$host}:{$port}");
+		}
 
-        return $provider;
-    }
+		return $provider;
+	}
 
-    private static function createMySQLProvider(Config $config): IProvider
-    {
-        return new MySQLProvider(
-            (string) $config->getNested('database.mysql.host'),
-            (string) $config->getNested('database.mysql.username'),
-            (string) $config->getNested('database.mysql.password'),
-            (string) $config->getNested('database.mysql.schema'),
-        );
-    }
+	private static function createMySQLProvider(Config $config) : IProvider
+	{
+		return new MySQLProvider(
+			(string) $config->getNested('database.mysql.host'),
+			(string) $config->getNested('database.mysql.username'),
+			(string) $config->getNested('database.mysql.password'),
+			(string) $config->getNested('database.mysql.schema'),
+		);
+	}
 
-    private static function createRedisProvider(Config $config): IProvider
-    {
-        return new RedisProvider(
-            (string) $config->getNested('database.redis.host'),
-            (int) $config->getNested('database.redis.port', 6379),
-        );
-    }
+	private static function createRedisProvider(Config $config) : IProvider
+	{
+		return new RedisProvider(
+			(string) $config->getNested('database.redis.host'),
+			(int) $config->getNested('database.redis.port', 6379),
+		);
+	}
 
-    private static function createOrchestrator(Config $config): ?MinestrateClient
-    {
-        $host  = (string) $config->getNested('minestrate.host', '');
-        $token = (string) $config->getNested('minestrate.token', '');
+	private static function createOrchestrator(Config $config) : ?MinestrateClient
+	{
+		$host = (string) $config->getNested('minestrate.host', '');
+		$token = (string) $config->getNested('minestrate.token', '');
 
-        if ($host === '' || $token === '') {
-            return null;
-        }
+		if ($host === '' || $token === '') {
+			return null;
+		}
 
-        return new MinestrateClientImpl($host, $token);
-    }
+		return new MinestrateClientImpl($host, $token);
+	}
 }

@@ -41,123 +41,122 @@ use saru\core\database\Database;
  */
 final class GameManager
 {
-    use SingletonTrait;
+	use SingletonTrait;
 
-    /** @var array<string, Game> gameId → Game */
-    private array $games = [];
+	/** @var array<string, Game> gameId → Game */
+	private array $games = [];
 
-    private ?MinestrateClient $orchestrator;
+	private ?MinestrateClient $orchestrator;
 
-    public function __construct()
-    {
-        $this->orchestrator = Database::getOrchestrator();
-    }
+	public function __construct()
+	{
+		$this->orchestrator = Database::getOrchestrator();
+	}
 
+	/**
+	 * Provision a Minestrate server and register the game.
+	 *
+	 * The game's state goes WAITING → STARTING once the
+	 * server is ready.
+	 *
+	 * @throws MinestrateException
+	 */
+	public function launch(Game $game) : MinestrateServer
+	{
+		if ($this->orchestrator === null) {
+			throw new \RuntimeException('Minestrate orchestrator not configured');
+		}
 
-    /**
-     * Provision a Minestrate server and register the game.
-     *
-     * The game's state goes WAITING → STARTING once the
-     * server is ready.
-     *
-     * @throws MinestrateException
-     */
-    public function launch(Game $game): MinestrateServer
-    {
-        if ($this->orchestrator === null) {
-            throw new \RuntimeException('Minestrate orchestrator not configured');
-        }
+		$server = $this->orchestrator->createServer($game->buildServerOptions());
+		$game->onServerReady($server);
 
-        $server = $this->orchestrator->createServer($game->buildServerOptions());
-        $game->onServerReady($server);
+		$this->games[$server->id] = $game;
+		return $server;
+	}
 
-        $this->games[$server->id] = $game;
-        return $server;
-    }
+	/**
+	 * Stop a game and tear down its Minestrate server.
+	 */
+	public function stop(string $serverId) : void
+	{
+		$game = $this->games[$serverId] ?? null;
+		if ($game === null) {
+			return;
+		}
 
-    /**
-     * Stop a game and tear down its Minestrate server.
-     */
-    public function stop(string $serverId): void
-    {
-        $game = $this->games[$serverId] ?? null;
-        if ($game === null) {
-            return;
-        }
+		$game->onStop();
+		unset($this->games[$serverId]);
 
-        $game->onStop();
-        unset($this->games[$serverId]);
+		if ($this->orchestrator !== null) {
+			try {
+				$this->orchestrator->deleteServer($serverId);
+			} catch (MinestrateException) {
+				// Server already gone — fine
+			}
+		}
+	}
 
-        if ($this->orchestrator !== null) {
-            try {
-                $this->orchestrator->deleteServer($serverId);
-            } catch (MinestrateException) {
-                // Server already gone — fine
-            }
-        }
-    }
+	/**
+	 * Get a game by its Minestrate server ID.
+	 */
+	public function get(string $serverId) : ?Game
+	{
+		return $this->games[$serverId] ?? null;
+	}
 
-    /**
-     * Get a game by its Minestrate server ID.
-     */
-    public function get(string $serverId): ?Game
-    {
-        return $this->games[$serverId] ?? null;
-    }
+	/** @return array<string, Game> */
+	public function all() : array
+	{
+		return $this->games;
+	}
 
-    /** @return array<string, Game> */
-    public function all(): array
-    {
-        return $this->games;
-    }
+	/**
+	 * Send a heartbeat for every active game server.
+	 *
+	 * Call this on a regular interval (e.g. every 30 seconds).
+	 */
+	public function heartbeat() : void
+	{
+		if ($this->orchestrator === null) {
+			return;
+		}
+		foreach ($this->games as $serverId => $game) {
+			if ($game->state->isAlive()) {
+				try {
+					$this->orchestrator->recordHeartbeat($serverId);
+				} catch (MinestrateException) {
+					// Server may have been deleted externally
+				}
+			}
+		}
+	}
 
-    /**
-     * Send a heartbeat for every active game server.
-     *
-     * Call this on a regular interval (e.g. every 30 seconds).
-     */
-    public function heartbeat(): void
-    {
-        if ($this->orchestrator === null) {
-            return;
-        }
-        foreach ($this->games as $serverId => $game) {
-            if ($game->state->isAlive()) {
-                try {
-                    $this->orchestrator->recordHeartbeat($serverId);
-                } catch (MinestrateException) {
-                    // Server may have been deleted externally
-                }
-            }
-        }
-    }
+	/**
+	 * Tick every active game — call from a PocketMine scheduler.
+	 */
+	public function tick() : void
+	{
+		foreach ($this->games as $game) {
+			if ($game->state->isAlive()) {
+				// Auto-start when ready
+				if ($game->canStart()) {
+					$game->onStart();
+				}
+				$game->tick();
+			}
+		}
 
-    /**
-     * Tick every active game — call from a PocketMine scheduler.
-     */
-    public function tick(): void
-    {
-        foreach ($this->games as $game) {
-            if ($game->state->isAlive()) {
-                // Auto-start when ready
-                if ($game->canStart()) {
-                    $game->onStart();
-                }
-                $game->tick();
-            }
-        }
+		// Clean up stopped games whose servers are already gone
+		$this->prune();
+	}
 
-        // Clean up stopped games whose servers are already gone
-        $this->prune();
-    }
-
-    /** Remove terminal games that no longer have a server. */
-    private function prune(): void
-    {
-        foreach ($this->games as $id => $game) {
-            if ($game->state->isTerminal()) {
-                unset($this->games[$id]);
-            }
-        }
-    }
+	/** Remove terminal games that no longer have a server. */
+	private function prune() : void
+	{
+		foreach ($this->games as $id => $game) {
+			if ($game->state->isTerminal()) {
+				unset($this->games[$id]);
+			}
+		}
+	}
 }

@@ -44,236 +44,232 @@ use const PHP_INT_MAX;
  */
 final class Network
 {
-    /**
-     * All online players on this server instance.
-     *
-     * @return CustomPlayer[]
-     */
-    public static function getOnlinePlayers(): array
-    {
-        $players = [];
-        foreach (Server::getInstance()->getOnlinePlayers() as $player) {
-            if ($player instanceof CustomPlayer) {
-                $players[] = $player;
-            }
-        }
-        return $players;
-    }
+	/**
+	 * All online players on this server instance.
+	 *
+	 * @return CustomPlayer[]
+	 */
+	public static function getOnlinePlayers() : array
+	{
+		$players = [];
+		foreach (Server::getInstance()->getOnlinePlayers() as $player) {
+			if ($player instanceof CustomPlayer) {
+				$players[] = $player;
+			}
+		}
+		return $players;
+	}
 
-    /**
-     * Number of players online on this local server.
-     */
-    public static function getLocalPlayerCount(): int
-    {
-        return count(self::getOnlinePlayers());
-    }
+	/**
+	 * Number of players online on this local server.
+	 */
+	public static function getLocalPlayerCount() : int
+	{
+		return count(self::getOnlinePlayers());
+	}
 
-    /**
-     * Find an online player on this server by name prefix
-     * (case-insensitive).  Returns the closest match or null.
-     *
-     * Only searches the local server — remote Minestrate
-     * servers do not expose individual player objects.
-     */
-    public static function getOnlinePlayerByPrefix(string $name): ?CustomPlayer
-    {
-        $name            = strtolower($name);
-        $bestMatch       = null;
-        $bestMatchLength = PHP_INT_MAX;
+	/**
+	 * Find an online player on this server by name prefix
+	 * (case-insensitive).  Returns the closest match or null.
+	 *
+	 * Only searches the local server — remote Minestrate
+	 * servers do not expose individual player objects.
+	 */
+	public static function getOnlinePlayerByPrefix(string $name) : ?CustomPlayer
+	{
+		$name = strtolower($name);
+		$bestMatch = null;
+		$bestMatchLength = PHP_INT_MAX;
 
-        foreach (self::getOnlinePlayers() as $player) {
-            $playerName = strtolower($player->getName());
-            if (!str_starts_with($playerName, $name)) {
-                continue;
-            }
+		foreach (self::getOnlinePlayers() as $player) {
+			$playerName = strtolower($player->getName());
+			if (!str_starts_with($playerName, $name)) {
+				continue;
+			}
 
-            $matchLength = strlen($playerName) - strlen($name);
-            if ($matchLength < $bestMatchLength) {
-                $bestMatch       = $player;
-                $bestMatchLength = $matchLength;
-                if ($matchLength === 0) {
-                    break;
-                }
-            }
-        }
+			$matchLength = strlen($playerName) - strlen($name);
+			if ($matchLength < $bestMatchLength) {
+				$bestMatch = $player;
+				$bestMatchLength = $matchLength;
+				if ($matchLength === 0) {
+					break;
+				}
+			}
+		}
 
-        return $bestMatch;
-    }
+		return $bestMatch;
+	}
 
-    /**
-     * Total players across the entire network.
-     *
-     * Sums local players + player counts from every running
-     * Minestrate-managed game server.
-     */
-    public static function getNetworkPlayerCount(): int
-    {
-        return self::getLocalPlayerCount() + self::getRemotePlayerCount();
-    }
+	/**
+	 * Total players across the entire network.
+	 *
+	 * Sums local players + player counts from every running
+	 * Minestrate-managed game server.
+	 */
+	public static function getNetworkPlayerCount() : int
+	{
+		return self::getLocalPlayerCount() + self::getRemotePlayerCount();
+	}
 
-    /**
-     * Player count on remote Minestrate game servers only.
-     */
-    public static function getRemotePlayerCount(): int
-    {
-        $total = 0;
-        foreach (self::getRemoteServers() as $server) {
-            $total += $server->players;
-        }
-        return $total;
-    }
+	/**
+	 * Player count on remote Minestrate game servers only.
+	 */
+	public static function getRemotePlayerCount() : int
+	{
+		$total = 0;
+		foreach (self::getRemoteServers() as $server) {
+			$total += $server->players;
+		}
+		return $total;
+	}
 
-    /**
-     * All running remote Minestrate servers.
-     *
-     * @return MinestrateServer[]
-     */
-    public static function getRemoteServers(): array
-    {
-        $orchestrator = Database::getOrchestrator();
-        if ($orchestrator === null) {
-            return [];
-        }
+	/**
+	 * All running remote Minestrate servers.
+	 *
+	 * @return MinestrateServer[]
+	 */
+	public static function getRemoteServers() : array
+	{
+		$orchestrator = Database::getOrchestrator();
+		if ($orchestrator === null) {
+			return [];
+		}
 
-        try {
-            $list = $orchestrator->listServers();
-        } catch (\Throwable) {
-            return [];
-        }
+		try {
+			$list = $orchestrator->listServers();
+		} catch (\Throwable) {
+			return [];
+		}
 
-        $running = [];
-        foreach ($list->servers as $server) {
-            if ($server->state !== ServerState::Stopped) {
-                $running[] = $server;
-            }
-        }
+		$running = [];
+		foreach ($list->servers as $server) {
+			if ($server->state !== ServerState::Stopped) {
+				$running[] = $server;
+			}
+		}
 
-        return $running;
-    }
+		return $running;
+	}
 
-    /**
-     * Per-server player counts (server ID → count).
-     *
-     * Includes the local server as "local".
-     *
-     * @return array<string, int>
-     */
-    public static function getServerPlayerCounts(): array
-    {
-        $counts = [
-            'local' => self::getLocalPlayerCount(),
-        ];
+	/**
+	 * Per-server player counts (server ID → count).
+	 *
+	 * Includes the local server as "local".
+	 *
+	 * @return array<string, int>
+	 */
+	public static function getServerPlayerCounts() : array
+	{
+		$counts = [
+			'local' => self::getLocalPlayerCount(),
+		];
 
-        foreach (self::getRemoteServers() as $server) {
-            $counts[$server->id] = $server->players;
-        }
+		foreach (self::getRemoteServers() as $server) {
+			$counts[$server->id] = $server->players;
+		}
 
-        return $counts;
-    }
+		return $counts;
+	}
 
+	/**
+	 * Look up a player by name from the REST database.
+	 *
+	 * Returns the raw player row, or an empty array if not found.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function getOfflinePlayerInformation(string $name) : array
+	{
+		$provider = Database::getProvider();
+		if ($provider === null) {
+			return [];
+		}
+		return $provider->executeSelect('player.offline', [
+			'name' => $name,
+		])[0] ?? [];
+	}
 
-    /**
-     * Look up a player by name from the REST database.
-     *
-     * Returns the raw player row, or an empty array if not found.
-     *
-     * @return array<string, mixed>
-     */
-    public static function getOfflinePlayerInformation(string $name): array
-    {
-        $provider = Database::getProvider();
-        if ($provider === null) {
-            return [];
-        }
-        return $provider->executeSelect('player.offline', [
-            'name' => $name,
-        ])[0] ?? [];
-    }
+	/**
+	 * Average ping across all online players on this server.
+	 */
+	public static function getAveragePing() : int
+	{
+		$players = self::getOnlinePlayers();
+		if (count($players) === 0) {
+			return 0;
+		}
 
+		$total = 0;
+		foreach ($players as $player) {
+			$total += $player->getNetworkSession()->getPing();
+		}
 
-    /**
-     * Average ping across all online players on this server.
-     */
-    public static function getAveragePing(): int
-    {
-        $players = self::getOnlinePlayers();
-        if (count($players) === 0) {
-            return 0;
-        }
+		return (int) ($total / count($players));
+	}
 
-        $total = 0;
-        foreach ($players as $player) {
-            $total += $player->getNetworkSession()->getPing();
-        }
+	/**
+	 * Get a specific player's ping in milliseconds.
+	 */
+	public static function getPlayerPing(CustomPlayer $player) : int
+	{
+		return $player->getNetworkSession()->getPing();
+	}
 
-        return (int) ($total / count($players));
-    }
+	/**
+	 * Transfer a player to another server by address:port.
+	 */
+	public static function transferToServer(CustomPlayer $player, string $address, int $port) : void
+	{
+		$player->transfer($address, $port);
+	}
 
-    /**
-     * Get a specific player's ping in milliseconds.
-     */
-    public static function getPlayerPing(CustomPlayer $player): int
-    {
-        return $player->getNetworkSession()->getPing();
-    }
+	/**
+	 * Send all online local players to another server.
+	 */
+	public static function transferAllToServer(string $address, int $port) : void
+	{
+		foreach (self::getOnlinePlayers() as $player) {
+			self::transferToServer($player, $address, $port);
+		}
+	}
 
+	/**
+	 * Transfer a player to a Minestrate-managed game server
+	 * by its orchestrator server ID.
+	 */
+	public static function transferToGameServer(CustomPlayer $player, string $serverId) : void
+	{
+		$orchestrator = Database::getOrchestrator();
+		if ($orchestrator === null) {
+			return;
+		}
 
-    /**
-     * Transfer a player to another server by address:port.
-     */
-    public static function transferToServer(CustomPlayer $player, string $address, int $port): void
-    {
-        $player->transfer($address, $port);
-    }
+		try {
+			$server = $orchestrator->getServer($serverId);
+		} catch (\Throwable) {
+			return;
+		}
 
-    /**
-     * Send all online local players to another server.
-     */
-    public static function transferAllToServer(string $address, int $port): void
-    {
-        foreach (self::getOnlinePlayers() as $player) {
-            self::transferToServer($player, $address, $port);
-        }
-    }
+		self::transferToServer($player, $server->address, $server->port);
+	}
 
-    /**
-     * Transfer a player to a Minestrate-managed game server
-     * by its orchestrator server ID.
-     */
-    public static function transferToGameServer(CustomPlayer $player, string $serverId): void
-    {
-        $orchestrator = Database::getOrchestrator();
-        if ($orchestrator === null) {
-            return;
-        }
+	/**
+	 * Send a message to every online player on this server.
+	 */
+	public static function broadcast(string $message) : void
+	{
+		foreach (self::getOnlinePlayers() as $player) {
+			$player->sendMessage($message);
+		}
+	}
 
-        try {
-            $server = $orchestrator->getServer($serverId);
-        } catch (\Throwable) {
-            return;
-        }
-
-        self::transferToServer($player, $server->address, $server->port);
-    }
-
-
-    /**
-     * Send a message to every online player on this server.
-     */
-    public static function broadcast(string $message): void
-    {
-        foreach (self::getOnlinePlayers() as $player) {
-            $player->sendMessage($message);
-        }
-    }
-
-    /**
-     * Send a localized message to every online player on this server.
-     */
-    public static function broadcastLocalized(string $key, array $params = []): void
-    {
-        foreach (self::getOnlinePlayers() as $player) {
-            $player->sendLocalizedMessage($key, params: $params);
-        }
-    }
+	/**
+	 * Send a localized message to every online player on this server.
+	 */
+	public static function broadcastLocalized(string $key, array $params = []) : void
+	{
+		foreach (self::getOnlinePlayers() as $player) {
+			$player->sendLocalizedMessage($key, params: $params);
+		}
+	}
 }

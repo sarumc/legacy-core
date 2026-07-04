@@ -38,50 +38,50 @@ use function implode;
 
 class PrivateMessageCommand extends BaseCommand
 {
-    public static array $last = [];
+	public static array $last = [];
 
-    protected function prepare(): void
-    {
-        try {
-            $this->registerArgument(0, new TargetPlayerArgument(true));
-        } catch (ArgumentOrderException $exception) {
-            Server::getInstance()->getLogger()->error($exception->getMessage());
-        }
+	protected function prepare() : void
+	{
+		try {
+			$this->registerArgument(0, new TargetPlayerArgument(true));
+		} catch (ArgumentOrderException $exception) {
+			Server::getInstance()->getLogger()->error($exception->getMessage());
+		}
 
-        $this->setPermission(DefaultPermissions::ROOT_USER);
-    }
+		$this->setPermission(DefaultPermissions::ROOT_USER);
+	}
 
-    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
-    {
-        if (!$sender instanceof CustomPlayer) {
-            return;
-        }
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 
-        if (!isset($args[0]) || count($args) < 2) {
-            $sender->sendErrorMessage("CMD_PM_USAGE");
-            return;
-        }
+		if (!isset($args[0]) || count($args) < 2) {
+			$sender->sendErrorMessage("CMD_PM_USAGE");
+			return;
+		}
 
-        $targetName = $args[0];
-        $target = Network::getOnlinePlayerByPrefix($targetName);
+		$targetName = $args[0];
+		$target = Network::getOnlinePlayerByPrefix($targetName);
 
-        if (!$target instanceof CustomPlayer) {
-            $sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
-            return;
-        }
+		if (!$target instanceof CustomPlayer) {
+			$sender->sendErrorMessage("CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS");
+			return;
+		}
 
-        if ($sender->getName() === $target->getName()) {
-            $sender->sendErrorMessage("CMD_PM_SELF_MESSAGE");
-            return;
-        }
+		if ($sender->getName() === $target->getName()) {
+			$sender->sendErrorMessage("CMD_PM_SELF_MESSAGE");
+			return;
+		}
 
-        $message = implode(" ", array_slice($args, 1));
-        self::$last[$sender->getName()] = $target->getName();
-        self::$last[$target->getName()] = $sender->getName();
+		$message = implode(" ", array_slice($args, 1));
+		self::$last[$sender->getName()] = $target->getName();
+		self::$last[$target->getName()] = $sender->getName();
 
-        $target->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
-        $target->sendSound("note.bell", 100); // ToDo : check settings before sending
+		$target->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
+		$target->sendSound("note.bell", 100); // ToDo : check settings before sending
 
-        $sender->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
-    }
+		$sender->sendLocalizedMessage("CMD_PM_RECEIVED", params: [$sender->getName(), $message]);
+	}
 }

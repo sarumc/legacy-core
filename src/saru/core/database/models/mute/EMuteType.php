@@ -23,20 +23,20 @@ declare(strict_types=1);
 
 namespace saru\core\database\models\mute;
 
-enum EMuteType: string
+enum EMuteType : string
 {
-    case TEXT_ABUSE = "TEXT ABUSE";
-    // Flood
-    // Spam
-    // Full maj
-    case VOICE_ABUSE = "VOICE ABUSE";
-    // Soon available
-    case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
-    // Offensive name
-    // Advertising
-    // Threats
-    // Racism
-    // Menace
-    // Harassment etc.
-    case OTHER = "OTHER";
+	case TEXT_ABUSE = "TEXT ABUSE";
+	// Flood
+	// Spam
+	// Full maj
+	case VOICE_ABUSE = "VOICE ABUSE";
+	// Soon available
+	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
+	// Offensive name
+	// Advertising
+	// Threats
+	// Racism
+	// Menace
+	// Harassment etc.
+	case OTHER = "OTHER";
 }

@@ -36,33 +36,33 @@ use saru\core\player\CustomPlayer;
  */
 final class ProjectileListener implements Listener
 {
-    public function onProjectileHit(ProjectileHitEvent $event): void
-    {
-        $projectile = $event->getEntity();
-        $entity     = $projectile->getOwningEntity();
+	public function onProjectileHit(ProjectileHitEvent $event) : void
+	{
+		$projectile = $event->getEntity();
+		$entity = $projectile->getOwningEntity();
 
-        if (!($projectile instanceof EnderPearl) || !($entity instanceof Player)) {
-            return;
-        }
+		if (!($projectile instanceof EnderPearl) || !($entity instanceof Player)) {
+			return;
+		}
 
-        // No teleport in the Lobby world
-        if ($entity->getWorld()->getDisplayName() === 'Lobby') {
-            return;
-        }
+		// No teleport in the Lobby world
+		if ($entity->getWorld()->getDisplayName() === 'Lobby') {
+			return;
+		}
 
-        $vector = $event->getRayTraceResult()->getHitVector();
+		$vector = $event->getRayTraceResult()->getHitVector();
 
-        // Use reflection to set position (PMMP internal)
-        $setPosition = new \ReflectionMethod($entity, 'setPosition');
-        $setPosition->invoke($entity, $vector);
+		// Use reflection to set position (PMMP internal)
+		$setPosition = new \ReflectionMethod($entity, 'setPosition');
+		$setPosition->invoke($entity, $vector);
 
-        $location = $entity->getLocation();
-        if ($entity instanceof CustomPlayer) {
-            $entity->getNetworkSession()->syncMovement(
-                $location,
-                $location->yaw,
-                $location->pitch,
-            );
-        }
-    }
+		$location = $entity->getLocation();
+		if ($entity instanceof CustomPlayer) {
+			$entity->getNetworkSession()->syncMovement(
+				$location,
+				$location->yaw,
+				$location->pitch,
+			);
+		}
+	}
 }
