@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "dev" ]
+    branches: [main, dev]
   pull_request:
-    branches: [ "main", "dev" ]
+    branches: [main, dev]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,19 +17,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Checkout minestrate/php-client
+        uses: actions/checkout@v4
+        with:
+          repository: SaruMC/minestrate
+          path: minestrate
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          tools: php-cs-fixer:3.49, composer:v2
+          tools: php-cs-fixer, composer:v2
 
       - run: composer validate --strict
 
       - uses: actions/cache@v4
         with:
           path: vendor
-          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-php-
+          key: ${{ runner.os }}-php-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-php-
 
       - run: composer install --prefer-dist --no-progress --ignore-platform-reqs
 
@@ -37,4 +42,4 @@ jobs:
         env:
           PHP_CS_FIXER_IGNORE_ENV: 1
 
-      - run: find src -name "*.php" -exec php -l {} \;
+      - run: find src -name '*.php' -exec php -l {} \;

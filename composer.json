@@ -20,7 +20,7 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../minestrate/php-client",
+            "url": "./minestrate/php-client",
             "options": {
                 "symlink": false
             }
