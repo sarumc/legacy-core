@@ -1,0 +1,26 @@
+# If you are able to see this config it means this is local credentials used for development purposes
+# The real secrets are not visible, even for admin (unless they do some magic tricks)
+
+db_type: "rest"
+
+database:
+  mysql:
+    host: "0.0.0.0"
+    username: "saru"
+    password: "root"
+    schema: "saru_db_mc"
+    port: 3306
+
+  redis:
+    host: "127.0.0.1"
+    port: 6379
+
+  rest:
+    host: "213.32.19.170"
+    port: 8080
+    api_key: ""
+
+# Minestrate server orchestrator (optional)
+minestrate:
+  host: ""
+  token: ""

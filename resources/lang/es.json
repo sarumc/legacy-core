@@ -1,0 +1,141 @@
+{
+    "PREFIX": "§bSaru§b »§f",
+    "ERROR": "§cError§b »§c",
+    "INFO": "§7(§e!!§7) »§f",
+
+    "ME": "Yo",
+
+    "LANG_ENGLISH": "Inglés",
+    "LANG_FRENCH": "Francés",
+    "LANG_SPANISH": "Español",
+
+    "CMD_DEFAULT_MISSING_PERMISSION": "§cError§b » §c¡No tienes permiso para ejecutar este comando!",
+    "CMD_DEFAULT_NOT_PLAYER": "§cError§b » §cDebes ser un jugador para ejecutar este comando.",
+    "CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS": "§cError§b » §c¡Ese jugador está desconectado o no existe!",
+    "CMD_DEFAULT_USE_STAFF_COMMAND_ON_STAFF": "§cError§b » §c¡No puedes usar este comando en un miembro del staff!",
+
+    "CMD_LOBBY_TP": "§bSaru§b » §f¡Has sido teletransportado al lobby!",
+    "CMD_LOBBY_TRANSFER": "§bSaru§b » §f¡Has sido transferido al lobby!",
+    "CMD_LOBBY_NO_SERVERS": "§cError§b » §cNo hay servidores lobby disponibles.",
+    "CMD_LOBBY_NO_BEST_SERVER": "§cError§b » §cNo se pudo encontrar un lobby adecuado.",
+    "CMD_LOBBY_TRANSFER_TO": "§bSaru§b » §fTransferiendo a %…",
+
+    "CMD_PING_USAGE": "/ping",
+    "CMD_PING_YOURS": "Tu latencia es de % ms.",
+    "CMD_PING_THEIR": "La latencia de % es actualmente de % ms.",
+
+    "CMD_PM_USAGE": "/msg <jugador> (mensaje)",
+    "CMD_PM_SELF_MESSAGE": "§cError§b » §cNo puedes enviarte un mensaje privado a ti mismo.",
+    "CMD_PM_SENT": "§b[YO → %] §f%",
+    "CMD_PM_RECEIVED": "§b[% → YO] §f%",
+
+    "CMD_DIGUISE_INVALID_NICKNAME": "§cError§b » §cNo puedes usar ese nombre como disfraz.",
+    "CMD_DISGUISE_SUCCESS": "§a¡Ahora estás disfrazado!",
+    "CMD_UNDISGUISE_SUCCESS": "§aTu disfraz ha sido eliminado.",
+
+    "SANCTION_BAN_HIMSELF": "§cError§b » §c¡No puedes sancionarte a ti mismo!",
+    "SANCTION_BAN_STAFF": "§cError§b » §c¡No puedes sancionar a un staff de rango superior!",
+
+    "STILL_IN_DEVELOPMENT": "§cError§b » §cEsta funcionalidad aún está en desarrollo.",
+    "VIP_ACCESS_ONLY": "§cError§b » §cEsto está reservado para jugadores con rango. Para más información, únete a nuestro Discord con /discord.",
+    "JOIN_POPUP_TITLE": "Bienvenido",
+    "JOIN_POPUP_SUBTITLE": "%",
+
+    "RANK_TITLE": "¡Cambio de rango!",
+    "RANK_CONTENT": "¡Has recibido el rango %§f! Visita el Discord o la tienda para más información.",
+
+    "HIDE": "§bSaru§b » §cLos jugadores ahora están ocultos.",
+    "SHOW": "§bSaru§b » §aLos jugadores ahora están visibles.",
+    "SETTINGS_UPDATE": "§9(!) §b» §a¡Configuración actualizada con éxito!",
+    "USING_FAST": "§cError§b » §cPor favor espera antes de usar esto de nuevo.",
+
+    "SETTINGS_ITEM": "§7Configuración",
+    "SHOW_ITEM": "§cOcultar jugadores",
+    "HIDE_ITEM": "§aMostrar jugadores",
+    "COSMETICS_ITEM": "§aCosméticos",
+    "ENDER_BUFF_ITEM": "§6Ender Buff",
+    "NAVIGATOR_ITEM": "§bNavegador",
+
+    "CAPE_MENU_TITLE": "Capas",
+    "CAPE_MENU_DESCRIPTION": "- Elige una opción:",
+    "RANK_CAPES_BUTTON": "Capas de rango",
+    "PAID_CAPES_BUTTON": "Capas de pago",
+    "REMOVE_CAPE_BUTTON": "Quitar capa",
+    "RANK_CAPES_TITLE": "Capas de rango",
+    "RANK_CAPES_DESCRIPTION": "- Elige una capa para equipar:",
+    "PAID_CAPES_TITLE": "Capas de pago",
+    "PAID_CAPES_DESCRIPTION": "- Elige una capa para equipar:",
+
+    "GAME_STATE_WAITING": "Esperando jugadores…",
+    "GAME_STATE_STARTING": "¡Partida comenzando!",
+    "GAME_STATE_RUNNING": "Partida en curso",
+    "GAME_STATE_STOPPING": "Partida terminando…",
+    "GAME_STATE_STOPPED": "Partida terminada",
+
+    "CMD_VANISH_ON": "§aAhora estás invisible.",
+    "CMD_VANISH_OFF": "§aYa no estás invisible.",
+
+    "CMD_CHAT_BANNED_WORD": "§cError§b » §cTu mensaje contiene una palabra prohibida.",
+
+    "CMD_AFK_ON": "§7Ahora estás AFK.",
+    "CMD_AFK_OFF": "§7Ya no estás AFK.",
+
+    "CMD_TEAM_USAGE": "/team <create|join|leave|invite|kick|list>",
+    "CMD_TEAM_EXISTS": "§cError§b » §cYa existe un equipo con ese nombre.",
+    "CMD_TEAM_ALREADY_IN": "§cError§b » §cYa estás en un equipo.",
+    "CMD_TEAM_NOT_IN": "§cError§b » §cNo estás en ningún equipo.",
+    "CMD_TEAM_NOT_FOUND": "§cError§b » §cEquipo no encontrado.",
+    "CMD_TEAM_CREATED": "§a¡Equipo '%' creado!",
+    "CMD_TEAM_JOINED": "§a% se unió al equipo.",
+    "CMD_TEAM_LEFT": "§c% dejó el equipo.",
+    "CMD_TEAM_INVITED": "§e% te invitó al equipo '%'. Usa /team join %.",
+    "CMD_TEAM_INVITE_SENT": "§aInvitación enviada a %.",
+    "CMD_TEAM_KICKED": "§cFuiste expulsado del equipo.",
+    "CMD_TEAM_LIST_HEADER": "§eEquipo '%' §7(§a%§7 jugadores):",
+
+    "CMD_SPECTATE_TARGET": "§7Ahora estás espectando a %.",
+    "CMD_SPECTATE_OFF": "§aModo espectador desactivado.",
+
+    "CMD_ALIVE_COUNT": "§a% jugadores vivos:",
+
+    "CMD_HOST_STARTED": "§e§l¡Partida UHC iniciada por %!",
+    "CMD_HOST_SCATTERING": "§eDispersando jugadores…",
+    "CMD_HOST_SCATTERED": "§a% jugadores dispersados.",
+    "CMD_HOST_HEALED": "§aTodos los jugadores han sido curados.",
+    "CMD_HOST_BORDER": "§eBorde del mundo establecido a % bloques.",
+    "CMD_HOST_STOPPED": "§cPartida UHC detenida. Volviendo al lobby…",
+
+    "CMD_BAN_SUCCESS": "§aBaneado % — %",
+    "CMD_KICK_SUCCESS": "§aExpulsado % — %",
+    "CMD_MUTE_SUCCESS": "§aSilenciado % por % minutos — %",
+    "CMD_MUTE_NOTIFY": "§cHas sido silenciado por % minutos: %",
+    "CMD_WARN_SUCCESS": "§aAdvertido % — %",
+    "CMD_WARN_NOTIFY": "§cHas recibido una advertencia: %",
+    "CMD_REPORT_SELF": "§cError§b » §cNo puedes reportarte a ti mismo.",
+    "CMD_REPORT_SUCCESS": "§aReporte enviado contra %.",
+    "CMD_RANK_SUCCESS": "§aRango de % cambiado a '%'.",
+
+    "CAPE_REMOVED": "§aCapa quitada.",
+    "CAPE_EQUIPPED": "§aCapa '%' equipada.",
+
+    "CMD_UNBAN_USAGE": "/unban <jugador>",
+    "CMD_UNBAN_SUCCESS": "§aDesbaneado %.",
+    "CMD_UNBAN_NONE": "§cError§b » §cNo se encontró baneo activo.",
+    "CMD_UNMUTE_USAGE": "/unmute <jugador>",
+    "CMD_UNMUTE_SUCCESS": "§aRestaurada la palabra de %.",
+    "CMD_UNMUTE_NONE": "§cError§b » §cNo se encontró muteo activo.",
+
+    "CMD_FRIEND_USAGE": "/friend <add|remove|accept|deny|list> [jugador]",
+    "CMD_FRIEND_SELF": "§cError§b » §c¡No puedes ser amigo de ti mismo!",
+    "CMD_FRIEND_REQUEST_SENT": "§aSolicitud de amistad enviada a %.",
+    "CMD_FRIEND_REMOVED": "§aAmigo % eliminado.",
+    "CMD_FRIEND_ACCEPTED": "§aAhora eres amigo de %.",
+    "CMD_FRIEND_DENIED": "§aSolicitud de amistad de % rechazada.",
+    "CMD_FRIEND_NONE": "§cError§b » §cNo tienes amigos.",
+    "CMD_FRIEND_LIST": "§aAmigos: %",
+
+    "CMD_SETTINGS_HEADER": "§eTus ajustes:",
+    "CMD_SETTINGS_UPDATED": "§aAjuste '%' cambiado a '%'.",
+    "CMD_SETTINGS_INVALID_KEY": "§cError§b » §cClave inválida. Permitidas: %",
+    "CMD_SETTINGS_LANG_LIST": "§aIdiomas disponibles: %"
+}
