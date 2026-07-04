@@ -5,14 +5,11 @@ on:
     tags: "*"
 
 jobs:
-  draft:
-    if: "startsWith(github.event.head_commit.message, 'release: ')"
+  release:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -22,48 +19,33 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: vendor
-          key: composer-v2-cache-${{ hashFiles('./composer.lock') }}
-          restore-keys: |
-            composer-v2-cache-
+          key: composer-v2-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-v2-
 
       - run: composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs
 
-      - id: get-repo-name
-        run: echo "APP_NAME=${GITHUB_REPOSITORY##*/}" >> $GITHUB_ENV
+      - id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
-      - run: php -dphar.readonly=0 build/make-phar.php --git ${{ github.sha }}
-
-      - id: get-versions
-        run: echo "VERSION=$(echo "${GITHUB_REF#refs/tags/}" | sed 's/-.*//')" >> $GITHUB_OUTPUT
-
-      - run: sudo apt-get update && sudo apt-get install -y doxygen
-
-      - run: doxygen doxygen/doxygen.conf
+      - run: php -dphar.readonly=0 build/make-phar.php core ${{ github.sha }}
 
       - run: |
           php build/generate-build-info-json.php \
             ${{ github.sha }} \
-            ${{ steps.get-versions.outputs.VERSION }} \
+            ${{ steps.version.outputs.VERSION }} \
             ${{ github.repository }} \
             ${{ github.run_number }} \
             ${{ github.run_id }} \
-            > build_info.json    
+            > build_info.json
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release_artifacts
-          path: |
-            ${{ github.workspace }}/${{ env.APP_NAME }}.phar
-            ${{ github.workspace }}/build_info.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq doxygen
+      - run: doxygen doxygen/doxygen.conf
 
-      - uses: ncipollo/release-action@v1.14.0
+      - uses: ncipollo/release-action@v1
         with:
-          artifacts: ${{ github.workspace }}/${{ env.APP_NAME }}.phar,${{ github.workspace }}/build_info.json
+          artifacts: core.phar,build_info.json
           commit: ${{ github.sha }}
           draft: true
-          name: ${{ env.APP_NAME }} ${{ steps.get-versions.outputs.VERSION }}
-          tag: ${{ steps.get-versions.outputs.VERSION }}
+          name: "Core ${{ steps.version.outputs.VERSION }}"
+          tag: ${{ steps.version.outputs.VERSION }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          body: |
-            Please see the [changelogs](${{ github.server_url }}/${{ github.repository }}/blob/changelogs/${{ steps.get-versions.outputs.VERSION }}.md) for details.
-            :books: Doxygen documentation can be found [here](docs/index.html).
