@@ -50,7 +50,7 @@ function createPhar(string $gitHash, string $pharName) : void {
 		$phar = new Phar(PHAR_FILE);
 		$phar->startBuffering();
 
-		$phar->setStub($phar->createDefaultStub('src/saru' . strtolower($pharName) . '/' . $pharName . '.php'));
+		$phar->setStub($phar->createDefaultStub('src/saru/' . strtolower($pharName) . '/' . ucfirst($pharName) . '.php'));
 
 		addFilesToPhar($phar, SRC_DIR, "src/");
 		addFilesToPhar($phar, RESOURCES_DIR, 'resources/');

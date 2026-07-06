@@ -56,7 +56,7 @@ jobs:
         with:
           artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json"
           commit: ${{ github.sha }}
-          draft: true
+          draft: false
           name: "Core ${{ steps.version.outputs.VERSION }}"
           tag: ${{ steps.version.outputs.VERSION }}
           token: ${{ secrets.GITHUB_TOKEN }}
