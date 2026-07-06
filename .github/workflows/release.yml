@@ -31,7 +31,7 @@ jobs:
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
 
       - name: Build PHAR
-        run: php -dphar.readonly=0 build/make-phar.php core ${{ github.sha }}
+        run: php -dphar.readonly=0 build/make-phar.php --out ${{ github.workspace }}/core.phar --git ${{ github.sha }} --build ${{ github.run_number }}
 
       - name: Verify artifacts
         run: |
@@ -47,6 +47,7 @@ jobs:
             ${{ github.repository }} \
             ${{ github.run_number }} \
             ${{ github.run_id }} \
+            core \
             > build_info.json
 
       - name: Doxygen
