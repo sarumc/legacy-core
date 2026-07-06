@@ -52,7 +52,7 @@ jobs:
           doxygen doxygen/doxygen.conf
 
       - name: Create Release
-        uses: ncipollo/release-action@95aae1ba969a2d54a67dfe3e237980192d2d91b7
+        uses: ncipollo/release-action@v1.21.0
         with:
           artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json"
           commit: ${{ github.sha }}
