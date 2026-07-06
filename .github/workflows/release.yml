@@ -34,6 +34,7 @@ jobs:
         run: |
           ls -la core.phar
           test -f core.phar || (echo "PHAR missing!" && exit 1)
+          test -s core.phar || (echo "PHAR is empty (0 bytes)!" && exit 1)
 
       - name: Generate build info
         run: |
@@ -51,7 +52,7 @@ jobs:
           doxygen doxygen/doxygen.conf
 
       - name: Create Release
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@v1.21.0
         with:
           artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json"
           commit: ${{ github.sha }}
