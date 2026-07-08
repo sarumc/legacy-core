@@ -21,21 +21,20 @@
 
 declare(strict_types=1);
 
-namespace saru\core\api;
+namespace saru\core\player;
 
 use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
 use pocketmine\network\mcpe\protocol\SetScorePacket;
 use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
-use saru\core\player\CustomPlayer;
 
 abstract class Scoreboard {
 
-	private string $displayName;
-	private string $objectiveName;
-	private string $displaySlot;
-	private int $sortOrder;
-	private string $criteriaName;
-	private array $lines = [];
+	public string $displayName;
+	public string $objectiveName;
+	public string $displaySlot;
+	public int $sortOrder;
+	public string $criteriaName;
+	public array $lines = [];
 
 	public function __construct(
 		string $displayName,

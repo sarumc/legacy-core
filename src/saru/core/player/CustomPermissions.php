@@ -21,18 +21,23 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models\report;
+namespace saru\core\player;
 
-use DateTime;
-
-final readonly class Report {
-
-	public function __construct(
-		public int $id,
-		public int $playerId,
-		public int $victimId,
-		public EReportType $type,
-		public DateTime $createdAt,
-		public string $reason = 'No reason provided'
-	) {}
+enum CustomPermissions : string
+{
+	case CAPE_COMMAND = "cape.command";
+	case DISGUISE_COMMAND = "disguise.command";
+	case WARN_COMMAND = "warn.command";
+	case KICK_COMMAND = "kick.command";
+	case MUTE_COMMAND = "mute.command";
+	case BYPASS_CHAT = "bypass.chat";
+	case BAN_COMMAND = "ban.command";
+	case SPY_COMMAND = "spy.command";
+	case HORUS_ALERT = "horus.alert";
+	case ALERT_COMMAND = "alert.command";
+	case RANK_COMMAND = "rank.command";
+	case USER_INFO_COMMAND = "user-info.command";
+	case DEBUG_COMMAND = "debug.command";
+	case REDEM_COMMAND = "redem.command";
+	case CHAT_COMMAND = "chat.command";
 }

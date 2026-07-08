@@ -21,11 +21,11 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\provider\rest\exception;
+namespace saru\core\database\exception;
 
 /**
- * Thrown when a connection / network error occurs (GuzzleException wrapper).
+ * Base exception for all REST API errors.
  */
-final class RestConnectionException extends RestException
+class RestException extends \RuntimeException
 {
 }

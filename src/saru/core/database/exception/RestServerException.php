@@ -21,23 +21,11 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models\report;
+namespace saru\core\database\exception;
 
-enum EReportType : string
+/**
+ * Thrown when the REST API returns a 5xx server error.
+ */
+final class RestServerException extends RestException
 {
-	case TEXT_ABUSE = "TEXT ABUSE";
-	case VOICE_ABUSE = "VOICE ABUSE";
-	case OFFENSIVE_NAME = "OFFENSIVE NAME";
-
-	case DISRESPECTFUL_BEHAVIOR = "DISRESPECTFUL BEHAVIOR";
-	// Offensive name
-	// Advertising
-	// Threats
-	// Racism
-	// Menace
-	// Harassment etc.
-	case CHEAT = "CHEAT";
-	case GLITCH = "GLITCH";
-	case BOTTING = "BOTTING";
-	case OTHER = "OTHER";
 }

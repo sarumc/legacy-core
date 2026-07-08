@@ -21,18 +21,11 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\models\warn;
+namespace saru\core\database\exception;
 
-use DateTime;
-
-final readonly class Warn {
-
-	public function __construct(
-		public int $id,
-		public int $playerId,
-		public int $modId,
-		public EWarnType $type,
-		public DateTime $issuedAt,
-		public string $reason = 'No reason provided'
-	) {}
+/**
+ * Thrown when a connection / network error occurs (GuzzleException wrapper).
+ */
+final class RestConnectionException extends RestException
+{
 }

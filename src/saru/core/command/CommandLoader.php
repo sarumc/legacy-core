@@ -27,18 +27,14 @@ use CortexPE\Commando\PacketHooker;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
-use saru\core\command\lists\cosmetics\DisguiseCommand;
-use saru\core\command\lists\cosmetics\UnDisguiseCommand;
-use saru\core\command\lists\player\AFKCommand;
-use saru\core\command\lists\player\FriendCommand;
-use saru\core\command\lists\player\LobbyCommand;
-use saru\core\command\lists\player\PingCommand;
-use saru\core\command\lists\player\PrivateMessageCommand;
-use saru\core\command\lists\player\ProfileCommand;
-use saru\core\command\lists\player\SettingsCommand;
-use saru\core\command\lists\player\TeamCommand;
-use saru\core\command\lists\staff\HostCommand;
-use saru\core\command\lists\staff\VanishCommand;
+use saru\core\command\cosmetics\DisguiseCommand;
+use saru\core\command\cosmetics\UnDisguiseCommand;
+use saru\core\command\player\LobbyCommand;
+use saru\core\command\player\PingCommand;
+use saru\core\command\player\PrivateMessageCommand;
+use saru\core\command\player\ProfileCommand;
+use saru\core\command\player\SettingsCommand;
+use saru\core\command\staff\RankCommand;
 use saru\core\Core;
 use saru\core\player\ERank;
 
@@ -51,18 +47,14 @@ final class CommandLoader
 		self::loadCommandsPermissions();
 
 		$plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
-			new AFKCommand($plugin, 'afk', 'Toggle AFK status.'),
 			new DisguiseCommand($plugin, 'disguise', 'Disguise as another player.'),
-			new FriendCommand($plugin, 'friend', 'Manage friends.'),
-			new HostCommand($plugin, 'host', 'Host/manage UHC match.'),
 			new LobbyCommand($plugin, 'lobby', 'Teleport to the lobby.'),
 			new PingCommand($plugin, 'ping', 'Check your latency.'),
 			new PrivateMessageCommand($plugin, 'msg', 'Send a private message.'),
 			new ProfileCommand($plugin, 'profile', 'View player profile.'),
+			new RankCommand($plugin, 'rank', 'Manage player ranks.'),
 			new SettingsCommand($plugin, 'settings', 'Manage your settings.'),
-			new TeamCommand($plugin, 'team', 'Manage UHC teams.'),
 			new UnDisguiseCommand($plugin, 'undisguise', 'Remove your disguise.'),
-			new VanishCommand($plugin, 'vanish', 'Toggle vanish mode.'),
 		]);
 	}
 

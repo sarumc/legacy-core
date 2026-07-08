@@ -21,22 +21,20 @@
 
 declare(strict_types=1);
 
-namespace saru\core\database\provider\rest;
+namespace saru\core\database;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
-use saru\core\database\provider\rest\exception\RestConnectionException;
-use saru\core\database\provider\rest\exception\RestException;
-use saru\core\database\provider\rest\exception\RestServerException;
-
+use saru\core\database\exception\RestConnectionException;
+use saru\core\database\exception\RestException;
+use saru\core\database\exception\RestServerException;
 use function is_array;
 use function json_decode;
 use function ltrim;
 use function rtrim;
 use function sprintf;
-
 use const JSON_THROW_ON_ERROR;
 
 /**
