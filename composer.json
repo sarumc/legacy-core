@@ -26,7 +26,8 @@
         "ext-zlib": "*",
         "ext-curl": "*",
         "guzzlehttp/guzzle": "^7.0",
-        "cortexpe/commando": "dev-master#62db2be"
+        "cortexpe/commando": "dev-master#62db2be",
+        "muqsit/simple-packet-handler": "^0.1.6"
     },
     "require-dev": {
         "phpunit/phpunit": "^11.0",

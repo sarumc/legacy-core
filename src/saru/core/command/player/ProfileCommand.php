@@ -26,6 +26,7 @@ namespace saru\core\command\player;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
+use pocketmine\permission\DefaultPermissions;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use saru\core\command\args\TargetPlayerArgument;
@@ -42,6 +43,8 @@ final class ProfileCommand extends BaseCommand
 		} catch (ArgumentOrderException $e) {
 			Server::getInstance()->getLogger()->error($e->getMessage());
 		}
+
+		$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void

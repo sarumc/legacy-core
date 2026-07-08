@@ -1,2 +1,19 @@
-* text=auto
-*.lock text eol=lf
+* text=auto eol=lf
+*.php text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.conf text eol=lf
+
+# Export ignores (not included in release archives)
+/.github export-ignore
+/build export-ignore
+/tests export-ignore
+/doxygen export-ignore
+/changelogs export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.php-cs-fixer.php export-ignore
+/phpstan.neon export-ignore

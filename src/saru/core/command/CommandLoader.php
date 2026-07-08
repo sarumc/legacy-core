@@ -60,8 +60,18 @@ final class CommandLoader
 
 	private static function hookPacketsAndEvents(Core $plugin) : void
 	{
-		if (!PacketHooker::isRegistered()) {
-			PacketHooker::register($plugin);
+		// SimplePacketHandler is a virion dependency of commando.
+		// When running in source (folder-plugin) mode without full
+		// virion injection, skip packet hooking gracefully.
+		if (class_exists(\muqsit\simplepackethandler\SimplePacketHandler::class)) {
+			if (!PacketHooker::isRegistered()) {
+				PacketHooker::register($plugin);
+			}
+		} else {
+			$plugin->getLogger()->warning(
+				'SimplePacketHandler not found — packet interception disabled. ' .
+				'Run "composer require muqsit/simple-packet-handler" in plugins/core to enable.'
+			);
 		}
 		$pluginManager = $plugin->getServer()->getPluginManager();
 		$pluginManager->registerEvents(new CommandListener(), $plugin);

@@ -31,7 +31,7 @@ use saru\core\player\CustomPlayer;
  */
 final class ScoreboardUpdateEvent extends Event
 {
-	public static HandlerList $handlerList;
+	public static ?HandlerList $handlerList = null;
 
 	public function __construct(
 		public readonly CustomPlayer $player,

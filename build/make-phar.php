@@ -1,21 +1,21 @@
 <?php
 
 /*
+ *      _______  _______  ______    __   __
+ *     |       ||   _   ||    _ |  |  | |  |
+ *     |  _____||  |_|  ||   | ||  |  | |  |
+ *     | |_____ |       ||   |_||_ |  |_|  |
+ *     |_____  ||       ||    __  ||       |
+ *      _____| ||   _   ||   |  | ||       |
+ *     |_______||__| |__||___|  |_||_______|
  *
- *  ____            _        _   __  __ _                  __  __ ____
- * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
- * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
- * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
- * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ * Project made by SaruTeam for PocketMine-MP servers
+ * License: GNU Lesser General Public License v3.0 or later
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Lesser General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
- * @author SaruTeam
- * @link https://github.com/saru-mc/core
- *
  *
  */
 
@@ -36,9 +36,9 @@ function preg_quote_array(array $strings, string $delim) : array{
  * @param mixed[]  $metadata
  * @phpstan-param array<string, mixed> $metadata
  *
- * @return \Generator|string[]
+ * @return Generator|string[]
  */
-function buildPhar(string $pharPath, string $basePath, array $includedPaths, array $rootFiles, array $metadata, string $stub, int $signatureAlgo = \Phar::SHA1, ?int $compression = null){
+function buildPhar(string $pharPath, string $basePath, array $includedPaths, array $rootFiles, array $metadata, string $stub, int $signatureAlgo = Phar::SHA1, ?int $compression = null){
 	$basePath = rtrim(str_replace("/", DIRECTORY_SEPARATOR, $basePath), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 	$includedPaths = array_map(function(string $path) : string{
 		return rtrim(str_replace("/", DIRECTORY_SEPARATOR, $path), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
@@ -47,8 +47,8 @@ function buildPhar(string $pharPath, string $basePath, array $includedPaths, arr
 	if(file_exists($pharPath)){
 		yield "Phar file already exists, overwriting...";
 		try{
-			\Phar::unlinkArchive($pharPath);
-		}catch(\PharException $e){
+			Phar::unlinkArchive($pharPath);
+		}catch(PharException $e){
 			//unlinkArchive() doesn't like dodgy phars
 			unlink($pharPath);
 		}
@@ -57,7 +57,7 @@ function buildPhar(string $pharPath, string $basePath, array $includedPaths, arr
 	yield "Adding files...";
 
 	$start = microtime(true);
-	$phar = new \Phar($pharPath);
+	$phar = new Phar($pharPath);
 	$phar->setMetadata($metadata);
 	$phar->setStub($stub);
 	$phar->setSignatureAlgorithm($signatureAlgo);
@@ -85,9 +85,9 @@ function buildPhar(string $pharPath, string $basePath, array $includedPaths, arr
 		 implode('|', preg_quote_array($includedPaths, '/')) //... and must be followed by one of these relative paths, if any were specified. If none, this will produce a null capturing group which will allow anything.
 	);
 
-	$directory = new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS | \FilesystemIterator::FOLLOW_SYMLINKS | \FilesystemIterator::CURRENT_AS_PATHNAME); //can't use fileinfo because of symlinks
-	$iterator = new \RecursiveIteratorIterator($directory);
-	$regexIterator = new \RegexIterator($iterator, $regex);
+	$directory = new RecursiveDirectoryIterator($basePath, FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS | FilesystemIterator::CURRENT_AS_PATHNAME); //can't use fileinfo because of symlinks
+	$iterator = new RecursiveIteratorIterator($directory);
+	$regexIterator = new RegexIterator($iterator, $regex);
 
 	$count = count($phar->buildFromIterator($regexIterator, $basePath));
 	yield "Added $count files";
@@ -156,8 +156,8 @@ function main() : void{
 			'build' => $build
 		],
 		$stubContent . "\n__HALT_COMPILER();",
-		\Phar::SHA1,
-		\Phar::GZ
+		Phar::SHA1,
+		Phar::GZ
 	) as $line){
 		echo $line . PHP_EOL;
 	}

@@ -1,5 +1,7 @@
 .idea/
 vendor/
-composer.lock
 *env
 .php-cs-fixer.cache
+*.phar
+build_info.json
+docs/

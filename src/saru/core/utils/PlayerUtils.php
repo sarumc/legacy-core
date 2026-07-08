@@ -51,7 +51,7 @@ final class PlayerUtils
 			return false;
 		}
 
-		$requiredCommand = in_array($type, ['ban', 'mute', 'warn'], true) ? "{$type}.command" : null;
+		$requiredCommand = in_array($type, ['ban', 'mute', 'warn', 'kick'], true) ? "{$type}.command" : null;
 
 		if ($requiredCommand === null || !in_array($requiredCommand, $mod->getRank()->getPermissions(), true)) {
 			$mod->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');

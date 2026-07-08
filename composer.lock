@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d9e0824d718878610e30ff04e9a5286a",
+    "content-hash": "a8d0589b3035606b62d5e9f8047ba13a",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -497,6 +497,52 @@
                 }
             ],
             "time": "2026-06-23T15:21:08+00:00"
+        },
+        {
+            "name": "muqsit/simple-packet-handler",
+            "version": "0.1.6",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Muqsit/SimplePacketHandler.git",
+                "reference": "4e7b399c61f2def3c088ecde96e15d1f9858914f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Muqsit/SimplePacketHandler/zipball/4e7b399c61f2def3c088ecde96e15d1f9858914f",
+                "reference": "4e7b399c61f2def3c088ecde96e15d1f9858914f",
+                "shasum": ""
+            },
+            "require": {
+                "pocketmine/pocketmine-mp": "^5.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "virion": {
+                    "spec": "3.0",
+                    "namespace-root": "muqsit\\simplepackethandler"
+                }
+            },
+            "autoload": {
+                "classmap": [
+                    "src"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0"
+            ],
+            "authors": [
+                {
+                    "name": "Muqsit",
+                    "email": "hackhack05@gmail.com"
+                }
+            ],
+            "description": "Handle specific data packets (virion for PMMP API 4.0.0)",
+            "support": {
+                "issues": "https://github.com/Muqsit/SimplePacketHandler/issues",
+                "source": "https://github.com/Muqsit/SimplePacketHandler/tree/0.1.6"
+            },
+            "time": "2026-02-17T11:40:38+00:00"
         },
         {
             "name": "netresearch/jsonmapper",

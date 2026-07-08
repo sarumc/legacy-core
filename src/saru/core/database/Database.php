@@ -21,35 +21,25 @@
 
 declare(strict_types=1);
 
-namespace saru\core\command\lists\staff;
+namespace saru\core\database;
 
-use CortexPE\Commando\BaseCommand;
-use pocketmine\command\CommandSender;
-use saru\core\player\CustomPlayer;
+use saru\core\Core;
+use saru\core\orchestrator\MinestrateClient;
 
-final class VanishCommand extends BaseCommand
+/**
+ * Facade for accessing Core services from other plugins.
+ *
+ * Delegates to Core::getInstance() — safe to call after Core is loaded.
+ */
+final class Database
 {
-	protected function prepare() : void
+	public static function getProvider() : ?RestApi
 	{
+		return Core::getInstance()->getApi();
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	public static function getOrchestrator() : ?MinestrateClient
 	{
-		if (!$sender instanceof CustomPlayer) {
-			return;
-		}
-
-		if (!$sender->getRank()->isStaff()) {
-			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
-			return;
-		}
-
-		$sender->setVanished(!$sender->isVanished());
-
-		if ($sender->isVanished()) {
-			$sender->sendLocalizedMessage('CMD_VANISH_ON');
-		} else {
-			$sender->sendLocalizedMessage('CMD_VANISH_OFF');
-		}
+		return Core::getInstance()->getOrchestrator();
 	}
 }

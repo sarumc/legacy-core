@@ -47,6 +47,12 @@ final class Core extends PluginBase
 
 	public function onLoad() : void
 	{
+		// Load Composer autoloader for plugin dependencies (Guzzle, etc.)
+		$vendorAutoload = __DIR__ . '/../../../vendor/autoload.php';
+		if (file_exists($vendorAutoload)) {
+			require_once $vendorAutoload;
+		}
+
 		self::setInstance($this);
 	}
 
@@ -64,8 +70,11 @@ final class Core extends PluginBase
 		}
 
 		try {
-			$this->initOrchestrator();
-			$this->getLogger()->info('[Orchestrator] Orchestrator connection etablished');
+			if ($this->initOrchestrator()) {
+				$this->getLogger()->info('[Orchestrator] Orchestrator connection established');
+			} else {
+				$this->getLogger()->info('[Orchestrator] No orchestrator configured — skipping');
+			}
 		} catch (\Exception $e) {
 			$this->getLogger()->warning('[Orchestrator] ' . $e->getMessage());
 		}
@@ -130,16 +139,17 @@ final class Core extends PluginBase
 		$this->api = $api;
 	}
 
-	private function initOrchestrator() : void
+	private function initOrchestrator() : bool
 	{
 		$config = $this->getConfig();
 		$host = (string) $config->getNested('minestrate.host', '');
 		$token = (string) $config->getNested('minestrate.token', '');
 
 		if ($host === '' || $token === '') {
-			return;
+			return false;
 		}
 
 		$this->orchestrator = new MinestrateClientImpl($host, $token);
+		return true;
 	}
 }

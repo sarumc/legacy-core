@@ -49,7 +49,7 @@ trait DataTrait
 			$api->createPlayerLink($insertId);
 			$this->addPermissions();
 		} else {
-			$playerId = $this->getPlayerId();
+			$playerId = $this->getPlayerID();
 			if ($playerId === null) {
 				return;
 			}
