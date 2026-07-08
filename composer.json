@@ -1,7 +1,7 @@
 {
     "name": "saru-mc/core",
     "description": "The core plugin of SaruMC network",
-    "license": "GPL-3.0-or-later",
+    "license": "LGPL-3.0-or-later",
     "authors": [
         {
             "name": "aldauge",
@@ -14,30 +14,36 @@
     ],
     "autoload": {
         "psr-4": {
-            "saru\\core\\": "src/saru/core/",
-            "Minestrate\\": "lib/Minestrate/"
+            "saru\\core\\": "src/saru/core/"
         }
     },
     "minimum-stability": "stable",
+    "require": {
+        "php": ">=8.2",
+        "ext-mysqli": "*",
+        "ext-igbinary": "*",
+        "ext-openssl": "*",
+        "ext-zlib": "*",
+        "ext-curl": "*",
+        "guzzlehttp/guzzle": "^7.0",
+        "cortexpe/commando": "dev-master#62db2be"
+    },
     "require-dev": {
         "phpunit/phpunit": "^11.0",
-        "friendsofphp/php-cs-fixer": "3.64.0"
+        "friendsofphp/php-cs-fixer": "3.64.0",
+        "phpstan/phpstan": "^2.0"
     },
     "autoload-dev": {
         "psr-4": {
             "saru\\core\\tests\\": "tests/"
         }
     },
-    "require": {
-        "php": ">=8.2",
-        "ext-mysqli": "*",
-        "ext-igbinary": "*",
-        "ext-openssl": "*",
-        "ext-http": "*",
-        "ext-zlib": "*",
-        "ext-curl": "*",
-        "ext-redis": "*",
-        "guzzlehttp/guzzle": "^7.0",
-        "cortexpe/commando": "dev-master"
+    "scripts": {
+        "lint": "find src -name '*.php' -exec php -l {} \\;",
+        "cs": "vendor/bin/php-cs-fixer fix --dry-run --diff --ansi",
+        "cs-fix": "vendor/bin/php-cs-fixer fix",
+        "phpstan": "vendor/bin/phpstan analyse --memory-limit=256M",
+        "test": "vendor/bin/phpunit",
+        "changelog": "git log $(git describe --tags --abbrev=0 2>/dev/null || echo HEAD~10)..HEAD --oneline --no-merges"
     }
 }

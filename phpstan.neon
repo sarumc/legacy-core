@@ -1,0 +1,22 @@
+parameters:
+	level: 5
+	paths:
+		- src/
+	excludePaths:
+		- src/saru/core/api/orchestrator/PocketMine/*
+		- src/saru/core/events/Event.php
+		- src/saru/core/events/ScoreboardUpdateEvent.php
+	treatPhpDocTypesAsCertain: false
+	ignoreErrors:
+		- '#Call to an undefined method pocketmine#'
+		- '#Access to an undefined property pocketmine#'
+		- '#Parameter \#1 \$[a-z]+ of class pocketmine#'
+		- '#Cannot cast mixed#'
+		- '#Dynamic call to static method#'
+		- '#Call to function is_array\(\) with array#'
+		- '#Using nullsafe method call on non-nullable type#'
+		- '#Expression on left side of \?\? is not nullable#'
+		- '#attribute> given#'
+		- '#UpdateAttributesPacket#'
+		- '#SetActorDataPacket#'
+	reportUnmatchedIgnoredErrors: false

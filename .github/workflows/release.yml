@@ -58,7 +58,7 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1.21.0
         with:
-          artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json"
+          artifacts: "${{ github.workspace }}/core.phar,${{ github.workspace }}/build_info.json,${{ github.workspace }}/CHANGELOG.md"
           commit: ${{ github.sha }}
           draft: false
           name: "Core ${{ steps.version.outputs.VERSION }}"
