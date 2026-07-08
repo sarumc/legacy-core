@@ -24,8 +24,6 @@ declare(strict_types=1);
 namespace saru\core\player;
 
 use pocketmine\utils\TextFormat;
-use saru\core\utils\gamedata\CustomPermissions;
-
 use function array_map;
 
 enum ERank : string

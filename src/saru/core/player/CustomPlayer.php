@@ -24,7 +24,6 @@ declare(strict_types=1);
 namespace saru\core\player;
 
 use pocketmine\entity\Location;
-use pocketmine\entity\Skin;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
 use pocketmine\network\mcpe\protocol\OnScreenTextureAnimationPacket;
@@ -42,24 +41,20 @@ use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
-use saru\core\api\Scoreboard;
 use saru\core\Core;
-use saru\core\database\Database;
-use saru\core\database\models\ban\Ban;
 use saru\core\translation\TranslationManager;
-use saru\core\utils\Internet;
-use saru\core\utils\PlayerUtils;
 
-use function abs;
 use function array_merge;
 use function count;
 use function is_null;
 use function str_replace;
-use function time;
 use function trim;
 
 final class CustomPlayer extends Player
 {
+	use SanctionTrait;
+	use DataTrait;
+
 	private ?int $host;
 	private ?int $banana;
 	private ?string $lang;
@@ -67,14 +62,6 @@ final class CustomPlayer extends Player
 
 	public ?string $playerId;
 	private ?Scoreboard $scoreboard;
-
-	/** Stored at join — used to restore appearance after undisguise. */
-	private ?Skin $originalSkin = null;
-	private string $originalDisplayName = '';
-
-	private bool $vanished = false;
-	private bool $afk = false;
-	private int $lastActivity;
 
 	public function __construct(Server $server, NetworkSession $session, PlayerInfo $playerInfo, bool $authenticated, Location $spawnLocation, ?CompoundTag $namedtag)
 	{
@@ -86,7 +73,6 @@ final class CustomPlayer extends Player
 		$this->banana = null;
 		$this->lang = null;
 		$this->rank = null;
-		$this->lastActivity = time();
 	}
 
 	public function getName() : string
@@ -103,89 +89,6 @@ final class CustomPlayer extends Player
 	 * Snapshot the player's real skin and display name at join.
 	 * Called by {@link PlayerListener::onJoin}.
 	 */
-	public function saveOriginalAppearance() : void
-	{
-		$this->originalSkin = $this->getSkin();
-		$this->originalDisplayName = $this->getDisplayName();
-	}
-
-	/**
-	 * Restore the original skin and display name.
-	 * Called by undisguise commands.
-	 */
-	public function restoreOriginalAppearance() : void
-	{
-		if ($this->originalSkin !== null) {
-			$this->setSkin($this->originalSkin);
-		}
-		if ($this->originalDisplayName !== '') {
-			$this->setDisplayName($this->originalDisplayName);
-		}
-
-		$this->setNameTag(
-			$this->getRank()->getColor() . $this->getName() . TextFormat::RESET
-		);
-	}
-
-	public function getOriginalSkin() : ?Skin
-	{
-		return $this->originalSkin;
-	}
-
-	public function getOriginalDisplayName() : string
-	{
-		return $this->originalDisplayName;
-	}
-
-	public function isVanished() : bool
-	{
-		return $this->vanished;
-	}
-
-	public function setVanished(bool $vanished) : void
-	{
-		$this->vanished = $vanished;
-		$this->setInvisible($vanished);
-		if ($vanished) {
-			$this->setNameTag('§7[V] §f' . $this->getName());
-		} else {
-			$this->setNameTag($this->getRank()->getColor() . $this->getName() . TextFormat::RESET);
-		}
-	}
-
-	public function isAlive() : bool
-	{
-		return $this->isOnline() && $this->getGamemode() === 0;
-	}
-
-	public function isAFK() : bool
-	{
-		return $this->afk;
-	}
-
-	public function setAFK(bool $afk) : void
-	{
-		$this->afk = $afk;
-		$this->lastActivity = time();
-		if ($afk) {
-			$this->setNameTag('§7[AFK] ' . $this->getName());
-		} else {
-			$this->setNameTag($this->getRank()->getColor() . $this->getName());
-		}
-	}
-
-	public function getLastActivity() : int
-	{
-		return $this->lastActivity;
-	}
-
-	public function touchActivity() : void
-	{
-		$this->lastActivity = time();
-		if ($this->afk) {
-			$this->setAFK(false);
-		}
-	}
 
 	public function sendErrorMessage(string $message, array $params = []) : void
 	{
@@ -239,9 +142,7 @@ final class CustomPlayer extends Player
 		}
 
 		foreach ($permissions as $permission) {
-			$attachment = $this->addAttachment(Core::getInstance());
-			$attachment->setPermission($permission, true);
-			$this->addAttachment(Core::getInstance(), $permission);
+			$this->addAttachment(Core::getInstance(), $permission, true);
 		}
 
 		$this->recalculatePermissions();
@@ -258,9 +159,7 @@ final class CustomPlayer extends Player
 
 		foreach ($permissions as $permission) {
 			$attachment = $this->addAttachment(Core::getInstance());
-			$attachment->unsetPermission($permission);
-			$attachment->clearPermissions();
-			$this->addAttachment(Core::getInstance(), $permission);
+			$attachment->setPermission($permission, false);
 		}
 
 		$this->recalculatePermissions();
@@ -333,440 +232,4 @@ final class CustomPlayer extends Player
 		return new LegacyRawChatFormatter("{$rank->getColor()}[{$rank->getDisplayName()}] [{$this->getDisplayName()}]" . TextFormat::RESET . TextFormat::GRAY . " » §f{%1}");
 	}
 
-	public function initPlayer() : void
-	{
-		$rows = Database::getProvider()->executeSelect("player.check", [
-			"uuid" => $this->getUUID()
-		]);
-
-		if (empty($rows)) {
-			[$insertId, $affectedRows] = Database::getProvider()->executeInsert("player.create.simple", [
-				"uuid" => $this->getUUID(),
-				"name" => $this->getName(),
-				"lang" => Internet::getGeolocation($this->getNetworkSession()->getIp())
-			]);
-
-			$this->playerId = (string) $insertId;
-			Database::getProvider()->executeInsert("player.create.stats", [
-				"player_id" => $insertId
-			]);
-
-			Database::getProvider()->executeInsert("player.create.link", [
-				"player_id" => $insertId
-			]);
-		} else {
-			$playerId = $this->getPlayerId();
-			if ($playerId === null) {
-				return;
-			}
-
-			Database::getProvider()->executeChange("player.last_login.update", [
-				"player_id" => (int) $playerId,
-			]);
-
-			$this->addPermissions();
-		}
-	}
-
-	public function getSummary() : ?array
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return null;
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.select.summary", [
-			"player_id" => (int) $playerId
-		]);
-
-		return $rows[0] ?? null;
-	}
-
-	public function getPlayerID() : ?string
-	{
-		if ($this->playerId !== null) {
-			return $this->playerId;
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.select.id", [
-			"uuid" => $this->getUUID()
-		]);
-
-		if (!empty($rows)) {
-			$this->playerId = (string) $rows[0]["player_id"];
-		}
-
-		return $this->playerId;
-	}
-
-	public function getLang() : ?string
-	{
-		if ($this->lang !== null) {
-			return $this->lang;
-		}
-
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return null;
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.lang.select", [
-			"player_id" => (int) $playerId
-		]);
-
-		if (!empty($rows)) {
-			$this->lang = $rows[0]["lang"];
-		}
-
-		return $this->lang;
-	}
-
-	public function setLang(string $lang) : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeChange("player.lang.update", [
-			"player_id" => (int) $playerId,
-			"lang" => $lang
-		]);
-
-		$this->lang = $lang;
-	}
-
-	public function getRank() : ERank
-	{
-		if ($this->rank !== null) {
-			return $this->rank;
-		}
-
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return ERank::RANK_GUEST; // Default rank
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.role.select", [
-			"player_id" => (int) $playerId
-		]);
-
-		$rawRank = $rows[0]['role'] ?? ERank::RANK_GUEST->value;
-		$this->rank = ERank::from($rawRank);
-
-		return $this->rank;
-	}
-
-	public function setRank(ERank $rank) : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		$this->removePermissions();
-
-		// Administrate new rank
-		Database::getProvider()->executeChange("player.role.update", [
-			"player_id" => (int) $playerId,
-			"role" => $rank->value
-		]);
-
-		$this->rank = $rank;
-	}
-
-	public function getBananas() : int
-	{
-		if ($this->banana !== null) {
-			return $this->banana;
-		}
-
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return 0;
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.bananas.select", [
-			"player_id" => (int) $playerId
-		]);
-
-		if (!empty($rows)) {
-			$this->banana = (int) $rows[0]["banana"];
-		} else {
-			$this->banana = 0;
-		}
-
-		return $this->banana;
-	}
-
-	private function modifyBananas(int $amount, string $queryKey) : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeChange($queryKey, [
-			"player_id" => (int) $playerId,
-			"amount" => abs($amount)
-		]);
-
-		// Update cached value
-		if ($this->banana !== null) {
-			$this->banana += ($queryKey === "player.bananas.increase" ? $amount : -$amount);
-		}
-	}
-
-	public function addBananas(int $amount) : void
-	{
-		if ($amount <= 0) {
-			return;
-		}
-
-		$this->modifyBananas($amount, "player.bananas.increase");
-	}
-
-	public function removeBananas(int $amount) : void
-	{
-		if ($amount <= 0) {
-			return;
-		}
-
-		$this->modifyBananas($amount, "player.bananas.decrease");
-	}
-
-	public function getHosts() : int
-	{
-		if ($this->host !== null) {
-			return $this->host;
-		}
-
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return 0;
-		}
-
-		$rows = Database::getProvider()->executeSelect("player.host.select", [
-			"player_id" => (int) $playerId
-		]);
-
-		if (!empty($rows)) {
-			$this->host = (int) $rows[0]["host"];
-		} else {
-			$this->host = 0;
-		}
-
-		return $this->host;
-	}
-
-	public function addHost() : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeChange("player.host.add", [
-			"player_id" => (int) $playerId
-		]);
-
-		// Update cached value
-		if ($this->host !== null) {
-			$this->host++;
-		}
-	}
-
-	public function useHost() : bool
-	{
-		if ($this->getHosts() <= 0) {
-			return false;
-		}
-
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return false;
-		}
-
-		Database::getProvider()->executeChange("player.host.use", [
-			"player_id" => (int) $playerId
-		]);
-
-		// Update cached value
-		if ($this->host !== null) {
-			$this->host--;
-		}
-
-		return true;
-	}
-
-	private function getSanctions(string $queryName) : array
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return [];
-		}
-
-		return Database::getProvider()->executeSelect($queryName, [
-			"player_id" => (int) $playerId
-		]);
-	}
-
-	public function getWarns() : array
-	{
-		return $this->getSanctions("sanction.warn.resume");
-	}
-
-	public function warn(?CustomPlayer $mod, string $type, string $reason) : void
-	{
-		$playerId = $this->getPlayerID();
-		$staffId = $mod->getPlayerID() ?? -1;
-
-		if ($playerId === null) {
-			return;
-		}
-
-		PlayerUtils::canApplySanction($mod, $this, "warn");
-		Database::getProvider()->executeInsert("sanction.warn.apply", [
-			"player_id" => (int) $playerId,
-			"staff_id" => (int) $staffId,
-			"type" => $type,
-			"reason" => $reason
-		]);
-	}
-
-	public function getReports() : array
-	{
-		return $this->getSanctions("sanction.report.resume");
-	}
-
-	public function report(CustomPlayer $victim, string $type, string $reason) : void
-	{
-		$playerId = $this->getPlayerID();
-		$victimId = $victim->getPlayerID();
-
-		if ($playerId === null || $victimId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeInsert("sanction.report.apply", [
-			"player_id" => (int) $playerId,
-			"victim_id" => (int) $victimId,
-			"type" => $type,
-			"reason" => $reason
-		]);
-	}
-
-	private function isSanctionActive(string $checkQuery) : bool
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return false;
-		}
-
-		$rows = Database::getProvider()->executeSelect($checkQuery, [
-			"player_id" => (int) $playerId
-		]);
-
-		return !empty($rows);
-	}
-
-	public function isBan() : bool
-	{
-		return $this->isSanctionActive("sanction.ban.check");
-	}
-
-	public function getBans() : array
-	{
-		return $this->getSanctions("sanction.ban.resume");
-	}
-
-	public function getActiveBan() : ?Ban
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return null;
-		}
-
-		$rows = Database::getProvider()->executeSelect("sanction.ban.check", [
-			"player_id" => (int) $playerId
-		]);
-
-		if (empty($rows)) {
-			return null;
-		}
-
-		return Ban::fromArray($rows[0]);
-	}
-
-	public function ban(?CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void
-	{
-		$playerId = $this->getPlayerID();
-		$staffId = $mod->getPlayerID() ?? -1;
-
-		if ($playerId === null) {
-			return;
-		}
-
-		PlayerUtils::canApplySanction($mod, $this, "ban");
-		Database::getProvider()->executeInsert("sanction.ban.apply", [
-			"player_id" => (int) $playerId,
-			"staff_id" => (int) $staffId,
-			"type" => $type,
-			"reason" => $reason,
-			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
-		]);
-	}
-
-	public function unban() : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeChange("sanction.ban.remove", [
-			"player_id" => (int) $playerId
-		]);
-	}
-
-	public function isMute() : bool
-	{
-		return $this->isSanctionActive("sanction.mute.check");
-	}
-
-	public function getMutes() : array
-	{
-		return $this->getSanctions("sanction.mute.resume");
-	}
-
-	public function mute(CustomPlayer $mod, string $type, string $reason, \DateTime $expirationDate) : void
-	{
-		$playerId = $this->getPlayerID();
-		$staffId = $mod->getPlayerID() ?? -1;
-
-		if ($playerId === null) {
-			return;
-		}
-
-		PlayerUtils::canApplySanction($mod, $this, "mute");
-		Database::getProvider()->executeInsert("sanction.mute.apply", [
-			"player_id" => (int) $playerId,
-			"staff_id" => (int) $staffId,
-			"type" => $type,
-			"reason" => $reason,
-			"expiration_date" => $expirationDate->format('Y-m-d H:i:s')
-		]);
-	}
-
-	public function unmute() : void
-	{
-		$playerId = $this->getPlayerID();
-		if ($playerId === null) {
-			return;
-		}
-
-		Database::getProvider()->executeChange("sanction.mute.remove", [
-			"player_id" => (int) $playerId
-		]);
-	}
 }

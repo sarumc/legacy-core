@@ -23,17 +23,16 @@ declare(strict_types=1);
 
 namespace saru\core\network;
 
-use Minestrate\Models\Server as MinestrateServer;
-use Minestrate\Models\ServerState;
 use pocketmine\Server;
-use saru\core\database\Database;
+use saru\core\Core;
+use saru\core\database\RestApi;
+use saru\core\orchestrator\models\Server as MinestrateServer;
+use saru\core\orchestrator\models\ServerState;
 use saru\core\player\CustomPlayer;
-
 use function count;
 use function str_starts_with;
 use function strlen;
 use function strtolower;
-
 use const PHP_INT_MAX;
 
 /**
@@ -44,6 +43,9 @@ use const PHP_INT_MAX;
  */
 final class Network
 {
+	/** @internal For testing — inject a mock API. */
+	public static ?RestApi $api = null;
+
 	/**
 	 * All online players on this server instance.
 	 *
@@ -112,40 +114,87 @@ final class Network
 	}
 
 	/**
-	 * Player count on remote Minestrate game servers only.
+	 * Player count on remote servers — summed from per-container health checks.
+	 *
+	 * Each container's health endpoint returns its current player count.
+	 * Unhealthy or stale containers are excluded.
 	 */
 	public static function getRemotePlayerCount() : int
 	{
-		$total = 0;
-		foreach (self::getRemoteServers() as $server) {
-			$total += $server->players;
+		$orchestrator = Core::getInstance()->getOrchestrator();
+		if ($orchestrator === null) {
+			return 0;
 		}
+
+		$total = 0;
+
+		try {
+			$list = $orchestrator->listServers();
+		} catch (\Throwable $e) {
+			Core::getInstance()->getLogger()->warning('[Network] listServers failed: ' . $e->getMessage());
+			return 0;
+		}
+
+		foreach ($list->servers as $server) {
+			if ($server->state === ServerState::Stopped) {
+				continue;
+			}
+
+			// Health-check each container — returns live player count
+			try {
+				$health = $orchestrator->getServerHealth($server->id);
+				if ($health->healthy && !$health->heartbeatStale) {
+					$total += $health->players;
+				}
+			} catch (\Throwable $e) {
+				Core::getInstance()->getLogger()->warning('[Network] health check failed for ' . $server->id . ': ' . $e->getMessage());
+			}
+		}
+
 		return $total;
 	}
 
 	/**
-	 * All running remote Minestrate servers.
+	 * All running remote servers — verified via orchestrator health checks.
+	 *
+	 * Each container sends heartbeats to the orchestrator. Servers whose
+	 * heartbeat is stale or state is Stopped are excluded from player counts.
 	 *
 	 * @return MinestrateServer[]
 	 */
 	public static function getRemoteServers() : array
 	{
-		$orchestrator = Database::getOrchestrator();
+		$orchestrator = Core::getInstance()->getOrchestrator();
 		if ($orchestrator === null) {
 			return [];
 		}
 
 		try {
 			$list = $orchestrator->listServers();
-		} catch (\Throwable) {
+		} catch (\Throwable $e) {
+			Core::getInstance()->getLogger()->warning('[Network] listServers failed: ' . $e->getMessage());
 			return [];
 		}
 
 		$running = [];
 		foreach ($list->servers as $server) {
-			if ($server->state !== ServerState::Stopped) {
-				$running[] = $server;
+			// Exclude stopped or dead containers
+			if ($server->state === ServerState::Stopped) {
+				continue;
 			}
+
+			// Health-check: verify container is alive
+			try {
+				$health = $orchestrator->getServerHealth($server->id);
+				if (!$health->healthy || $health->heartbeatStale) {
+					continue;
+				}
+			} catch (\Throwable $e) {
+				Core::getInstance()->getLogger()->warning('[Network] health check failed for ' . $server->id . ': ' . $e->getMessage());
+				continue;
+			}
+
+			$running[] = $server;
 		}
 
 		return $running;
@@ -180,13 +229,12 @@ final class Network
 	 */
 	public static function getOfflinePlayerInformation(string $name) : array
 	{
-		$provider = Database::getProvider();
+		$provider = Core::getInstance()->getApi();
 		if ($provider === null) {
 			return [];
 		}
-		return $provider->executeSelect('player.offline', [
-			'name' => $name,
-		])[0] ?? [];
+		$result = $provider->findPlayersByName($name);
+		return $result[0] ?? [];
 	}
 
 	/**
@@ -239,14 +287,14 @@ final class Network
 	 */
 	public static function transferToGameServer(CustomPlayer $player, string $serverId) : void
 	{
-		$orchestrator = Database::getOrchestrator();
+		$orchestrator = Core::getInstance()->getOrchestrator();
 		if ($orchestrator === null) {
 			return;
 		}
 
 		try {
 			$server = $orchestrator->getServer($serverId);
-		} catch (\Throwable) {
+		} catch (\Throwable $e) { Core::getInstance()->getLogger()->warning("[Network] getServer threw: " . $e->getMessage());
 			return;
 		}
 

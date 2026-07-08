@@ -23,8 +23,8 @@ declare(strict_types=1);
 
 namespace saru\core\games;
 
-use Minestrate\Models\Server as MinestrateServer;
-use Minestrate\ValueObjects\CreateServerOptions;
+use saru\core\orchestrator\models\Server as MinestrateServer;
+use saru\core\orchestrator\valueObjects\CreateServerOptions;
 use saru\core\player\CustomPlayer;
 use function count;
 
@@ -36,8 +36,8 @@ use function count;
  */
 abstract class Game {
 
-	private GameState $state = GameState::WAITING;
-	private ?MinestrateServer $server = null;
+	public GameState $state = GameState::WAITING;
+	public ?MinestrateServer $server = null;
 
 	/** @var array<string, CustomPlayer> players in this game */
 	private array $players = [];
@@ -119,8 +119,8 @@ abstract class Game {
 	 */
 	public function buildServerOptions() : CreateServerOptions {
 		return new CreateServerOptions(
-			template: $this->getTemplate(),
-			maxPlayers: $this->getMaxPlayers(),
+			game: $this->getType(),
+			players: $this->getMaxPlayers(),
 		);
 	}
 

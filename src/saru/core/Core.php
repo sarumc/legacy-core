@@ -25,18 +25,25 @@ namespace saru\core;
 
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
+use RuntimeException;
 use saru\core\command\CommandLoader;
-use saru\core\database\Database;
+use saru\core\database\RestApi;
+use saru\core\database\RestApiClient;
 use saru\core\events\PlayerListener;
 use saru\core\events\ProjectileListener;
 use saru\core\games\GameManager;
 use saru\core\network\NetworkListener;
+use saru\core\orchestrator\ClientInterface as MinestrateClient;
+use saru\core\orchestrator\MinestrateClient as MinestrateClientImpl;
 use saru\core\translation\TranslationManager;
 use function implode;
 
 final class Core extends PluginBase
 {
 	use SingletonTrait;
+
+	private ?RestApi $api = null;
+	private ?MinestrateClient $orchestrator = null;
 
 	public function onLoad() : void
 	{
@@ -50,10 +57,17 @@ final class Core extends PluginBase
 		$resPath = __DIR__ . '/../../../resources/';
 
 		try {
-			Database::init($this->getConfig());
-			$this->getLogger()->info('[DB] Provider initialized');
+			$this->initProvider();
+			$this->getLogger()->info('[Provider] REST provider initialized');
 		} catch (\Exception $e) {
-			$this->getLogger()->error('[DB] ' . $e->getMessage());
+			$this->getLogger()->error('[Provider] ' . $e->getMessage());
+		}
+
+		try {
+			$this->initOrchestrator();
+			$this->getLogger()->info('[Orchestrator] Orchestrator connection etablished');
+		} catch (\Exception $e) {
+			$this->getLogger()->warning('[Orchestrator] ' . $e->getMessage());
 		}
 
 		TranslationManager::load($resPath . 'lang/');
@@ -67,5 +81,65 @@ final class Core extends PluginBase
 		$pm->registerEvents(new PlayerListener(), $this);
 		$pm->registerEvents(new ProjectileListener(), $this);
 		$pm->registerEvents(new NetworkListener($this), $this);
+	}
+
+	// -- Service accessors -------------------------------------------------
+
+	public function getApi() : ?RestApi
+	{
+		return $this->api;
+	}
+
+	/** @internal For testing — inject a mock API. */
+	public function setApi(?RestApi $api) : void
+	{
+		$this->api = $api;
+	}
+
+	public function getOrchestrator() : ?MinestrateClient
+	{
+		return $this->orchestrator;
+	}
+
+	/** @internal For testing — inject a mock orchestrator. */
+	public function setOrchestrator(?MinestrateClient $orchestrator) : void
+	{
+		$this->orchestrator = $orchestrator;
+	}
+
+	// -- Initializers ------------------------------------------------------
+
+	/** @throws RuntimeException */
+	private function initProvider() : void
+	{
+		$config = $this->getConfig();
+		$host = (string) $config->getNested('database.rest.host');
+		$apiKey = (string) $config->getNested('database.rest.api_key');
+		$port = (int) $config->getNested('database.rest.port', 8080);
+
+		if ($host === '') {
+			throw new RuntimeException('REST API host not configured (database.rest.host)');
+		}
+
+		$api = new RestApiClient($host, $apiKey, $port);
+
+		if (!$api->isOnline()) {
+			throw new RuntimeException("REST API unreachable: {$host}:{$port}");
+		}
+
+		$this->api = $api;
+	}
+
+	private function initOrchestrator() : void
+	{
+		$config = $this->getConfig();
+		$host = (string) $config->getNested('minestrate.host', '');
+		$token = (string) $config->getNested('minestrate.token', '');
+
+		if ($host === '' || $token === '') {
+			return;
+		}
+
+		$this->orchestrator = new MinestrateClientImpl($host, $token);
 	}
 }

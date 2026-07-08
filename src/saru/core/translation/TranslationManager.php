@@ -97,6 +97,13 @@ final class TranslationManager
 		self::$loaded = true;
 	}
 
+	/** @internal Reset state — for testing. */
+	public static function reset() : void
+	{
+		self::$messages = [];
+		self::$loaded = false;
+	}
+
 	//  Public API
 
 	/**

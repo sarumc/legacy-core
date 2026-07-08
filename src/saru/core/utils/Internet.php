@@ -27,11 +27,11 @@ use function curl_exec;
 use function curl_getinfo;
 use function curl_init;
 use function curl_setopt;
-use function file_get_contents;
 use function in_array;
-use function strtolower;
-use function unserialize;
+use function is_array;
+use function json_decode;
 
+use function strtolower;
 use const CURLINFO_HTTP_CODE;
 use const CURLOPT_FOLLOWLOCATION;
 use const CURLOPT_NOBODY;
@@ -78,17 +78,34 @@ final class Internet
 
 	public static function getGeolocation(string $ip) : string
 	{
-		$query = @unserialize(file_get_contents("http://ip-api.com/php/" . $ip));
-		if ($query["status"] === "success") {
-			$cc = strtolower($query["countryCode"]);
-			if (in_array($cc, ["en", "us"], true)) {
-				return "en";
+		$ch = curl_init("http://ip-api.com/json/" . $ip);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
 
-			} elseif (in_array($cc, ["fr", "be", "lu", "ca"], true)) {
-				return "fr";
-			}
+		$raw = curl_exec($ch);
+		if ($raw === false) {
+			return "en";
 		}
 
-		return "fr";
+		$query = json_decode($raw, true);
+		if (!is_array($query) || ($query["status"] ?? null) !== "success") {
+			return "en";
+		}
+
+		$cc = strtolower((string) ($query["countryCode"] ?? ""));
+		if (in_array($cc, ["us", "gb", "au", "nz", "ca", "ie"], true)) {
+			return "en";
+		}
+
+		if (in_array($cc, ["fr", "be", "lu", "ch", "mc"], true)) {
+			return "fr";
+		}
+
+		if (in_array($cc, ["es", "mx", "ar", "co", "cl", "pe"], true)) {
+			return "es";
+		}
+
+		return "en";
 	}
 }

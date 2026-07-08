@@ -23,11 +23,11 @@ declare(strict_types=1);
 
 namespace saru\core\games;
 
-use Minestrate\ClientInterface as MinestrateClient;
-use Minestrate\Exceptions\MinestrateException;
-use Minestrate\Models\Server as MinestrateServer;
 use pocketmine\utils\SingletonTrait;
-use saru\core\database\Database;
+use saru\core\Core;
+use saru\core\orchestrator\ClientInterface as MinestrateClient;
+use saru\core\orchestrator\exceptions\MinestrateException;
+use saru\core\orchestrator\models\Server as MinestrateServer;
 
 /**
  * Central game orchestrator — manages minigame lifecycles
@@ -50,7 +50,7 @@ final class GameManager
 
 	public function __construct()
 	{
-		$this->orchestrator = Database::getOrchestrator();
+		$this->orchestrator = Core::getInstance()->getOrchestrator();
 	}
 
 	/**
@@ -68,7 +68,18 @@ final class GameManager
 		}
 
 		$server = $this->orchestrator->createServer($game->buildServerOptions());
-		$game->onServerReady($server);
+
+		try {
+			$game->onServerReady($server);
+		} catch (\Throwable $e) {
+			// Rollback: delete the provisioned server
+			try {
+				$this->orchestrator->deleteServer($server->id);
+			} catch (MinestrateException) {
+				// Best-effort cleanup
+			}
+			throw $e;
+		}
 
 		$this->games[$server->id] = $game;
 		return $server;
@@ -84,8 +95,13 @@ final class GameManager
 			return;
 		}
 
-		$game->onStop();
 		unset($this->games[$serverId]);
+
+		try {
+			$game->onStop();
+		} catch (\Throwable $e) { Core::getInstance()->getLogger()->warning("[GameManager] onStop threw: " . $e->getMessage());
+			// Game cleanup threw — still try to release the server
+		}
 
 		if ($this->orchestrator !== null) {
 			try {
@@ -137,12 +153,18 @@ final class GameManager
 	public function tick() : void
 	{
 		foreach ($this->games as $game) {
-			if ($game->state->isAlive()) {
+			if (!$game->state->isAlive()) {
+				continue;
+			}
+
+			try {
 				// Auto-start when ready
 				if ($game->canStart()) {
 					$game->onStart();
 				}
 				$game->tick();
+			} catch (\Throwable $e) { Core::getInstance()->getLogger()->warning("[GameManager] tick threw: " . $e->getMessage());
+				// Faulty game must not crash the scheduler — skip it this tick
 			}
 		}
 
@@ -150,12 +172,12 @@ final class GameManager
 		$this->prune();
 	}
 
-	/** Remove terminal games that no longer have a server. */
+	/** Remove terminal games and release orchestrator servers. */
 	private function prune() : void
 	{
 		foreach ($this->games as $id => $game) {
 			if ($game->state->isTerminal()) {
-				unset($this->games[$id]);
+				$this->stop($id);
 			}
 		}
 	}

@@ -53,15 +53,8 @@ final class PlayerListener implements Listener
 			return;
 		}
 
-		$player->saveOriginalAppearance();
 		$event->setJoinMessage('');
 		$player->initPlayer();
-
-		foreach (Network::getOnlinePlayers() as $online) {
-			if ($online->isVanished() && $online->getUUID() !== $player->getUUID()) {
-				$player->hidePlayer($online);
-			}
-		}
 	}
 
 	public function onQuit(PlayerQuitEvent $event) : void
@@ -81,8 +74,6 @@ final class PlayerListener implements Listener
 		if (!$player instanceof CustomPlayer) {
 			return;
 		}
-
-		$player->touchActivity();
 
 		if ($player->getDisplayName() !== $player->getName()) {
 			$event->setFormatter($player->getDisguiseChatFormat());
